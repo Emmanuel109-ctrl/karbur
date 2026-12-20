@@ -1,0 +1,1844 @@
+openapi: 3.0.3
+info:
+  title: API Stations Carburant
+  version: 1.0.0
+  description: |
+    API REST de la plateforme de gestion des disponibilités et des réservations
+    de produits pétroliers.
+
+    Elle alimente trois interfaces : l'application mobile client, l'application
+    mobile agent de station et le tableau de bord web administrateur.
+
+    Conventions générales :
+    - toutes les dates sont au format ISO 8601 (UTC) ;
+    - les montants sont des entiers exprimés en francs CFA ;
+    - les erreurs utilisent un format unique `{ code, message, details }` ;
+    - les listes sont paginées avec `{ data, meta }` ;
+    - les créations de réservation et de paiement acceptent un en-tête
+      `Idempotency-Key`.
+  contact:
+    name: Equipe projet
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Developpement local
+  - url: https://api.stations-carburant.example/api/v1
+    description: Environnement de demonstration
+tags:
+  - name: Authentification
+    description: Comptes, codes OTP, jetons et profils
+  - name: Stations
+    description: Recherche, fiche station et produits
+  - name: Disponibilite
+    description: Mise a jour de la disponibilite par l'agent de station
+  - name: Reservations
+    description: Creation, annulation et retrait des reservations
+  - name: Paiements
+    description: Initiation du paiement et notifications du prestataire
+  - name: Wallet
+    description: Solde de credit et demandes de remboursement
+  - name: Favoris
+    description: Stations favorites du client
+  - name: Signalements
+    description: Informations erronees signalees par les clients
+  - name: Notifications
+    description: Enregistrement des appareils pour les notifications
+  - name: Administration
+    description: Gestion du reseau et supervision
+  - name: Public
+    description: Endpoints publics en lecture seule
+  - name: Systeme
+    description: Supervision technique
+security:
+  - bearerAuth: []
+paths:
+  /auth/register:
+    post:
+      tags: [Authentification]
+      operationId: register
+      summary: Creer un compte client ou agent de station
+      description: |
+        Sans role ou avec role=CLIENT, cree un compte client.
+        Avec role=AGENT, stationId est obligatoire : le compte est rattache a cette station active.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Compte cree
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /auth/stations:
+    get:
+      tags: [Authentification]
+      operationId: listSignupStations
+      summary: Stations actives proposees a l'inscription d'un agent
+      security: []
+      responses:
+        '200':
+          description: Liste des stations (identifiant, nom, ville, quartier)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, city]
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        city:
+                          type: string
+                        district:
+                          type: string
+                          nullable: true
+  /auth/login:
+    post:
+      tags: [Authentification]
+      operationId: login
+      summary: Se connecter par telephone et mot de passe
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Connexion acceptee
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/otp/request:
+    post:
+      tags: [Authentification]
+      operationId: requestOtp
+      summary: Demander un code OTP
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone:
+                  type: string
+                  example: '+237690000000'
+      responses:
+        '202':
+          description: Code envoye
+        '429':
+          description: Trop de demandes
+  /auth/otp/verify:
+    post:
+      tags: [Authentification]
+      operationId: verifyOtp
+      summary: Valider un code OTP et ouvrir une session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code]
+              properties:
+                phone:
+                  type: string
+                code:
+                  type: string
+                  example: '123456'
+      responses:
+        '200':
+          description: Code valide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /auth/refresh:
+    post:
+      tags: [Authentification]
+      operationId: refreshToken
+      summary: Renouveler les jetons
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Jetons renouveles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokens'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /me:
+    get:
+      tags: [Authentification]
+      operationId: getMe
+      summary: Profil de l'utilisateur connecte
+      responses:
+        '200':
+          description: Profil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Authentification]
+      operationId: updateMe
+      summary: Mettre a jour son profil
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: Profil mis a jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /stations:
+    get:
+      tags: [Stations]
+      operationId: listStations
+      summary: Rechercher les stations proches
+      parameters:
+        - name: lat
+          in: query
+          schema:
+            type: number
+            format: double
+          example: 4.0511
+        - name: lng
+          in: query
+          schema:
+            type: number
+            format: double
+          example: 9.7679
+        - name: radius
+          in: query
+          description: |
+            Rayon de recherche en kilometres autour de lat/lng (10 par defaut).
+            La valeur 0 (ou « all ») desactive la limite de distance : les stations
+            sont renvoyees triees par distance, ce qui permet de chercher une station
+            par son nom meme hors de la zone proche.
+          schema:
+            type: number
+            default: 10
+            minimum: 0
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: q
+          in: query
+          description: Recherche par nom ou quartier
+          schema:
+            type: string
+        - name: productId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Liste des stations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StationList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /stations/{stationId}:
+    get:
+      tags: [Stations]
+      operationId: getStation
+      summary: Fiche detaillee d'une station
+      parameters:
+        - $ref: '#/components/parameters/StationIdPath'
+      responses:
+        '200':
+          description: Station
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Station'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /stations/{stationId}/products:
+    get:
+      tags: [Stations]
+      operationId: listStationProducts
+      summary: Produits et disponibilite d'une station
+      parameters:
+        - $ref: '#/components/parameters/StationIdPath'
+      responses:
+        '200':
+          description: Produits de la station
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StationProductList'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /stations/{stationId}/products/{productId}:
+    put:
+      tags: [Disponibilite]
+      operationId: updateStationProduct
+      summary: Mettre a jour la disponibilite d'un produit
+      description: Reserve aux agents de la station concernee.
+      parameters:
+        - $ref: '#/components/parameters/StationIdPath'
+        - $ref: '#/components/parameters/ProductIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityUpdate'
+      responses:
+        '200':
+          description: Disponibilite mise a jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StationProduct'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /reservations:
+    get:
+      tags: [Reservations]
+      operationId: listReservations
+      summary: Lister ses reservations
+      description: |
+        Client : ses propres reservations. Agent : les reservations de sa station.
+        Administrateur : toutes les reservations, filtrables par station.
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ReservationStatus'
+        - name: stationId
+          in: query
+          description: Filtre par station (administrateur).
+          schema:
+            type: string
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Reservations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationList'
+    post:
+      tags: [Reservations]
+      operationId: createReservation
+      summary: Creer une reservation
+      description: |
+        Fige le produit, la quantite et le prix. Le montant total ne peut plus
+        etre modifie. La reservation expire a `pickupAt` majore du delai de grace.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationCreate'
+      responses:
+        '201':
+          description: Reservation creee
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          description: Quantite indisponible ou heure d'arrivee invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /reservations/{reservationId}:
+    get:
+      tags: [Reservations]
+      operationId: getReservation
+      summary: Detail d'une reservation
+      parameters:
+        - $ref: '#/components/parameters/ReservationIdPath'
+      responses:
+        '200':
+          description: Reservation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /reservations/{reservationId}/cancel:
+    post:
+      tags: [Reservations]
+      operationId: cancelReservation
+      summary: Annuler une reservation avant la date limite
+      parameters:
+        - $ref: '#/components/parameters/ReservationIdPath'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Reservation annulee
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /reservations/{reservationId}/validate:
+    post:
+      tags: [Reservations]
+      operationId: validateReservation
+      summary: Valider le retrait par l'agent de station
+      description: |
+        Verifie le jeton du QR code, le montant paye et la quantite.
+        Reserve aux agents de la station concernee.
+      parameters:
+        - $ref: '#/components/parameters/ReservationIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [qrToken]
+              properties:
+                qrToken:
+                  type: string
+      responses:
+        '200':
+          description: Retrait valide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /reservations/{reservationId}/qr:
+    get:
+      tags: [Reservations]
+      operationId: getReservationQr
+      summary: Obtenir le QR code de retrait
+      parameters:
+        - $ref: '#/components/parameters/ReservationIdPath'
+      responses:
+        '200':
+          description: Jeton de retrait signe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QrPayload'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /payments:
+    post:
+      tags: [Paiements]
+      operationId: createPayment
+      summary: Initier le paiement d'une reservation
+      description: |
+        Le montant est impose par le serveur, il est egal au montant de la
+        reservation. En version 1, le prestataire `MOCK` simule l'acceptation.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentCreate'
+      responses:
+        '201':
+          description: Paiement initie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          description: Reservation expiree ou deja payee
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /payments/{paymentId}:
+    get:
+      tags: [Paiements]
+      operationId: getPayment
+      summary: Statut d'un paiement
+      parameters:
+        - $ref: '#/components/parameters/PaymentIdPath'
+      responses:
+        '200':
+          description: Paiement
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payments/webhook:
+    post:
+      tags: [Paiements]
+      operationId: paymentWebhook
+      summary: Notification du prestataire de paiement
+      description: |
+        Endpoint appele par le prestataire. La signature est verifiee dans
+        l'en-tete `X-Signature`. Le traitement est idempotent.
+      security: []
+      parameters:
+        - name: X-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentWebhook'
+      responses:
+        '200':
+          description: Notification acceptee
+        '401':
+          description: Signature invalide
+  /wallet:
+    get:
+      tags: [Wallet]
+      operationId: getWallet
+      summary: Solde du wallet
+      responses:
+        '200':
+          description: Solde
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wallet'
+  /wallet/transactions:
+    get:
+      tags: [Wallet]
+      operationId: listWalletTransactions
+      summary: Historique des mouvements du wallet
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Mouvements
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletTransactionList'
+  /wallet/refund-requests:
+    post:
+      tags: [Wallet]
+      operationId: createRefundRequest
+      summary: Demander le remboursement du credit
+      description: |
+        La demande est traitee manuellement par un administrateur.
+        Aucun transfert automatique vers Mobile Money n'est effectue.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundRequestCreate'
+      responses:
+        '201':
+          description: Demande enregistree
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundRequest'
+        '422':
+          description: Montant superieur au solde disponible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /favorites:
+    get:
+      tags: [Favoris]
+      operationId: listFavorites
+      summary: Lister ses stations favorites
+      responses:
+        '200':
+          description: Stations favorites
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StationList'
+    post:
+      tags: [Favoris]
+      operationId: addFavorite
+      summary: Ajouter une station aux favoris
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stationId]
+              properties:
+                stationId:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          description: Favori ajoute
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /favorites/{stationId}:
+    delete:
+      tags: [Favoris]
+      operationId: removeFavorite
+      summary: Retirer une station des favoris
+      parameters:
+        - $ref: '#/components/parameters/StationIdPath'
+      responses:
+        '204':
+          description: Favori retire
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /reports:
+    post:
+      tags: [Signalements]
+      operationId: createReport
+      summary: Signaler une information erronee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCreate'
+      responses:
+        '201':
+          description: Signalement enregistre
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+  /devices:
+    post:
+      tags: [Notifications]
+      operationId: registerDevice
+      summary: Enregistrer un appareil pour les notifications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Device'
+      responses:
+        '201':
+          description: Appareil enregistre
+  /admin/stations:
+    get:
+      tags: [Administration]
+      operationId: adminListStations
+      summary: Lister toutes les stations
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Stations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StationList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Administration]
+      operationId: adminCreateStation
+      summary: Creer une station
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StationCreate'
+      responses:
+        '201':
+          description: Station creee
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Station'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /admin/stations/{stationId}:
+    patch:
+      tags: [Administration]
+      operationId: adminUpdateStation
+      summary: Modifier ou desactiver une station
+      parameters:
+        - $ref: '#/components/parameters/StationIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StationCreate'
+      responses:
+        '200':
+          description: Station mise a jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Station'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /admin/agents:
+    get:
+      tags: [Administration]
+      operationId: adminListAgents
+      summary: Lister les agents et leur station
+      parameters:
+        - name: q
+          in: query
+          description: Recherche par nom, telephone ou station
+          schema:
+            type: string
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Agents rattaches a une station
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, fullName, phone, createdAt]
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        fullName:
+                          type: string
+                        phone:
+                          type: string
+                        stationId:
+                          type: string
+                          format: uuid
+                          nullable: true
+                        stationName:
+                          type: string
+                          nullable: true
+                        stationCity:
+                          type: string
+                          nullable: true
+                        createdAt:
+                          type: string
+                          format: date-time
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Administration]
+      operationId: adminCreateAgent
+      summary: Creer un compte agent de station
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentCreate'
+      responses:
+        '201':
+          description: Agent cree
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /admin/reservations:
+    get:
+      tags: [Administration]
+      operationId: adminListReservations
+      summary: Superviser les reservations
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ReservationStatus'
+        - name: stationId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Reservations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /admin/transactions:
+    get:
+      tags: [Administration]
+      operationId: adminListTransactions
+      summary: Suivre les transactions
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Transactions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /admin/refund-requests:
+    get:
+      tags: [Administration]
+      operationId: adminListRefundRequests
+      summary: Lister les demandes de remboursement
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [PENDING, PROCESSED, REJECTED]
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Demandes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundRequestList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /admin/refund-requests/{refundRequestId}:
+    patch:
+      tags: [Administration]
+      operationId: adminUpdateRefundRequest
+      summary: Traiter une demande de remboursement
+      parameters:
+        - $ref: '#/components/parameters/RefundRequestIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [PROCESSED, REJECTED]
+                comment:
+                  type: string
+      responses:
+        '200':
+          description: Demande traitee
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /admin/stats:
+    get:
+      tags: [Administration]
+      operationId: adminStats
+      summary: Indicateurs du tableau de bord
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Indicateurs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatSummary'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /admin/audit:
+    get:
+      tags: [Administration]
+      operationId: adminAudit
+      summary: Journal d'audit
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Entrees d'audit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /public/stations:
+    get:
+      tags: [Public]
+      operationId: publicStations
+      summary: Liste publique des stations
+      description: Lecture seule, destinee aux sites partenaires. Cle API requise.
+      security:
+        - apiKeyAuth: []
+      parameters:
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: productId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Stations publiees
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicStationList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /health:
+    get:
+      tags: [Systeme]
+      operationId: health
+      summary: Etat du service
+      security: []
+      responses:
+        '200':
+          description: Service disponible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    LimitParam:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    StationIdPath:
+      name: stationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ProductIdPath:
+      name: productId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ReservationIdPath:
+      name: reservationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PaymentIdPath:
+      name: paymentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    RefundRequestIdPath:
+      name: refundRequestId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Identifiant unique de l'operation, genere par le client.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    BadRequest:
+      description: Requete invalide
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Authentification requise ou invalide
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Droits insuffisants
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Ressource introuvable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Conflit avec l'etat actuel de la ressource
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: RESERVATION_EXPIRED
+        message:
+          type: string
+          example: La reservation a expire.
+        details:
+          type: array
+          nullable: true
+          items:
+            type: object
+            additionalProperties: true
+    Meta:
+      type: object
+      required: [page, limit, total, totalPages]
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          example: 42
+        totalPages:
+          type: integer
+          example: 3
+    User:
+      type: object
+      required: [id, phone, fullName, role, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        phone:
+          type: string
+          example: '+237690000000'
+        fullName:
+          type: string
+          example: Emmanuel N.
+        email:
+          type: string
+          format: email
+          nullable: true
+        role:
+          type: string
+          enum: [CLIENT, AGENT, ADMIN]
+        stationId:
+          type: string
+          format: uuid
+          nullable: true
+        vehicle:
+          type: string
+          nullable: true
+          example: Toyota Corolla
+        preferredProductId:
+          type: string
+          format: uuid
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    UserUpdate:
+      type: object
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+          nullable: true
+        vehicle:
+          type: string
+          nullable: true
+        preferredProductId:
+          type: string
+          format: uuid
+          nullable: true
+    RegisterRequest:
+      type: object
+      required: [phone, fullName]
+      properties:
+        phone:
+          type: string
+          example: '+237690000000'
+        fullName:
+          type: string
+          example: Emmanuel N.
+        password:
+          type: string
+          format: password
+          nullable: true
+        role:
+          type: string
+          enum: [CLIENT, AGENT]
+          default: CLIENT
+        stationId:
+          type: string
+          format: uuid
+          description: Obligatoire lorsque role vaut AGENT ; ignore pour un client.
+    LoginRequest:
+      type: object
+      required: [phone, password]
+      properties:
+        phone:
+          type: string
+        password:
+          type: string
+          format: password
+    AuthTokens:
+      type: object
+      required: [accessToken, refreshToken, expiresIn]
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+          example: 3600
+    AuthResponse:
+      type: object
+      required: [user, tokens]
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        tokens:
+          $ref: '#/components/schemas/AuthTokens'
+    Product:
+      type: object
+      required: [id, code, name, unit]
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          example: ESSENCE
+        name:
+          type: string
+          example: Essence
+        unit:
+          type: string
+          enum: [L, KG]
+        currentPrice:
+          type: integer
+          example: 840
+    StationProduct:
+      type: object
+      required: [productId, name, unit, price, available, availableLiters, updatedAt]
+      properties:
+        productId:
+          type: string
+          format: uuid
+        code:
+          type: string
+          example: ESSENCE
+        name:
+          type: string
+          example: Essence
+        unit:
+          type: string
+          enum: [L, KG]
+        price:
+          type: integer
+          example: 840
+        available:
+          type: boolean
+        availableLiters:
+          type: number
+          example: 320
+        updatedAt:
+          type: string
+          format: date-time
+    Station:
+      type: object
+      required: [id, name, address, city, latitude, longitude, isActive]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Station Bonaberi
+        brand:
+          type: string
+          nullable: true
+          example: Total
+        address:
+          type: string
+        city:
+          type: string
+          example: Douala
+        district:
+          type: string
+          nullable: true
+          example: Bonaberi
+        latitude:
+          type: number
+          example: 4.0721
+        longitude:
+          type: number
+          example: 9.6802
+        phone:
+          type: string
+          nullable: true
+        openingHours:
+          type: string
+          nullable: true
+          example: 06:00-22:00
+        services:
+          type: array
+          items:
+            type: string
+          example: [Gonflage, Lavage]
+        isActive:
+          type: boolean
+        distanceKm:
+          type: number
+          nullable: true
+          example: 2.4
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/StationProduct'
+        updatedAt:
+          type: string
+          format: date-time
+    StationCreate:
+      type: object
+      required: [name, address, city, latitude, longitude]
+      properties:
+        name:
+          type: string
+        brand:
+          type: string
+          nullable: true
+        address:
+          type: string
+        city:
+          type: string
+        district:
+          type: string
+          nullable: true
+        latitude:
+          type: number
+        longitude:
+          type: number
+        phone:
+          type: string
+          nullable: true
+        openingHours:
+          type: string
+          nullable: true
+        services:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+    AvailabilityUpdate:
+      type: object
+      required: [available]
+      properties:
+        price:
+          type: integer
+          minimum: 0
+        available:
+          type: boolean
+        availableLiters:
+          type: number
+          minimum: 0
+    StationList:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Station'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    StationProductList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StationProduct'
+    ReservationStatus:
+      type: string
+      enum: [PENDING_PAYMENT, CONFIRMED, PICKED_UP, COMPLETED, FAILED, CANCELLED, EXPIRED, REFUNDED]
+    Reservation:
+      type: object
+      required: [id, reference, stationId, productId, quantityLiters, unitPrice, totalAmount, currency, status, pickupAt, expiresAt, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+          example: RES-2026-000148
+        stationId:
+          type: string
+          format: uuid
+        stationName:
+          type: string
+        productId:
+          type: string
+          format: uuid
+        productName:
+          type: string
+        quantityLiters:
+          type: number
+          example: 20
+        unitPrice:
+          type: integer
+          example: 840
+        totalAmount:
+          type: integer
+          example: 16800
+        currency:
+          type: string
+          example: XAF
+        status:
+          $ref: '#/components/schemas/ReservationStatus'
+        pickupAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        qrToken:
+          type: string
+          nullable: true
+        penaltyAmount:
+          type: integer
+          nullable: true
+        creditedAmount:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        pickedUpAt:
+          type: string
+          format: date-time
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+    ReservationCreate:
+      type: object
+      required: [stationId, productId, quantityLiters, pickupAt]
+      properties:
+        stationId:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        quantityLiters:
+          type: number
+          minimum: 1
+          maximum: 200
+          example: 20
+        pickupAt:
+          type: string
+          format: date-time
+          example: '2026-12-15T14:30:00Z'
+    ReservationList:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reservation'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    QrPayload:
+      type: object
+      required: [qrToken, expiresAt]
+      properties:
+        qrToken:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        payload:
+          type: string
+          description: Contenu encode dans le QR code.
+    PaymentStatus:
+      type: string
+      enum: [PENDING, SUCCEEDED, FAILED, CANCELLED]
+    PaymentProvider:
+      type: string
+      enum: [MOCK, MTN_MOMO, ORANGE_MONEY]
+    Payment:
+      type: object
+      required: [id, reservationId, amount, currency, provider, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        reservationId:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          example: 16800
+        currency:
+          type: string
+          example: XAF
+        provider:
+          $ref: '#/components/schemas/PaymentProvider'
+        providerRef:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        createdAt:
+          type: string
+          format: date-time
+    PaymentCreate:
+      type: object
+      required: [reservationId, phoneNumber, provider]
+      properties:
+        reservationId:
+          type: string
+          format: uuid
+        phoneNumber:
+          type: string
+          example: '+237690000000'
+        provider:
+          $ref: '#/components/schemas/PaymentProvider'
+    PaymentWebhook:
+      type: object
+      required: [providerRef, status, amount]
+      properties:
+        providerRef:
+          type: string
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        amount:
+          type: integer
+        reservationId:
+          type: string
+          format: uuid
+    PaymentList:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    Wallet:
+      type: object
+      required: [balance, currency]
+      properties:
+        balance:
+          type: integer
+          example: 9000
+        currency:
+          type: string
+          example: XAF
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+    WalletTransaction:
+      type: object
+      required: [id, type, amount, balanceAfter, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [CREDIT_NO_SHOW, CREDIT_STATION_CANCEL, CREDIT_REFUND, DEBIT_RESERVATION]
+        amount:
+          type: integer
+          example: 9000
+        balanceAfter:
+          type: integer
+          example: 9000
+        reason:
+          type: string
+        reservationId:
+          type: string
+          format: uuid
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    WalletTransactionList:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/WalletTransaction'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    RefundRequestCreate:
+      type: object
+      required: [amount, phoneNumber]
+      properties:
+        amount:
+          type: integer
+          minimum: 500
+        phoneNumber:
+          type: string
+    RefundRequest:
+      type: object
+      required: [id, amount, phoneNumber, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+        phoneNumber:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, PROCESSED, REJECTED]
+        createdAt:
+          type: string
+          format: date-time
+        processedAt:
+          type: string
+          format: date-time
+          nullable: true
+    RefundRequestList:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RefundRequest'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    ReportCreate:
+      type: object
+      required: [stationId, type, message]
+      properties:
+        stationId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [PRICE, AVAILABILITY, OTHER]
+        message:
+          type: string
+          maxLength: 500
+    Report:
+      type: object
+      required: [id, stationId, type, message, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        stationId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [PRICE, AVAILABILITY, OTHER]
+        message:
+          type: string
+        status:
+          type: string
+          enum: [OPEN, RESOLVED]
+        createdAt:
+          type: string
+          format: date-time
+    Device:
+      type: object
+      required: [token, platform]
+      properties:
+        token:
+          type: string
+        platform:
+          type: string
+          enum: [ANDROID, IOS]
+    AgentCreate:
+      type: object
+      required: [phone, fullName, stationId]
+      properties:
+        phone:
+          type: string
+        fullName:
+          type: string
+        stationId:
+          type: string
+          format: uuid
+    StatSummary:
+      type: object
+      required: [reservations, completed, expired, revenue, penalties, noShowRate, activeStations]
+      properties:
+        from:
+          type: string
+          format: date-time
+          nullable: true
+        to:
+          type: string
+          format: date-time
+          nullable: true
+        reservations:
+          type: integer
+          example: 148
+        completed:
+          type: integer
+          example: 112
+        expired:
+          type: integer
+          example: 18
+        revenue:
+          type: integer
+          example: 1876000
+        penalties:
+          type: integer
+          example: 18000
+        noShowRate:
+          type: number
+          example: 0.12
+        activeStations:
+          type: integer
+          example: 7
+    AuditEntry:
+      type: object
+      required: [id, actorId, action, entity, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        actorId:
+          type: string
+          format: uuid
+        actorName:
+          type: string
+        action:
+          type: string
+          example: STATION_UPDATE
+        entity:
+          type: string
+          example: Station
+        entityId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+    AuditList:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEntry'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    PublicStation:
+      type: object
+      required: [id, name, city, latitude, longitude]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        city:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        products:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              price:
+                type: integer
+              available:
+                type: boolean
+    PublicStationList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicStation'
+    Health:
+      type: object
+      required: [status, version]
+      properties:
+        status:
+          type: string
+          example: ok
+        uptime:
+          type: number
+          example: 3600
+        version:
+          type: string
+          example: 1.0.0

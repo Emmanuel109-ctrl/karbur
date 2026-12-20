@@ -1,0 +1,213 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String             @id @default(uuid())
+  phone              String             @unique
+  passwordHash       String?
+  fullName           String
+  email              String?
+  role               String             @default("CLIENT")
+  stationId          String?
+  station            Station?           @relation(fields: [stationId], references: [id])
+  vehicle            String?
+  preferredProductId String?
+  createdAt          DateTime           @default(now())
+  reservations       Reservation[]
+  wallet             Wallet?
+  favorites          Favorite[]
+  refundRequests     RefundRequest[]
+  devices            Device[]
+  reports            Report[]
+  auditLogs          AuditLog[]
+}
+
+model OtpCode {
+  id        String   @id @default(uuid())
+  phone     String
+  code      String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([phone])
+}
+
+model Station {
+  id            String             @id @default(uuid())
+  name          String
+  brand         String?
+  address       String
+  city          String
+  district      String?
+  latitude      Float
+  longitude     Float
+  phone         String?
+  openingHours  String?
+  services      String             @default("[]")
+  isActive      Boolean            @default(true)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  agents        User[]
+  products      StationProduct[]
+  reservations  Reservation[]
+  favorites     Favorite[]
+  reports       Report[]
+}
+
+model Product {
+  id              String           @id @default(uuid())
+  code            String           @unique
+  name            String
+  unit            String           @default("L")
+  currentPrice    Int
+  createdAt       DateTime         @default(now())
+  stationProducts StationProduct[]
+  reservations    Reservation[]
+}
+
+model StationProduct {
+  id              String   @id @default(uuid())
+  stationId       String
+  productId       String
+  price           Int
+  available       Boolean  @default(true)
+  availableLiters Float    @default(0)
+  updatedAt       DateTime @updatedAt
+  station         Station  @relation(fields: [stationId], references: [id])
+  product         Product  @relation(fields: [productId], references: [id])
+
+  @@unique([stationId, productId])
+}
+
+model Reservation {
+  id                String              @id @default(uuid())
+  reference         String              @unique
+  userId            String
+  stationId         String
+  productId         String
+  quantityLiters    Float
+  unitPrice         Int
+  totalAmount       Int
+  currency          String              @default("XAF")
+  status            String              @default("PENDING_PAYMENT")
+  pickupAt          DateTime
+  expiresAt         DateTime
+  qrToken           String?
+  penaltyAmount     Int?
+  creditedAmount    Int?
+  idempotencyKey    String?             @unique
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  pickedUpAt        DateTime?
+  user              User                @relation(fields: [userId], references: [id])
+  station           Station             @relation(fields: [stationId], references: [id])
+  product           Product             @relation(fields: [productId], references: [id])
+  payment           Payment?
+  walletTransaction WalletTransaction[]
+
+  @@index([userId, status])
+  @@index([stationId, status])
+  @@index([status, expiresAt])
+}
+
+model Payment {
+  id             String      @id @default(uuid())
+  reservationId  String      @unique
+  amount         Int
+  currency       String      @default("XAF")
+  provider       String      @default("MOCK")
+  providerRef    String?
+  status         String      @default("PENDING")
+  idempotencyKey String?     @unique
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  reservation    Reservation @relation(fields: [reservationId], references: [id])
+}
+
+model Wallet {
+  id           String              @id @default(uuid())
+  userId       String              @unique
+  balance      Int                 @default(0)
+  updatedAt    DateTime            @updatedAt
+  user         User                @relation(fields: [userId], references: [id])
+  transactions WalletTransaction[]
+}
+
+model WalletTransaction {
+  id           String       @id @default(uuid())
+  walletId     String
+  type         String
+  amount       Int
+  balanceAfter Int
+  reason       String?
+  reservationId String?
+  createdAt    DateTime     @default(now())
+  wallet       Wallet       @relation(fields: [walletId], references: [id])
+  reservation  Reservation? @relation(fields: [reservationId], references: [id])
+
+  @@index([walletId, createdAt])
+}
+
+model RefundRequest {
+  id          String    @id @default(uuid())
+  userId      String
+  amount      Int
+  phoneNumber String
+  status      String    @default("PENDING")
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+  user        User      @relation(fields: [userId], references: [id])
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  stationId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  station   Station  @relation(fields: [stationId], references: [id])
+
+  @@unique([userId, stationId])
+}
+
+model Report {
+  id        String   @id @default(uuid())
+  userId    String
+  stationId String
+  type      String
+  message   String
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  station   Station  @relation(fields: [stationId], references: [id])
+}
+
+model Device {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  platform  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?
+  actorName String?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  String?
+  createdAt DateTime @default(now())
+  actor     User?    @relation(fields: [actorId], references: [id])
+
+  @@index([createdAt])
+}
