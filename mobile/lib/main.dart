@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import 'api/api_client.dart';
 import 'screens/agent_shell.dart';
-import 'screens/auth_screens.dart';
 import 'screens/client_shell.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';

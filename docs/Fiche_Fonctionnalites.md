@@ -38,7 +38,7 @@ Trois interfaces, une seule API : application mobile client, application mobile 
 
 **Paiement.** Mobile Money (simulé en version 1, architecture prête pour un prestataire réel), montant strictement égal à la réservation, reçu dans l'application.
 
-**Après-vente.** Mes réservations, notifications de confirmation, d'expiration et de retrait, historique, wallet (crédit), favoris avec alerte de rupture, assistance.
+**Après-vente.** Mes réservations, notifications de confirmation, d'expiration et de retrait, historique, wallet (crédit), favoris avec alerte de rupture, assistance. Le profil permet de renseigner un nom, un e-mail et un véhicule (facultatif).
 
 ## 4. Application mobile — Agent de station
 

@@ -160,6 +160,7 @@ npm run build
 | `docs/Fiche_Fonctionnalites.md` (`.docx`, `.pdf`) | Fiche fonctionnelle du projet |
 | `docs/Specification_API.md` (`.docx`, `.pdf`) | Spécification de l'API REST |
 | `docs/Guide_Utilisation.md` (`.docx`, `.pdf`) | Prise en main des trois interfaces |
+| `docs/captures/` | Captures d'écran de la version 1.2 (accueil mobile, carte, agent, tableaux de bord, utilisateurs) |
 | `api/openapi.yaml` | Contrat OpenAPI 3.0.3, servi sur `/docs` |
 | `api/postman_collection.json` | Collection Postman générée depuis le contrat |
 | `api/README.md` | Installation, scripts et règles appliquées par l'API |

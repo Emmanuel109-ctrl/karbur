@@ -77,7 +77,8 @@ acquise à la station, le reste est crédité sur le portefeuille.
   débité dès la demande). L'administrateur effectue le transfert puis traite la
   demande ; en cas de refus, le montant est restitué.
 - **Alertes** : activité récente des réservations et du portefeuille.
-- **Profil** : informations du compte, favoris, déconnexion.
+- **Profil** : informations du compte (nom, e-mail, véhicule facultatif), favoris,
+  déconnexion.
 
 ## 2. Application mobile — Agent de station
 
