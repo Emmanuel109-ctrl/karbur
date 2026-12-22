@@ -15,6 +15,7 @@ function emptyForm() {
     phone: '',
     openingHours: '',
     services: '',
+    commissionRate: '5',
     isActive: true,
   };
 }
@@ -31,6 +32,7 @@ function stationToForm(station) {
     phone: station.phone || '',
     openingHours: station.openingHours || '',
     services: (station.services || []).join(', '),
+    commissionRate: String(station.commissionRate ?? 5),
     isActive: Boolean(station.isActive),
   };
 }
@@ -63,7 +65,7 @@ export default function StationsPage({ user }) {
 
   async function handleSaved(saved, mode) {
     setEditing(null);
-    setNotice(mode === 'create' ? `Station « ${saved.name} » créée.` : `Station « ${saved.name} » mise à jour.`);
+    setNotice(mode === 'create' ? `Station « ${saved.name} » enregistrée.` : `Station « ${saved.name} » mise à jour.`);
     await load();
   }
 
@@ -73,7 +75,7 @@ export default function StationsPage({ user }) {
         title={isSuper ? 'Stations' : 'Ma station'}
         subtitle={
           isSuper
-            ? 'Créez et mettez à jour les stations, leurs coordonnées et leurs produits.'
+            ? 'Enregistrez les stations du réseau, fixez leur taux de commission et mettez à jour leurs coordonnées et produits.'
             : 'Mettez à jour les coordonnées, les produits, les prix et les disponibilités de votre station.'
         }
         actions={
@@ -83,7 +85,7 @@ export default function StationsPage({ user }) {
             </button>
             {isSuper ? (
               <button type="button" className="btn btn--primary" onClick={() => setEditing({ mode: 'create' })}>
-                + Nouvelle station
+                + Enregistrer une station
               </button>
             ) : null}
           </>
@@ -101,7 +103,7 @@ export default function StationsPage({ user }) {
         <div className="panel">
           <EmptyState
             title="Aucune station"
-            hint="Créez une première station pour qu’elle apparaisse dans l’application mobile."
+            hint="Enregistrez une première station pour qu’elle apparaisse dans l’application mobile."
           />
         </div>
       ) : (
@@ -126,6 +128,7 @@ export default function StationsPage({ user }) {
                   <span className={`badge ${station.isActive ? 'badge--filled' : 'badge--dashed'}`}>
                     {station.isActive ? 'Active' : 'Inactive'}
                   </span>
+                  <span className="station-commission">Commission Karbur : {fmtNumber(station.commissionRate ?? 0, 2)} %</span>
                   <button type="button" className="btn btn--ghost btn--small" onClick={() => setProductsFor(station)}>
                     Produits
                   </button>
@@ -153,6 +156,7 @@ export default function StationsPage({ user }) {
         <StationFormModal
           mode={editing.mode}
           station={editing.station}
+          canEditCommission={isSuper}
           onClose={() => setEditing(null)}
           onSaved={(saved) => handleSaved(saved, editing.mode)}
         />
@@ -172,7 +176,7 @@ export default function StationsPage({ user }) {
   );
 }
 
-function StationFormModal({ mode, station, onClose, onSaved }) {
+function StationFormModal({ mode, station, onClose, onSaved, canEditCommission = false }) {
   const [form, setForm] = useState(() => (mode === 'edit' ? stationToForm(station) : emptyForm()));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -192,6 +196,10 @@ function StationFormModal({ mode, station, onClose, onSaved }) {
     if (!form.city.trim()) return setError('Indiquez la ville.');
     if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) return setError('La latitude doit être un nombre entre -90 et 90.');
     if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) return setError('La longitude doit être un nombre entre -180 et 180.');
+    const commissionRate = Number(String(form.commissionRate).replace(',', '.'));
+    if (canEditCommission && (!Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate > 50)) {
+      return setError('Le taux de commission doit être un nombre entre 0 et 50 (%).');
+    }
 
     const payload = {
       name: form.name.trim(),
@@ -207,6 +215,7 @@ function StationFormModal({ mode, station, onClose, onSaved }) {
         .split(',')
         .map((item) => item.trim())
         .filter(Boolean),
+      ...(canEditCommission ? { commissionRate } : {}),
       isActive: form.isActive,
     };
 
@@ -222,7 +231,7 @@ function StationFormModal({ mode, station, onClose, onSaved }) {
 
   return (
     <Modal
-      title={mode === 'edit' ? 'Modifier la station' : 'Nouvelle station'}
+      title={mode === 'edit' ? 'Modifier la station' : 'Enregistrer une station'}
       subtitle={mode === 'edit' ? station.name : 'La station sera immédiatement visible dans l’application mobile.'}
       onClose={busy ? undefined : onClose}
       size="wide"
@@ -232,7 +241,7 @@ function StationFormModal({ mode, station, onClose, onSaved }) {
             Annuler
           </button>
           <button type="submit" form="station-form" className="btn btn--primary" disabled={busy}>
-            {busy ? 'Enregistrement…' : mode === 'edit' ? 'Enregistrer les modifications' : 'Créer la station'}
+            {busy ? 'Enregistrement…' : mode === 'edit' ? 'Enregistrer les modifications' : 'Enregistrer la station'}
           </button>
         </>
       }
@@ -268,6 +277,26 @@ function StationFormModal({ mode, station, onClose, onSaved }) {
         <Field label="Services" hint="Séparez par des virgules (ex. : Lavage, Gonflage, Boutique)" wide>
           <input className="input" value={form.services} onChange={(event) => set('services', event.target.value)} placeholder="Lavage, Gonflage" disabled={busy} />
         </Field>
+        {canEditCommission ? (
+          <Field label="Taux de commission Karbur (%)" hint="Entre 0 et 50. Prélevé par Karbur sur chaque retrait validé ; 5 % par défaut. Les réservations existantes conservent leur taux.">
+            <input
+              className="input"
+              inputMode="decimal"
+              value={form.commissionRate}
+              onChange={(event) => set('commissionRate', event.target.value)}
+              placeholder="5"
+              disabled={busy}
+            />
+          </Field>
+        ) : (
+          <div className="field">
+            <span className="field-label">Commission Karbur</span>
+            <div className="commission-field-note">
+              {fmtNumber(station?.commissionRate ?? 0, 2)} % des retraits validés, fixée par le super administrateur. Le reste
+              constitue le revenu net de votre station.
+            </div>
+          </div>
+        )}
         <div className="checkbox-row span-2">
           <input id="station-active" type="checkbox" checked={form.isActive} onChange={(event) => set('isActive', event.target.checked)} disabled={busy} />
           <label htmlFor="station-active">Station active (visible par les clients)</label>

@@ -31,6 +31,7 @@ const STATION_ADMIN_NAV = [
   { id: 'agents', label: 'Agents', glyph: '◎' },
   { id: 'reservations', label: 'Réservations', glyph: '✓' },
   { id: 'transactions', label: 'Transactions', glyph: '⇄' },
+  { id: 'refunds', label: 'Remboursements', glyph: '↺' },
 ];
 
 const ADMIN_ROLES = ['ADMIN', 'STATION_ADMIN'];
@@ -83,7 +84,7 @@ export default function App() {
   }, [handleUnauthorized]);
 
   const refreshPendingRefunds = useCallback(() => {
-    if (!user || user.role !== 'ADMIN') return;
+    if (!user || !ADMIN_ROLES.includes(user.role)) return;
     api
       .refundRequests({ status: 'PENDING', limit: 1 })
       .then((result) => setPendingRefunds(result.meta?.total ?? 0))
@@ -186,7 +187,7 @@ export default function App() {
           {page === 'agents' ? <AgentsPage user={user} /> : null}
           {page === 'reservations' ? <ReservationsPage /> : null}
           {page === 'transactions' ? <TransactionsPage /> : null}
-          {page === 'refunds' && isSuper ? <RefundsPage onChanged={refreshPendingRefunds} /> : null}
+          {page === 'refunds' ? <RefundsPage user={user} onChanged={refreshPendingRefunds} /> : null}
           {page === 'audit' && isSuper ? <AuditPage /> : null}
         </div>
       </main>

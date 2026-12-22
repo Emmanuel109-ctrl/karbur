@@ -10,7 +10,7 @@ de station** (sa station uniquement, avec un cloisonnement strict côté API).
 Stack : React 18, Vite 6, CSS sobre sans bibliothèque de composants, sans routeur
 (navigation par état). Identité Karbur (sauge `#6F9B86`, vert profond `#284F41`,
 fond sombre `#1B3329`) et accents anthracite doux (`--black: #2e2e2e`,
-`--ink: #3a3a3a`) sans noir pur dans les widgets d'administration. Version 1.3.0.
+`--ink: #3a3a3a`) sans noir pur dans les widgets d'administration.
 
 ## Installation
 
@@ -58,13 +58,13 @@ sont affichés dans la barre latérale, et la navigation s'adapte au profil.
 
 | Page | Contenu |
 |---|---|
-| Tableau de bord | Cinq cartes de même taille sur une ligne (retraits validés, réservations, clients, non-présentations, pénalités perçues) ; bandeau « Réseau Karbur · N stations actives » ; dernières réservations avec la colonne **Engin** ; panneau « Demandes de remboursement » affiché uniquement s'il y a des demandes en attente (super administrateur) ; panneau « Période analysée » en bas avec texte explicatif |
-| Stations / Ma station | Liste et recherche, création (super administrateur), modification, activation ; gestion des produits de chaque station (prix, disponibilité, stock réservable) |
+| Tableau de bord | Super administrateur : cinq cartes (commissions perçues, volume des stations, réservations, clients, non-présentations), répartition des encaissements, panneau **Chiffre d'affaires par station** (taux, retraits, chiffre d'affaires, commission Karbur, revenu net, pénalités). Administrateur de station : cinq cartes (chiffre d'affaires, revenu net, réservations, clients de la station, non-présentations). Bandeau « Réseau Karbur · N stations actives » ; dernières réservations avec colonnes **Engin** et **Commission** ; panneau « Demandes de remboursement » affiché uniquement s'il y a des demandes en attente ; panneau « Période analysée » en bas |
+| Stations / Ma station | Liste et recherche, bouton **+ Enregistrer une station** avec taux de commission Karbur (0 à 50 %, super administrateur), modification, activation ; gestion des produits de chaque station (prix, disponibilité, stock réservable). Pour l'administrateur de station : taux en lecture seule |
 | Utilisateurs / Clients | Recherche, filtres par rôle et par statut, export CSV, colonne Engin, fiche détaillée (engin, portefeuille, réservations, total retiré, dernière activité), création d'administrateurs de station et de clients (avec engin facultatif), blocage/réactivation. Pour l'administrateur de station : uniquement les clients ayant réservé chez lui, sans création ni réinitialisation de mot de passe |
 | Agents | Super administrateur : liste de tous les agents avec téléphone, état, station et engin, **en lecture seule** (pas de création). Administrateur de station : agents de sa station et **formulaire de création** d'un agent rattaché à sa station (encadré explicatif, identifiants affichés une seule fois) |
 | Réservations | Filtres par statut et par station, colonne **Engin**, détail complet, export CSV |
 | Transactions | Paiements Mobile Money sur une période, export CSV |
-| Remboursements | Demandes en attente, traitement manuel : marquer comme traitée ou refuser (le montant est alors restitué au portefeuille du client). Super administrateur uniquement |
+| Remboursements | Demandes en attente, traitement manuel : marquer comme traitée ou refuser (le montant est alors restitué au portefeuille du client). Super administrateur : tout le réseau ; administrateur de station : demandes des clients ayant réservé dans sa station |
 | Journal d'audit | Historique des actions sensibles, export CSV. Super administrateur uniquement |
 
 Les exports CSV utilisent le point-virgule et l'encodage UTF-8 avec BOM (ouverture

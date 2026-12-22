@@ -10,7 +10,8 @@ const STATUS_OPTIONS = [
   ['REJECTED', 'Refusées'],
 ];
 
-export default function RefundsPage({ onChanged }) {
+export default function RefundsPage({ user, onChanged }) {
+  const isSuper = user?.role === 'ADMIN';
   const [items, setItems] = useState([]);
   const [meta, setMeta] = useState(null);
   const [page, setPage] = useState(1);
@@ -97,7 +98,11 @@ export default function RefundsPage({ onChanged }) {
     <>
       <PageHeader
         title="Remboursements"
-        subtitle="Demandes de remboursement du portefeuille client, traitées manuellement."
+        subtitle={
+          isSuper
+            ? 'Demandes de remboursement du portefeuille client, traitées manuellement.'
+            : 'Demandes de remboursement des clients ayant réservé dans votre station.'
+        }
         actions={
           <>
             <button type="button" className="btn btn--ghost" onClick={load} disabled={loading}>
@@ -115,6 +120,7 @@ export default function RefundsPage({ onChanged }) {
         immédiatement réservé sur son solde. Vous effectuez le transfert Mobile Money vers le numéro indiqué, puis vous
         marquez la demande comme <strong>traitée</strong>. En cas de <strong>refus</strong>, le montant est automatiquement
         restitué sur le portefeuille du client.
+        {isSuper ? null : ' Vous ne voyez et ne traitez que les demandes des clients de votre station.'}
       </div>
 
       <div className="toolbar">

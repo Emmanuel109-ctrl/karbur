@@ -342,7 +342,7 @@ export default function LandingPage({ onLoginClick }) {
             <span>Réservation de carburant en station-service · Bénin</span>
           </div>
         </div>
-        <p>Karbur — version 1.3.0 · Paiement Mobile Money · Retrait par QR code</p>
+        <p>Karbur — Paiement Mobile Money · Retrait par QR code</p>
       </footer>
     </div>
   );

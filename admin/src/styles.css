@@ -1871,3 +1871,71 @@ table.data td.nowrap {
   flex: none;
   display: block;
 }
+
+/* ------------------------------------------------------------------ Commissions Karbur */
+
+.commission-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  border: 1px solid var(--sage-line);
+  background: linear-gradient(180deg, #f5faf7, #eef6f1);
+  color: #3c564a;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.commission-strip strong {
+  color: #243a32;
+  font-weight: 700;
+}
+
+.commission-strip-icon {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: #284f41;
+  border: 1px solid var(--sage-line);
+}
+
+.commission-cell {
+  color: #284f41;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+table.data tfoot td {
+  padding: 10px 12px;
+  border-top: 1px solid var(--line-strong, var(--line));
+  background: #f7faf8;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.commission-field-note {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--grey);
+  line-height: 1.45;
+}
+
+.station-commission {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--sage-line);
+  background: #f3f9f6;
+  color: #284f41;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}

@@ -69,6 +69,9 @@ export default function ReservationsPage() {
         { key: 'quantityLiters', label: 'Quantité (L)' },
         { key: 'unitPrice', label: 'Prix unitaire (FCFA)' },
         { key: 'totalAmount', label: 'Montant total (FCFA)' },
+        { key: 'commissionRate', label: 'Taux de commission Karbur (%)' },
+        { key: 'commissionAmount', label: 'Commission Karbur (FCFA)' },
+        { key: 'stationNetAmount', label: 'Revenu net station (FCFA)' },
         { key: 'statusLabel', label: 'Statut' },
         { key: 'penaltyAmount', label: 'Pénalité (FCFA)' },
         { key: 'creditedAmount', label: 'Crédité portefeuille (FCFA)' },
@@ -190,6 +193,7 @@ export default function ReservationsPage() {
                     <th>Engin</th>
                     <th className="num">Quantité</th>
                     <th className="num">Montant</th>
+                    <th className="num">Commission</th>
                     <th>Statut</th>
                     <th>Retrait prévu</th>
                     <th>Créée le</th>
@@ -209,6 +213,13 @@ export default function ReservationsPage() {
                       </td>
                       <td className="num">{fmtNumber(item.quantityLiters)} L</td>
                       <td className="num cell-strong">{fmtFcfa(item.totalAmount)}</td>
+                      <td className="num">
+                        {item.status === 'COMPLETED' ? (
+                          <span className="commission-cell">{fmtFcfa(item.commissionAmount)}</span>
+                        ) : (
+                          <span className="muted">—</span>
+                        )}
+                      </td>
                       <td>
                         <StatusBadge label={RESERVATION_STATUS[item.status] || item.status} tone={toneForReservation(item.status)} />
                       </td>
@@ -259,6 +270,10 @@ export default function ReservationsPage() {
               {fmtFcfa(detail.totalAmount)}
             </Detail>
             <Detail label="Devise">{detail.currency}</Detail>
+            <Detail label={`Commission Karbur (${fmtNumber(detail.commissionRate ?? 0, 2)} %)`}>
+              {fmtFcfa(detail.commissionAmount ?? 0)}
+            </Detail>
+            <Detail label="Revenu net de la station">{fmtFcfa(detail.stationNetAmount ?? 0)}</Detail>
             <Detail label="Créée le">{fmtDateTime(detail.createdAt)}</Detail>
             <Detail label="Retrait prévu">{fmtDateTime(detail.pickupAt)}</Detail>
             <Detail label="Fin de validité (grâce incluse)">{fmtDateTime(detail.expiresAt)}</Detail>

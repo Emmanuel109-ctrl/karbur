@@ -183,6 +183,15 @@ export function StatGlyph({ name }) {
           <path d="M17 14.8c2 .6 3.5 2.4 3.5 4.7" />
         </svg>
       );
+    case 'commission':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M8.8 8.8 15.2 15.2" />
+          <circle cx="9.2" cy="9.2" r="1.25" />
+          <circle cx="14.8" cy="14.8" r="1.25" />
+        </svg>
+      );
     case 'refunds':
       return (
         <svg {...common}>

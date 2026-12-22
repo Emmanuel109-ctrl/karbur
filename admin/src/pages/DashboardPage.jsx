@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api.js';
 import { ErrorBanner, Loading, PageHeader, StatusBadge, toneForReservation } from '../components.jsx';
-import { RESERVATION_STATUS, fmtDateTime, fmtFcfa, toIsoEnd, toIsoStart, vehicleSummary } from '../format.js';
+import { RESERVATION_STATUS, fmtDateTime, fmtFcfa, fmtNumber, toIsoEnd, toIsoStart, vehicleSummary } from '../format.js';
 import { BrandScene, EmptyArt, StatGlyph } from '../illustrations.jsx';
 
 function initialsOf(name) {
@@ -9,6 +9,10 @@ function initialsOf(name) {
   if (parts.length === 0) return '?';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function plural(count, singular, pluralForm) {
+  return count > 1 ? pluralForm || `${singular}s` : singular;
 }
 
 export default function DashboardPage({ onNavigate, user }) {
@@ -30,12 +34,11 @@ export default function DashboardPage({ onNavigate, user }) {
     setError(null);
     const params = { from: toIsoStart(range.from), to: toIsoEnd(range.to) };
     try {
-      const requests = [api.stats(params), api.reservations({ limit: 8 })];
-      if (isSuper) requests.push(api.refundRequests({ status: 'PENDING', limit: 5 }));
+      const requests = [api.stats(params), api.reservations({ limit: 8 }), api.refundRequests({ status: 'PENDING', limit: 5 })];
       const [statsData, reservationsPage, refundsPage] = await Promise.all(requests);
       setStats(statsData);
       setRecent(reservationsPage.data);
-      if (isSuper && refundsPage) {
+      if (refundsPage) {
         setPendingRefunds(refundsPage.data);
         setPendingTotal(refundsPage.meta.total);
       }
@@ -69,53 +72,96 @@ export default function DashboardPage({ onNavigate, user }) {
   const rangeLabel = hasRange
     ? `Du ${applied.from || 'début'} au ${applied.to || "aujourd'hui"}`
     : 'Depuis la création de la plateforme';
+  const commissionRate = Number(stats?.commissionRate ?? 0);
+  const rateLabel = `${fmtNumber(commissionRate, 2)} %`;
 
   const statCards = stats
-    ? [
-        {
-          label: 'Retraits validés',
-          value: fmtFcfa(stats.revenue),
-          hint: `${stats.completed} réservation${stats.completed > 1 ? 's' : ''} retirée${stats.completed > 1 ? 's' : ''}`,
-          glyph: 'revenue',
-          tone: 'sage',
-          featured: true,
-        },
-        {
-          label: 'Réservations',
-          value: stats.reservations,
-          hint: hasRange ? 'Sur la période choisie' : 'Depuis la création du compte',
-          glyph: 'reservations',
-          tone: 'slate',
-        },
-        {
-          label: isSuper ? 'Clients' : 'Clients de la station',
-          value: stats.clients ?? 0,
-          hint: isSuper ? 'Comptes clients inscrits' : 'Clients ayant réservé ici',
-          glyph: 'clients',
-          tone: 'pine',
-        },
-        {
-          label: 'Non-présentations',
-          value: `${Math.round((stats.noShowRate || 0) * 100)} %`,
-          hint: `${stats.expired} réservation${stats.expired > 1 ? 's' : ''} expirée${stats.expired > 1 ? 's' : ''}`,
-          glyph: 'noshow',
-          tone: 'sand',
-        },
-        {
-          label: 'Pénalités perçues',
-          value: fmtFcfa(stats.penalties),
-          hint: 'Réservations non retirées',
-          glyph: 'penalties',
-          tone: 'blush',
-        },
-      ]
+    ? isSuper
+      ? [
+          {
+            label: 'Commissions perçues',
+            value: fmtFcfa(stats.commission),
+            hint: `${stats.completed} ${plural(stats.completed, 'retrait validé', 'retraits validés')} · votre chiffre d’affaires`,
+            glyph: 'commission',
+            tone: 'sage',
+            featured: true,
+          },
+          {
+            label: 'Volume des stations',
+            value: fmtFcfa(stats.revenue),
+            hint: `${fmtFcfa(stats.stationNet)} revenus aux stations`,
+            glyph: 'revenue',
+            tone: 'pine',
+          },
+          {
+            label: 'Réservations',
+            value: stats.reservations,
+            hint: hasRange ? 'Sur la période choisie' : 'Depuis la création du réseau',
+            glyph: 'reservations',
+            tone: 'slate',
+          },
+          {
+            label: 'Clients',
+            value: stats.clients ?? 0,
+            hint: 'Comptes clients inscrits',
+            glyph: 'clients',
+            tone: 'sand',
+          },
+          {
+            label: 'Non-présentations',
+            value: `${Math.round((stats.noShowRate || 0) * 100)} %`,
+            hint: `${stats.expired} ${plural(stats.expired, 'expirée', 'expirées')} · ${fmtFcfa(stats.penalties)} de pénalités aux stations`,
+            glyph: 'noshow',
+            tone: 'blush',
+          },
+        ]
+      : [
+          {
+            label: 'Chiffre d’affaires',
+            value: fmtFcfa(stats.revenue),
+            hint: `${stats.completed} ${plural(stats.completed, 'retrait validé', 'retraits validés')}`,
+            glyph: 'revenue',
+            tone: 'sage',
+            featured: true,
+          },
+          {
+            label: 'Revenu net station',
+            value: fmtFcfa(stats.stationNet),
+            hint: `Après commission Karbur de ${rateLabel}`,
+            glyph: 'commission',
+            tone: 'pine',
+          },
+          {
+            label: 'Réservations',
+            value: stats.reservations,
+            hint: hasRange ? 'Sur la période choisie' : 'Depuis la création de la station',
+            glyph: 'reservations',
+            tone: 'slate',
+          },
+          {
+            label: 'Clients de la station',
+            value: stats.clients ?? 0,
+            hint: 'Clients ayant réservé ici',
+            glyph: 'clients',
+            tone: 'sand',
+          },
+          {
+            label: 'Non-présentations',
+            value: `${Math.round((stats.noShowRate || 0) * 100)} %`,
+            hint: `${stats.expired} ${plural(stats.expired, 'expirée', 'expirées')} · ${fmtFcfa(stats.penalties)} de pénalités`,
+            glyph: 'noshow',
+            tone: 'blush',
+          },
+        ]
     : [];
+
+  const breakdown = stats?.stationBreakdown || [];
 
   return (
     <>
       <PageHeader
         title="Tableau de bord"
-        subtitle={isSuper ? 'Vue d’ensemble de l’activité des stations' : `Vue d’ensemble de l’activité de ${stationName || 'votre station'}`}
+        subtitle={isSuper ? 'Vue réseau : commissions Karbur et activité des stations' : `Vue d’ensemble de l’activité de ${stationName || 'votre station'}`}
         actions={
           <button type="button" className="btn btn--ghost" onClick={() => load(applied)} disabled={loading}>
             Actualiser
@@ -136,26 +182,23 @@ export default function DashboardPage({ onNavigate, user }) {
               <span className="dash-kicker">
                 {isSuper
                   ? `Réseau Karbur · ${stats.activeStations} station${stats.activeStations > 1 ? 's' : ''} active${stats.activeStations > 1 ? 's' : ''}`
-                  : 'Espace de la station'}
+                  : `Espace de la station · Commission Karbur ${rateLabel}`}
               </span>
               <h2>{isSuper ? 'Le réseau en un coup d’œil' : 'Votre station en un coup d’œil'}</h2>
               <p>
                 {isSuper
-                  ? pendingTotal > 0
-                    ? `${pendingTotal} demande${pendingTotal > 1 ? 's' : ''} de remboursement en attente de traitement. Les réservations et les paiements des stations sont regroupés ici.`
-                    : 'Aucune demande de remboursement en attente. Tout est à jour. Les réservations et les paiements des stations sont regroupés ici.'
-                  : `Les réservations, retraits et pénalités de ${stationName || 'votre station'} sont regroupés ici. Vous ne voyez que l’activité de votre station.`}
+                  ? `Vous supervisez toutes les stations. Les encaissements des retraits validés reviennent aux stations ; votre chiffre d’affaires est la commission Karbur prélevée sur chaque retrait.${pendingTotal > 0 ? ` ${pendingTotal} demande${pendingTotal > 1 ? 's' : ''} de remboursement en attente de traitement.` : ' Aucune demande de remboursement en attente.'}`
+                  : `Les réservations, retraits et pénalités de ${stationName || 'votre station'} sont regroupés ici. Vous ne voyez que l’activité de votre station ; la commission Karbur de ${rateLabel} est déduite du chiffre d’affaires.${pendingTotal > 0 ? ` ${pendingTotal} demande${pendingTotal > 1 ? 's' : ''} de remboursement de vos clients en attente de traitement.` : ' Aucune demande de remboursement en attente.'}`}
               </p>
               <div className="dash-banner-actions">
                 <button type="button" className="pill-action" onClick={() => onNavigate('reservations')}>
                   Voir les réservations
                 </button>
-                {isSuper ? (
-                  <button type="button" className="pill-action pill-action--sand" onClick={() => onNavigate('refunds')}>
-                    {pendingTotal > 0 ? `Traiter ${pendingTotal} demande${pendingTotal > 1 ? 's' : ''}` : 'Voir les remboursements'}
-                  </button>
-                ) : (
-                  <button type="button" className="pill-action pill-action--sand" onClick={() => onNavigate('users')}>
+                <button type="button" className="pill-action pill-action--sand" onClick={() => onNavigate('refunds')}>
+                  {pendingTotal > 0 ? `Traiter ${pendingTotal} demande${pendingTotal > 1 ? 's' : ''}` : 'Voir les remboursements'}
+                </button>
+                {isSuper ? null : (
+                  <button type="button" className="pill-action" onClick={() => onNavigate('users')}>
                     Voir mes clients
                   </button>
                 )}
@@ -184,7 +227,99 @@ export default function DashboardPage({ onNavigate, user }) {
             ))}
           </div>
 
-          <section className="panel">
+          <div className="commission-strip" role="note">
+            <span className="commission-strip-icon" aria-hidden="true">
+              <StatGlyph name="commission" />
+            </span>
+            {isSuper ? (
+              <p>
+                <strong>Répartition des encaissements.</strong> Sur {fmtFcfa(stats.revenue)} de retraits validés,{' '}
+                <strong>{fmtFcfa(stats.commission)}</strong> constituent la commission Karbur (votre chiffre d’affaires) et{' '}
+                {fmtFcfa(stats.stationNet)} reviennent aux stations. Chaque station retrouve son propre chiffre d’affaires et
+                sa commission dans son espace.
+              </p>
+            ) : (
+              <p>
+                <strong>Commission Karbur ({rateLabel}).</strong> Sur {fmtFcfa(stats.revenue)} de retraits validés,{' '}
+                {fmtFcfa(stats.commission)} sont prélevés par la plateforme et <strong>{fmtFcfa(stats.stationNet)}</strong>{' '}
+                constituent le revenu net de votre station. Les pénalités de non-présentation ({fmtFcfa(stats.penalties)})
+                restent acquises à la station.
+              </p>
+            )}
+          </div>
+
+          {isSuper ? (
+            <section className="panel mt-16" aria-label="Chiffre d’affaires par station">
+              <div className="panel-head">
+                <div className="panel-title">
+                  <span className="panel-icon panel-icon--sage" aria-hidden="true">
+                    <StatGlyph name="revenue" />
+                  </span>
+                  <div>
+                    <h2>Chiffre d’affaires par station</h2>
+                    <p>Retraits validés de chaque station, commission Karbur et revenu net qui lui revient</p>
+                  </div>
+                </div>
+                <button type="button" className="link-btn" onClick={() => onNavigate('stations')}>
+                  Voir les stations
+                </button>
+              </div>
+              {breakdown.length === 0 ? (
+                <div className="state-box state-box--empty">
+                  <EmptyArt variant="generic" />
+                  <strong>Aucune station enregistrée</strong>
+                  <span>Enregistrez une station pour suivre son chiffre d’affaires et la commission Karbur.</span>
+                </div>
+              ) : (
+                <div className="table-wrap">
+                  <table className="data">
+                    <thead>
+                      <tr>
+                        <th>Station</th>
+                        <th className="num">Taux</th>
+                        <th className="num">Retraits</th>
+                        <th className="num">Chiffre d’affaires</th>
+                        <th className="num">Commission Karbur</th>
+                        <th className="num">Revenu net station</th>
+                        <th className="num">Pénalités</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {breakdown.map((row) => (
+                        <tr key={row.stationId}>
+                          <td>
+                            <span className="cell-strong">{row.stationName}</span>
+                            <span className="cell-sub">
+                              {row.city}
+                              {row.isActive ? '' : ' · inactive'}
+                            </span>
+                          </td>
+                          <td className="num">{fmtNumber(row.commissionRate, 2)} %</td>
+                          <td className="num">{row.completed}</td>
+                          <td className="num cell-strong">{fmtFcfa(row.revenue)}</td>
+                          <td className="num commission-cell">{fmtFcfa(row.commission)}</td>
+                          <td className="num">{fmtFcfa(row.stationNet)}</td>
+                          <td className="num">{fmtFcfa(row.penalties)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <td colSpan={2}>Total réseau</td>
+                        <td className="num">{stats.completed}</td>
+                        <td className="num">{fmtFcfa(stats.revenue)}</td>
+                        <td className="num commission-cell">{fmtFcfa(stats.commission)}</td>
+                        <td className="num">{fmtFcfa(stats.stationNet)}</td>
+                        <td className="num">{fmtFcfa(stats.penalties)}</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              )}
+            </section>
+          ) : null}
+
+          <section className="panel mt-16">
             <div className="panel-head">
               <div className="panel-title">
                 <span className="panel-icon panel-icon--slate" aria-hidden="true">
@@ -215,6 +350,7 @@ export default function DashboardPage({ onNavigate, user }) {
                       <th>Produit</th>
                       <th>Engin</th>
                       <th className="num">Montant</th>
+                      <th className="num">Commission</th>
                       <th>Statut</th>
                       <th>Créée le</th>
                     </tr>
@@ -230,6 +366,9 @@ export default function DashboardPage({ onNavigate, user }) {
                         </td>
                         <td className="nowrap">{vehicleSummary(item.vehicleType, item.vehicleLabel)}</td>
                         <td className="num cell-strong">{fmtFcfa(item.totalAmount)}</td>
+                        <td className="num commission-cell">
+                          {item.status === 'COMPLETED' ? fmtFcfa(item.commissionAmount) : '—'}
+                        </td>
                         <td>
                           <StatusBadge label={RESERVATION_STATUS[item.status] || item.status} tone={toneForReservation(item.status)} />
                         </td>
@@ -242,7 +381,7 @@ export default function DashboardPage({ onNavigate, user }) {
             )}
           </section>
 
-          {isSuper && pendingRefunds.length > 0 ? (
+          {pendingRefunds.length > 0 ? (
             <section className="panel panel--soft mt-16">
               <div className="panel-head">
                 <div className="panel-title">
@@ -312,16 +451,18 @@ export default function DashboardPage({ onNavigate, user }) {
               </form>
               <p className="period-help">
                 À quoi servent ces dates ? Elles filtrent uniquement les chiffres du tableau de bord : réservations, retraits
-                validés, non-présentations, pénalités et clients. Sans date choisie, les indicateurs couvrent toute l’activité
-                depuis la création de la plateforme. Les listes ci-dessus restent les plus récentes, quelle que soit la période.
+                validés, chiffre d’affaires, commission Karbur, revenu net des stations, non-présentations, pénalités et clients.
+                Sans date choisie, les indicateurs couvrent toute l’activité depuis la création de la plateforme. Les listes
+                ci-dessus restent les plus récentes, quelle que soit la période.
               </p>
             </div>
           </section>
 
           <div className="info-box mt-16">
-            <strong>Rappel.</strong> Le paiement est encaissé à la réservation. En cas d’annulation, le montant est
-            crédité sur le portefeuille du client. En cas de non-retrait, une pénalité de 10 % (minimum 500 FCFA,
-            maximum 3 000 FCFA) est retenue et le reste est crédité sur le portefeuille.
+            <strong>Rappel.</strong> Le paiement est encaissé à la réservation. En cas d’annulation, le montant est crédité sur le
+            portefeuille du client. En cas de non-retrait, une pénalité de 10 % (minimum 500 FCFA, maximum 3 000 FCFA) est
+            retenue au profit de la station et le reste est crédité sur le portefeuille. La commission Karbur n’est acquise
+            qu’au retrait validé, sur le montant effectivement retiré.
           </div>
         </>
       ) : null}
