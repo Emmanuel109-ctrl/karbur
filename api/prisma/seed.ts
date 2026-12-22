@@ -33,6 +33,7 @@ async function main() {
   const stationsData = [
     {
       name: 'Station Cotonou Centre',
+      commissionRate: 5,
       brand: 'TotalEnergies',
       address: 'Boulevard Saint-Michel, Cotonou',
       city: 'Cotonou',
@@ -45,6 +46,7 @@ async function main() {
     },
     {
       name: 'Station Akpakpa',
+      commissionRate: 4,
       brand: 'Oryx',
       address: 'Carrefour Akpakpa, Cotonou',
       city: 'Cotonou',
@@ -57,6 +59,7 @@ async function main() {
     },
     {
       name: 'Station Fidjrossè',
+      commissionRate: 5,
       brand: 'Sonacop',
       address: 'Route des Pêches, Fidjrossè',
       city: 'Cotonou',
@@ -69,6 +72,7 @@ async function main() {
     },
     {
       name: 'Station Calavi',
+      commissionRate: 4.5,
       brand: 'TotalEnergies',
       address: 'Carrefour Calavi, Route Nationale 3',
       city: 'Abomey-Calavi',
@@ -81,6 +85,7 @@ async function main() {
     },
     {
       name: 'Station Porto-Novo',
+      commissionRate: 6,
       brand: 'Oryx',
       address: 'Avenue Jean Bayol, Porto-Novo',
       city: 'Porto-Novo',
@@ -93,6 +98,7 @@ async function main() {
     },
     {
       name: 'Station Bohicon',
+      commissionRate: 3.5,
       brand: 'Sonacop',
       address: 'Route Nationale 2, Bohicon',
       city: 'Bohicon',
@@ -218,6 +224,9 @@ async function main() {
       quantityLiters: quantity,
       unitPrice,
       totalAmount,
+      commissionRate: 5,
+      commissionAmount: Math.round((totalAmount * 5) / 100),
+      stationNetAmount: totalAmount - Math.round((totalAmount * 5) / 100),
       status: 'CONFIRMED',
       pickupAt,
       expiresAt,
@@ -269,6 +278,9 @@ async function main() {
       quantityLiters: portoQuantity,
       unitPrice: portoUnitPrice,
       totalAmount: portoTotal,
+      commissionRate: 6,
+      commissionAmount: Math.round((portoTotal * 6) / 100),
+      stationNetAmount: portoTotal - Math.round((portoTotal * 6) / 100),
       status: 'COMPLETED',
       pickupAt: pastPickup,
       expiresAt: new Date(pastPickup.getTime() + 30 * 60 * 1000),
@@ -313,6 +325,7 @@ async function main() {
   console.log('  Client: +22997000003');
   console.log('  Client: +22997000007 (retrait deja valide a Porto-Novo)');
   console.log('Reservations de demo : RES-DEMO-0001 (QR: demo-qr-token-0001), RES-DEMO-0002');
+  console.log('Commissions Karbur : 5 % a Cotonou Centre, 6 % a Porto-Novo (retrait de demo : 639 FCFA)');
 }
 
 main()

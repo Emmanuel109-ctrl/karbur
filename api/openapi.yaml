@@ -1,10 +1,14 @@
 openapi: 3.0.3
 info:
-  title: API Stations Carburant
-  version: 1.0.0
+  title: API Karbur
+  version: 1.4.0
   description: |
-    API REST de la plateforme de gestion des disponibilités et des réservations
-    de produits pétroliers.
+    API REST de la plateforme Karbur de gestion des disponibilités et des
+    réservations de produits pétroliers.
+
+    Chaque station est enregistrée par le super administrateur, qui fixe son
+    taux de commission. Les retraits validés génèrent une commission Karbur
+    (rémunération du super administrateur) et un revenu net pour la station.
 
     Elle alimente trois interfaces : l'application mobile client, l'application
     mobile agent de station et le tableau de bord web administrateur.
@@ -987,6 +991,10 @@ paths:
       tags: [Administration]
       operationId: adminListRefundRequests
       summary: Lister les demandes de remboursement
+      description: |
+        Super administrateur : toutes les demandes du reseau.
+        Administrateur de station : uniquement les demandes des clients ayant
+        reserve dans sa station.
       parameters:
         - name: status
           in: query
@@ -1009,6 +1017,10 @@ paths:
       tags: [Administration]
       operationId: adminUpdateRefundRequest
       summary: Traiter une demande de remboursement
+      description: |
+        Super administrateur : toute demande du reseau. Administrateur de
+        station : uniquement les demandes des clients ayant reserve dans sa
+        station (403 sinon). Un refus restitue le montant sur le portefeuille.
       parameters:
         - $ref: '#/components/parameters/RefundRequestIdPath'
       requestBody:
@@ -1459,6 +1471,12 @@ components:
           items:
             type: string
           example: [Boutique, Gonflage]
+        commissionRate:
+          type: number
+          minimum: 0
+          maximum: 50
+          example: 5
+          description: Taux de commission Karbur en pourcentage, fixé par le super administrateur.
         isActive:
           type: boolean
         distanceKm:
@@ -1502,6 +1520,13 @@ components:
           type: array
           items:
             type: string
+        commissionRate:
+          type: number
+          minimum: 0
+          maximum: 50
+          default: 5
+          example: 5
+          description: Taux de commission Karbur en pourcentage (super administrateur uniquement, 5 % par défaut).
         isActive:
           type: boolean
     AvailabilityUpdate:
@@ -1593,6 +1618,18 @@ components:
         creditedAmount:
           type: integer
           nullable: true
+        commissionRate:
+          type: number
+          example: 5
+          description: Taux de commission Karbur figé à la création de la réservation.
+        commissionAmount:
+          type: integer
+          example: 365
+          description: Commission Karbur (rémunération du super administrateur) acquise au retrait validé.
+        stationNetAmount:
+          type: integer
+          example: 6935
+          description: Revenu net de la station après commission.
         createdAt:
           type: string
           format: date-time
@@ -1985,7 +2022,7 @@ components:
           description: Changement de station d'un agent ou d'un administrateur de station, reserve au super administrateur.
     StatSummary:
       type: object
-      required: [reservations, completed, expired, revenue, penalties, noShowRate, activeStations]
+      required: [scope, reservations, completed, expired, revenue, commission, stationNet, penalties, noShowRate, activeStations]
       properties:
         from:
           type: string
@@ -1995,6 +2032,10 @@ components:
           type: string
           format: date-time
           nullable: true
+        scope:
+          type: string
+          enum: [NETWORK, STATION]
+          description: NETWORK pour le super administrateur, STATION pour l'administrateur de station.
         reservations:
           type: integer
           example: 148
@@ -2007,15 +2048,66 @@ components:
         revenue:
           type: integer
           example: 1876000
+          description: Chiffre d'affaires brut des retraits validés (réseau ou station).
+        commission:
+          type: integer
+          example: 93794
+          description: Commission Karbur (rémunération du super administrateur).
+        stationNet:
+          type: integer
+          example: 1782206
+          description: Part revenant aux stations après commission.
+        commissionRate:
+          type: number
+          nullable: true
+          example: 5
+          description: Taux de commission de la station (scope STATION uniquement).
         penalties:
           type: integer
           example: 18000
+          description: Pénalités de non-présentation perçues par les stations.
         noShowRate:
           type: number
           example: 0.12
         activeStations:
           type: integer
           example: 7
+        clients:
+          type: integer
+          example: 24
+        stationBreakdown:
+          type: array
+          description: Détail par station (scope NETWORK uniquement).
+          items:
+            type: object
+            properties:
+              stationId:
+                type: string
+                format: uuid
+              stationName:
+                type: string
+              city:
+                type: string
+              isActive:
+                type: boolean
+              commissionRate:
+                type: number
+                example: 5
+              completed:
+                type: integer
+                example: 12
+              revenue:
+                type: integer
+                example: 146000
+              commission:
+                type: integer
+                example: 7300
+              stationNet:
+                type: integer
+                example: 138700
+              penalties:
+                type: integer
+                example: 1200
     AuditEntry:
       type: object
       required: [id, actorId, action, entity, createdAt]

@@ -113,6 +113,7 @@ export class AdminService {
         phone: dto.phone ?? null,
         openingHours: dto.openingHours ?? null,
         services: JSON.stringify(dto.services ?? []),
+        commissionRate: dto.commissionRate ?? 5,
         isActive: dto.isActive ?? true,
         products: {
           create: catalog.map((product) => ({
@@ -125,7 +126,10 @@ export class AdminService {
       },
       include: STATION_INCLUDE,
     });
-    await this.prisma.audit(actor, 'STATION_CREATE', 'Station', station.id, { name: station.name });
+    await this.prisma.audit(actor, 'STATION_CREATE', 'Station', station.id, {
+      name: station.name,
+      commissionRate: station.commissionRate,
+    });
     return mapStation(station);
   }
 
@@ -142,6 +146,14 @@ export class AdminService {
       if (dto[key] !== undefined) data[key] = dto[key];
     }
     if (dto.services !== undefined) data.services = JSON.stringify(dto.services);
+    if (dto.commissionRate !== undefined && dto.commissionRate !== existing.commissionRate) {
+      // Le taux de commission retenu par Karbur est fixe par le super administrateur.
+      // L'administrateur de station ne peut ni le modifier ni le definir lui-meme.
+      if (actor?.role !== 'ADMIN') {
+        throw apiError(403, 'FORBIDDEN', 'Le taux de commission est fixé par le super administrateur.');
+      }
+      data.commissionRate = dto.commissionRate;
+    }
 
     const station = await this.prisma.station.update({
       where: { id: stationId },
@@ -282,10 +294,15 @@ export class AdminService {
 
   // ---------------------------------------------------------------- Remboursements
 
-  async listRefundRequests(_actor: any, query: any) {
+  async listRefundRequests(actor: any, query: any) {
+    const scope = this.stationScope(actor);
     const { page, limit, skip } = parsePaging(query);
     const where: any = {};
     if (query.status) where.status = String(query.status);
+    if (scope) {
+      // Un administrateur de station ne voit que les demandes des clients ayant reserve chez lui.
+      where.user = { reservations: { some: { stationId: scope } } };
+    }
 
     const [items, total] = await this.prisma.$transaction([
       this.prisma.refundRequest.findMany({
@@ -313,8 +330,13 @@ export class AdminService {
   }
 
   async updateRefundRequest(actor: any, requestId: string, dto: UpdateRefundRequestDto) {
+    const scope = this.stationScope(actor);
     const request = await this.prisma.refundRequest.findUnique({ where: { id: requestId } });
     if (!request) throw apiError(404, 'REFUND_REQUEST_NOT_FOUND', 'Demande de remboursement introuvable.');
+    if (scope) {
+      const linked = await this.prisma.reservation.count({ where: { userId: request.userId, stationId: scope } });
+      if (!linked) throw apiError(403, 'FORBIDDEN', 'Ce client n’a aucune réservation dans votre station.');
+    }
     if (request.status !== 'PENDING') throw apiError(409, 'ALREADY_PROCESSED', 'Cette demande a deja ete traitee.');
 
     await this.prisma.$transaction(async (tx) => {
@@ -351,16 +373,28 @@ export class AdminService {
 
   // --------------------------------------------------------------- Statistiques
 
+  /**
+   * Indicateurs du tableau de bord, scopes selon le role :
+   * - STATION_ADMIN : activite de sa station (chiffre d'affaires brut, commission
+   *   Karbur et revenu net de la station apres commission) ;
+   * - ADMIN (super administrateur) : vue reseau, sa remuneration etant la
+   *   commission Karbur prelevee sur les retraits valides des stations, avec le
+   *   detail par station.
+   */
   async stats(actor: any, query: any) {
     const scope = this.stationScope(actor);
     const createdAt = this.dateRange(query.from, query.to);
-    const baseWhere: any = { ...(createdAt ? { createdAt } : {}), ...(scope ? { stationId: scope } : {}) };
+    const period = createdAt ? { createdAt } : {};
+    const baseWhere: any = { ...period, ...(scope ? { stationId: scope } : {}) };
 
-    const [reservations, completed, expired, revenue, penalties, activeStations, clients] = await Promise.all([
+    const [reservations, completed, expired, completedAgg, penaltiesAgg, activeStations, clients] = await Promise.all([
       this.prisma.reservation.count({ where: baseWhere }),
       this.prisma.reservation.count({ where: { ...baseWhere, status: 'COMPLETED' } }),
       this.prisma.reservation.count({ where: { ...baseWhere, status: 'EXPIRED' } }),
-      this.prisma.reservation.aggregate({ _sum: { totalAmount: true }, where: { ...baseWhere, status: 'COMPLETED' } }),
+      this.prisma.reservation.aggregate({
+        _sum: { totalAmount: true, commissionAmount: true, stationNetAmount: true },
+        where: { ...baseWhere, status: 'COMPLETED' },
+      }),
       this.prisma.reservation.aggregate({ _sum: { penaltyAmount: true }, where: { ...baseWhere, status: 'EXPIRED' } }),
       scope
         ? this.prisma.station.count({ where: { id: scope, isActive: true } })
@@ -370,7 +404,61 @@ export class AdminService {
         : this.prisma.user.count({ where: { role: 'CLIENT' } }),
     ]);
 
+    const revenue = completedAgg._sum.totalAmount ?? 0;
+    const commission = completedAgg._sum.commissionAmount ?? 0;
+    const stationNet = completedAgg._sum.stationNetAmount ?? 0;
+    const penalties = penaltiesAgg._sum.penaltyAmount ?? 0;
     const finished = completed + expired;
+
+    let stationBreakdown: any[] | undefined;
+    let commissionRate: number | undefined;
+    if (scope) {
+      const station = await this.prisma.station.findUnique({
+        where: { id: scope },
+        select: { commissionRate: true },
+      });
+      commissionRate = station?.commissionRate ?? 0;
+    } else {
+      // Detail par station pour le super administrateur : chiffre d'affaires de
+      // chaque station, commission Karbur et revenu net qui lui revient.
+      const [stations, grouped] = await Promise.all([
+        this.prisma.station.findMany({
+          select: { id: true, name: true, city: true, isActive: true, commissionRate: true },
+          orderBy: { name: 'asc' },
+        }),
+        this.prisma.reservation.groupBy({
+          by: ['stationId'],
+          where: { ...period, status: 'COMPLETED' },
+          _count: { _all: true },
+          _sum: { totalAmount: true, commissionAmount: true, stationNetAmount: true },
+        }),
+      ]);
+      const penaltyRows = await this.prisma.reservation.groupBy({
+        by: ['stationId'],
+        where: { ...period, status: 'EXPIRED' },
+        _sum: { penaltyAmount: true },
+      });
+      const byStation = new Map<string, any>(grouped.map((row) => [row.stationId, row]));
+      const penaltyByStation = new Map<string, any>(penaltyRows.map((row) => [row.stationId, row]));
+      stationBreakdown = stations
+        .map((station) => {
+          const row = byStation.get(station.id);
+          return {
+            stationId: station.id,
+            stationName: station.name,
+            city: station.city,
+            isActive: station.isActive,
+            commissionRate: station.commissionRate,
+            completed: row?._count?._all ?? 0,
+            revenue: row?._sum?.totalAmount ?? 0,
+            commission: row?._sum?.commissionAmount ?? 0,
+            stationNet: row?._sum?.stationNetAmount ?? 0,
+            penalties: penaltyByStation.get(station.id)?._sum?.penaltyAmount ?? 0,
+          };
+        })
+        .sort((a, b) => b.revenue - a.revenue || a.stationName.localeCompare(b.stationName));
+    }
+
     return {
       from: query.from ?? null,
       to: query.to ?? null,
@@ -378,11 +466,19 @@ export class AdminService {
       reservations,
       completed,
       expired,
-      revenue: revenue._sum.totalAmount ?? 0,
-      penalties: penalties._sum.penaltyAmount ?? 0,
+      /** Chiffre d'affaires brut des retraits valides (vue station) ou du reseau. */
+      revenue,
+      /** Commission Karbur : remuneration du super administrateur. */
+      commission,
+      /** Part revenant aux stations apres commission. */
+      stationNet,
+      /** Taux de commission applique (renseigne pour une station). */
+      commissionRate: commissionRate ?? null,
+      penalties,
       noShowRate: finished ? Math.round((expired / finished) * 100) / 100 : 0,
       activeStations,
       clients,
+      ...(stationBreakdown ? { stationBreakdown } : {}),
     };
   }
 

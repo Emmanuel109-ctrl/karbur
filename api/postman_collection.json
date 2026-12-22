@@ -1303,7 +1303,8 @@
                 "admin",
                 "refund-requests"
               ]
-            }
+            },
+            "description": "Super administrateur : toutes les demandes du reseau.\nAdministrateur de station : uniquement les demandes des clients ayant\nreserve dans sa station."
           },
           "response": []
         },
@@ -1343,7 +1344,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Super administrateur : toute demande du reseau. Administrateur de\nstation : uniquement les demandes des clients ayant reserve dans sa\nstation (403 sinon). Un refus restitue le montant sur le portefeuille."
           },
           "response": []
         },

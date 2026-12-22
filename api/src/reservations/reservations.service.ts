@@ -85,6 +85,12 @@ export class ReservationsService {
     const totalAmount = Math.round(stationProduct.price * quantity);
     const expiresAt = new Date(pickupAt.getTime() + this.graceMinutes() * 60_000);
 
+    // Commission Karbur figee a la creation, comme le prix : le taux est celui de
+    // la station a cet instant. Elle n'est acquise qu'au retrait valide (COMPLETED).
+    const commissionRate = Number(station.commissionRate ?? 0);
+    const commissionAmount = Math.round((totalAmount * commissionRate) / 100);
+    const stationNetAmount = totalAmount - commissionAmount;
+
     // L'engin utilise pour le retrait est celui choisi sur la reservation ; a
     // defaut on reprend l'engin principal enregistre dans le profil du client.
     const client = await this.prisma.user.findUnique({
@@ -122,6 +128,9 @@ export class ReservationsService {
             quantityLiters: quantity,
             unitPrice: stationProduct.price,
             totalAmount,
+            commissionRate,
+            commissionAmount,
+            stationNetAmount,
             status: 'PENDING_PAYMENT',
             pickupAt,
             expiresAt,

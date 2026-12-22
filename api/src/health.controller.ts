@@ -6,6 +6,6 @@ export class HealthController {
   @Public()
   @Get()
   check() {
-    return { status: 'ok', uptime: Math.round(process.uptime()), version: '1.3.0' };
+    return { status: 'ok', uptime: Math.round(process.uptime()), version: '1.4.0' };
   }
 }

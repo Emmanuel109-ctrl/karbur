@@ -53,13 +53,15 @@ model Station {
   longitude     Float
   phone         String?
   openingHours  String?
-  services      String             @default("[]")
-  isActive      Boolean            @default(true)
-  createdAt     DateTime           @default(now())
-  updatedAt     DateTime           @updatedAt
-  agents        User[]
-  products      StationProduct[]
-  reservations  Reservation[]
+  services       String             @default("[]")
+  /// Commission Karbur prelevee par le super administrateur sur chaque retrait valide (en pourcentage).
+  commissionRate Float              @default(5)
+  isActive       Boolean            @default(true)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  agents         User[]
+  products       StationProduct[]
+  reservations   Reservation[]
   favorites     Favorite[]
   reports       Report[]
 }
@@ -107,6 +109,10 @@ model Reservation {
   vehicleLabel      String?
   penaltyAmount     Int?
   creditedAmount    Int?
+  /// Commission Karbur figee a la creation (taux de la station, montant et revenu net de la station).
+  commissionRate    Float               @default(0)
+  commissionAmount  Int                 @default(0)
+  stationNetAmount  Int                 @default(0)
   idempotencyKey    String?             @unique
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt

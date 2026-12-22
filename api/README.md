@@ -6,10 +6,9 @@ l'application mobile agent de station et le tableau de bord web administrateur.
 
 Stack : **NestJS 11**, **Prisma 6**, **SQLite** en développement (base locale
 `prisma/dev.db`), **PostgreSQL** visé en production. Paiement Mobile Money
-**simulé** en version 1.3 derrière une interface unique.
+**simulé** derrière une interface unique.
 
-L'API vit dans le dépôt Git unique du projet, dans le dossier `api/`. Version
-`1.3.0`.
+L'API vit dans le dépôt Git unique du projet, dans le dossier `api/`.
 
 ## Démarrage rapide
 
@@ -23,7 +22,7 @@ npm run start:dev    # ou : npm run build && npm start
 
 - API : http://localhost:3000/api/v1
 - Documentation interactive (Swagger UI) : http://localhost:3000/docs
-- Santé : http://localhost:3000/api/v1/health (`version: "1.3.0"`)
+- Santé : http://localhost:3000/api/v1/health
 
 La configuration se fait dans `.env` (copier `.env.example` si besoin).
 
@@ -35,7 +34,7 @@ Mot de passe commun : `Passer123`.
 |---|---|---|---|
 | Super administrateur | `+22997000001` | Réseau | Tableau de bord web, tout le réseau |
 | Administrateur de station | `+22997000005` | Station Cotonou Centre | Tableau de bord web, sa station et ses agents |
-| Administrateur de station | `+22997000006` | Station Porto-Novo | Tableau de bord web, sa station et ses agents |
+| Administrateur de station | `+22997000006` | Station Porto-Novo | Tableau de bord web, sa station, ses agents et les remboursements de ses clients |
 | Agent | `+22997000002` | Station Cotonou Centre | Disponibilité et validation des retraits |
 | Agent | `+22997000004` | Station Porto-Novo | Idem, autre station |
 | Client | `+22997000003` | Voiture - Toyota Corolla | Application mobile |
@@ -64,6 +63,8 @@ Le dossier `scripts/` contient les vérifications de bout en bout, API démarré
 node scripts/smoke.mjs          # parcours complet (réservation, paiement, retrait, wallet, admin)
 node scripts/vehicules-test.mjs # 18 contrôles : engins, inscription client seule, création des agents
 node scripts/test-expiry.mjs    # expiration automatique, pénalité et crédit (environ 40 s)
+node scripts/commissions-test.mjs # 34 contrôles : commissions, taux, cloisonnement des chiffres
+node scripts/refunds-test.mjs   # 17 contrôles : remboursements par station
 ```
 
 `vehicules-test.mjs` crée des comptes et des réservations de test : relancer
@@ -85,14 +86,22 @@ node scripts/test-expiry.mjs    # expiration automatique, pénalité et crédit 
   3 000 FCFA, tracée sur la réservation pour la station ; le reste est crédité au
   portefeuille du client (`CREDIT_NO_SHOW`).
 - **Portefeuille** : jamais négatif. Les demandes de remboursement débitent le
-  portefeuille et sont traitées manuellement par le super administrateur (aucun
-  transfert automatique vers Mobile Money). Un rejet restitue le montant.
+  portefeuille et sont traitées manuellement par l'administrateur de station
+  (clients ayant réservé dans sa station) ou par le super administrateur (tout le
+  réseau) ; aucun transfert automatique vers Mobile Money. Un rejet restitue le
+  montant.
+- **Commissions Karbur** : `commissionRate` par station (0 à 50 %, 5 % par défaut),
+  modifiable uniquement par le super administrateur (`403` pour un
+  administrateur de station). La commission et le revenu net sont enregistrés sur
+  la réservation à sa création ; la commission n'est acquise qu'au retrait validé,
+  les pénalités d'expiration restent acquises à la station.
 - **Anti-abus** : deux réservations actives au maximum par client.
 - **Rôles et cloisonnement** : rôles `CLIENT`, `AGENT`, `STATION_ADMIN` et
   `ADMIN`. Un administrateur de station ne lit et ne modifie que les données de sa
-  station (stations, agents, clients, réservations, transactions, statistiques) ;
-  les remboursements, le journal d'audit et la création de station sont réservés
-  au super administrateur. Toute action hors périmètre renvoie `403`.
+  station (stations, agents, clients, réservations, transactions, remboursements
+  de ses clients, statistiques) ; le journal d'audit, la création de station et le
+  taux de commission sont réservés au super administrateur. Toute action hors
+  périmètre renvoie `403`.
 - **Inscription publique** : `POST /auth/register` ne crée que des comptes
   `CLIENT` (avec engin facultatif). Le champ `role` est facultatif et vaut
   `CLIENT` par défaut ; toute autre valeur est refusée avec
@@ -140,7 +149,7 @@ api/
   prisma/
     schema.prisma   modèle de données (dont vehicleType et vehicleLabel)
     seed.ts         jeu de données de démonstration
-  scripts/          smoke.mjs, vehicules-test.mjs, test-expiry.mjs
+  scripts/          smoke.mjs, vehicules-test.mjs, test-expiry.mjs, commissions-test.mjs, refunds-test.mjs
   openapi.yaml      contrat OpenAPI 3.0.3 servi sur /docs
   postman_collection.json
   generate_postman.py

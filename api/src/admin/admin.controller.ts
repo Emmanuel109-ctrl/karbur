@@ -15,7 +15,8 @@ import {
  * - ADMIN (super administrateur) : voit tout le reseau, cree les stations,
  *   les administrateurs de station et les comptes utilisateurs ;
  * - STATION_ADMIN (administrateur de station) : ne voit et ne gere que sa
- *   station (agents, reservations, transactions, clients, statistiques).
+ *   station (agents, reservations, transactions, clients, remboursements de ses
+ *   clients, statistiques).
  */
 @Roles('ADMIN', 'STATION_ADMIN')
 @Controller('admin')
@@ -58,13 +59,11 @@ export class AdminController {
     return this.admin.listTransactions(user, query);
   }
 
-  @Roles('ADMIN')
   @Get('refund-requests')
   listRefundRequests(@CurrentUser() user: any, @Query() query: any) {
     return this.admin.listRefundRequests(user, query);
   }
 
-  @Roles('ADMIN')
   @Patch('refund-requests/:refundRequestId')
   updateRefundRequest(
     @CurrentUser() user: any,

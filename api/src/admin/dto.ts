@@ -64,6 +64,13 @@ export class StationCreateDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  /** Taux de commission Karbur en pourcentage (0 a 50), fixe par le super administrateur. */
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(50)
+  commissionRate?: number;
 }
 
 export class StationUpdateDto {
@@ -119,6 +126,13 @@ export class StationUpdateDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  /** Taux de commission Karbur en pourcentage (0 a 50), reserve au super administrateur. */
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(50)
+  commissionRate?: number;
 }
 
 export class AgentCreateDto {
