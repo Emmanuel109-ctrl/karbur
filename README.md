@@ -206,7 +206,7 @@ Contrat OpenAPI : 38 chemins, 45 opérations, 46 schémas. Collection Postman :
 | `docs/Fiche_Fonctionnalites.md` (`.docx`, `.pdf`) | Fiche fonctionnelle de Karbur |
 | `docs/Specification_API.md` (`.docx`, `.pdf`) | Spécification de l'API REST (rôles, engins, endpoints, règles) |
 | `docs/Guide_Utilisation.md` (`.docx`, `.pdf`) | Prise en main des trois interfaces |
-| `docs/diagrammes/` | Diagrammes monochromes : fichiers `.drawio` (diagrams.net) et exports SVG/PNG — cas d'utilisation, architecture, modèle de données, parcours de réservation |
+| `docs/diagrammes/` | Diagrammes monochromes : fichiers `.drawio` (diagrams.net) et exports SVG/PNG — cas d'utilisation, architecture, modèle de données, séquence de réservation, parcours de réservation |
 | `docs/captures/` | Captures des fonctionnalités essentielles : accueil public, carte client, réservation, QR code, espace agent, tableaux de bord, enregistrement d'une station, remboursements |
 | `docs/logo-karbur.png` | Logo Karbur |
 | `docs/md2docx.py` | Générateur Markdown vers DOCX (utilisé pour le rapport et les documents) |

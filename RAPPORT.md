@@ -55,7 +55,7 @@ TP_Stations_Carburant/
 | Mobile | Flutter, Provider, `http`, `flutter_map`, `geolocator`, `url_launcher`, `qr_flutter`, `mobile_scanner` | `mobile/` |
 | Administration | React 18, Vite 6, CSS sobre sans bibliothèque de composants | `admin/` |
 | Identité visuelle | Logo goutte et repère de station, palette sauge et vert profond | `docs/logo-karbur.png`, `docs/tools/generer_identite.py` |
-| Diagrammes | Fichiers `.drawio` (diagrams.net) et exports monochromes SVG/PNG | `docs/diagrammes/` |
+| Diagrammes | Fichiers `.drawio` (diagrams.net) et exports monochromes SVG/PNG : cas d'utilisation, modèle de données, architecture, séquence de réservation, parcours de réservation | `docs/diagrammes/` |
 
 ### 3.2 Principes clés
 
@@ -87,12 +87,20 @@ L'engin est porté par le compte (`User`) et copié sur la réservation à sa cr
 
 ![Diagramme de cas d'utilisation de Karbur](docs/diagrammes/cas-utilisation.png)
 
-- **Client** : s'inscrire (compte client uniquement, engin facultatif), gérer son engin, consulter les stations, réserver, payer par Mobile Money, présenter son QR code, demander un remboursement.
-- **Agent de station** : mettre à jour la disponibilité, le prix et le stock ; consulter les réservations de la station ; valider un retrait ou refuser une réservation.
-- **Administrateur de station** : gérer les agents et les clients de sa station, traiter les remboursements de ses clients, consulter l'activité et les statistiques de sa station.
-- **Super administrateur** : enregistrer les stations et fixer leur taux de commission, créer les administrateurs de station, gérer tous les comptes, traiter tous les remboursements, consulter les statistiques du réseau et le journal d'audit.
+Toutes les actions, à l'exception de l'inscription, sont précédées du cas **« S'authentifier »**, relié aux quatre acteurs et inclus (`« include »`) dans chaque cas d'utilisation métier : sans jeton valide, aucune action n'est possible sur la plateforme.
 
-### 3.5 Comptes et droits
+- **Client** : s'inscrire (compte client uniquement, engin facultatif), gérer son engin et son profil, consulter les stations, réserver, payer par Mobile Money, présenter son QR code, demander un remboursement.
+- **Agent de station** : mettre à jour la disponibilité, le prix et le stock ; consulter les réservations et transactions de la station ; valider un retrait ou refuser une réservation.
+- **Administrateur de station** : gérer les agents et les clients de sa station, traiter les remboursements de ses clients, consulter l'activité et les statistiques de sa station.
+- **Super administrateur** : enregistrer les stations et fixer leur taux de commission, créer les administrateurs de station, gérer tous les comptes, traiter tous les remboursements du réseau, consulter les statistiques du réseau et le journal d'audit.
+
+### 3.5 Diagramme de séquence
+
+Le diagramme de séquence ci-dessous rappelle le fonctionnement d'une réservation, de la recherche de la station jusqu'au retrait, avec les branches de paiement non confirmé et d'expiration.
+
+![Diagramme de séquence : réservation, paiement, retrait et expiration dans Karbur](docs/diagrammes/sequence-reservation.png)
+
+### 3.6 Comptes et droits
 
 | Rôle | Création | Droits principaux |
 |---|---|---|
