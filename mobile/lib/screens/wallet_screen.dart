@@ -90,7 +90,7 @@ class _WalletScreenState extends State<WalletScreen> {
                           color: AppColors.black,
                           onRefresh: _load,
                           child: ListView(
-                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 110),
                             children: [
                               Container(
                                 width: double.infinity,
@@ -100,7 +100,7 @@ class _WalletScreenState extends State<WalletScreen> {
                                   gradient: const LinearGradient(
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
-                                    colors: [Color(0xFF1B3329), Color(0xFF2F5D4D), Color(0xFF477864)],
+                                    colors: [Color(0xFF315F50), Color(0xFF528472), Color(0xFF7FA995)],
                                   ),
                                   boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.26), blurRadius: 22, offset: const Offset(0, 10))],
                                 ),

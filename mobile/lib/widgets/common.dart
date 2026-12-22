@@ -349,9 +349,11 @@ class AppButton extends StatelessWidget {
             onPressed: disabled ? null : onPressed,
             style: OutlinedButton.styleFrom(
               minimumSize: Size(0, height),
-              padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 18),
-              side: BorderSide(color: disabled ? AppColors.border : AppColors.sageLine, width: 1.2),
+              padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 20),
+              side: BorderSide(color: disabled ? AppColors.border : AppColors.sageLine, width: 1.3),
               foregroundColor: disabled ? AppColors.grey : AppColors.primary,
+              backgroundColor: Colors.white,
+              shape: const StadiumBorder(),
             ),
             child: content,
           )
@@ -359,11 +361,14 @@ class AppButton extends StatelessWidget {
             onPressed: disabled ? null : onPressed,
             style: ElevatedButton.styleFrom(
               minimumSize: Size(0, height),
-              padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 18),
+              padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 20),
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              elevation: 0,
-              shadowColor: Colors.transparent,
+              disabledBackgroundColor: const Color(0xFFB9C8C1),
+              disabledForegroundColor: Colors.white,
+              elevation: disabled ? 0 : 2,
+              shadowColor: AppColors.primary.withValues(alpha: 0.35),
+              shape: const StadiumBorder(),
             ),
             child: content,
           );
@@ -441,9 +446,9 @@ class AppCard extends StatelessWidget {
       curve: Curves.easeOut,
       decoration: BoxDecoration(
         color: color ?? Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: borderColor ?? AppColors.softBorder),
-        boxShadow: const [BoxShadow(color: Color(0x0D1B3329), blurRadius: 18, offset: Offset(0, 6))],
+        boxShadow: const [BoxShadow(color: Color(0x141B3329), blurRadius: 22, offset: Offset(0, 8))],
       ),
       clipBehavior: Clip.antiAlias,
       child: onTap == null ? content : Material(color: Colors.transparent, child: InkWell(onTap: onTap, child: content)),
@@ -625,6 +630,158 @@ class HeroBanner extends StatelessWidget {
   }
 }
 
+/// En-tête mobile clair et dynamique : fond sauge/sable très doux, pastilles
+/// décoratives, tuile d'icône en dégradé et typographie affirmée.
+class MobileHeader extends StatelessWidget {
+  const MobileHeader({
+    super.key,
+    required this.kicker,
+    required this.title,
+    this.subtitle,
+    this.icon = Icons.local_gas_station_rounded,
+    this.trailing,
+    this.footer,
+  });
+
+  final String kicker;
+  final String title;
+  final String? subtitle;
+  final IconData icon;
+  final Widget? trailing;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFEAF4EE), Color(0xFFF9FCFA), Color(0xFFFDF5E8)],
+        ),
+        border: Border.all(color: AppColors.sageLine),
+        boxShadow: const [BoxShadow(color: Color(0x14284F41), blurRadius: 24, offset: Offset(0, 10))],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -34,
+            top: -44,
+            child: Container(width: 132, height: 132, decoration: BoxDecoration(color: AppColors.sage.withValues(alpha: 0.16), shape: BoxShape.circle)),
+          ),
+          Positioned(
+            right: 46,
+            bottom: -42,
+            child: Container(width: 90, height: 90, decoration: BoxDecoration(color: AppColors.sand.withValues(alpha: 0.20), shape: BoxShape.circle)),
+          ),
+          Positioned(
+            right: 6,
+            bottom: -16,
+            child: Icon(icon, size: 110, color: AppColors.primary.withValues(alpha: 0.06)),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF6F9B86), Color(0xFF284F41)],
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.28), blurRadius: 14, offset: const Offset(0, 6))],
+                      ),
+                      child: Icon(icon, size: 24, color: Colors.white),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            kicker.toUpperCase(),
+                            style: const TextStyle(color: AppColors.sage, fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.0),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            title,
+                            style: const TextStyle(color: AppColors.black, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5, height: 1.14),
+                          ),
+                          if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              subtitle!,
+                              style: const TextStyle(color: AppColors.ink, fontSize: 12.8, height: 1.38, fontWeight: FontWeight.w500),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+                  ],
+                ),
+                if (footer != null) ...[const SizedBox(height: 14), footer!],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Barre de navigation flottante, arrondie, pour donner un vrai relief mobile.
+class FloatingBottomNav extends StatelessWidget {
+  const FloatingBottomNav({
+    super.key,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    required this.destinations,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+  final List<NavigationDestination> destinations;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: AppColors.softBorder),
+          boxShadow: const [BoxShadow(color: Color(0x261B3329), blurRadius: 26, offset: Offset(0, 10))],
+        ),
+        child: NavigationBar(
+          height: 64,
+          selectedIndex: selectedIndex,
+          onDestinationSelected: onDestinationSelected,
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          indicatorColor: AppColors.sageSoft,
+          destinations: destinations,
+        ),
+      ),
+    );
+  }
+}
+
 /// Tuile de statistique calquée sur les cartes de l'administration : libellé
 /// en petites capitales, valeur forte, indication et pastille d'icône colorée.
 class StatTileCard extends StatelessWidget {
@@ -651,21 +808,21 @@ class StatTileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [soft.withValues(alpha: 0.72), Colors.white]),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: border),
-        boxShadow: const [BoxShadow(color: Color(0x0D1B3329), blurRadius: 14, offset: Offset(0, 5))],
+        boxShadow: [BoxShadow(color: tone.withValues(alpha: 0.10), blurRadius: 18, offset: const Offset(0, 7))],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
           Positioned(
-            right: -22,
-            top: -26,
-            child: Container(width: 78, height: 78, decoration: BoxDecoration(color: soft.withValues(alpha: 0.7), shape: BoxShape.circle)),
+            right: -24,
+            top: -28,
+            child: Container(width: 86, height: 86, decoration: BoxDecoration(color: soft, shape: BoxShape.circle)),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(13, 12, 12, 12),
+            padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -674,7 +831,7 @@ class StatTileCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.only(top: 3),
                         child: Text(
                           label.toUpperCase(),
                           maxLines: 2,
@@ -686,10 +843,10 @@ class StatTileCard extends StatelessWidget {
                     if (icon != null) ...[
                       const SizedBox(width: 6),
                       Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(9), border: Border.all(color: border)),
-                        child: Icon(icon, size: 16, color: tone),
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(11), border: Border.all(color: border)),
+                        child: Icon(icon, size: 18, color: tone),
                       ),
                     ],
                   ],
@@ -698,11 +855,11 @@ class StatTileCard extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(value, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: AppColors.black, height: 1.15)),
+                  child: Text(value, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -0.7, color: tone == AppColors.primary ? AppColors.black : tone, height: 1.1)),
                 ),
                 if (hint != null && hint!.trim().isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text(hint!, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: AppColors.grey, height: 1.3, fontWeight: FontWeight.w500)),
+                  Text(hint!, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: AppColors.grey, height: 1.3, fontWeight: FontWeight.w600)),
                 ],
               ],
             ),
@@ -766,14 +923,15 @@ class PageTitle extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Container(
-              width: 42,
-              height: 42,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2F5D4D), Color(0xFF477864)]),
-                borderRadius: BorderRadius.circular(13),
-                boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.22), blurRadius: 12, offset: const Offset(0, 5))],
+                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFE3F1E9), Colors.white]),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.sageLine),
+                boxShadow: const [BoxShadow(color: Color(0x14284F41), blurRadius: 14, offset: Offset(0, 6))],
               ),
-              child: Icon(icon, size: 21, color: Colors.white),
+              child: Icon(icon, size: 24, color: AppColors.primary),
             ),
             const SizedBox(width: 12),
           ],
@@ -784,12 +942,12 @@ class PageTitle extends StatelessWidget {
                 if (kicker != null && kicker!.trim().isNotEmpty) ...[
                   Text(
                     kicker!.toUpperCase(),
-                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.8, color: AppColors.sage),
+                    style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.0, color: AppColors.sage),
                   ),
                   const SizedBox(height: 2),
                 ],
-                Text(title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
-                if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(subtitle!, style: Theme.of(context).textTheme.bodySmall)),
+                Text(title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 25, fontWeight: FontWeight.w800, letterSpacing: -0.7, height: 1.12)),
+                if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(subtitle!, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12.8, height: 1.35))),
               ],
             ),
           ),

@@ -210,7 +210,7 @@ class _StationHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        HeroBanner(
+        MobileHeader(
           kicker: brand.isEmpty ? 'Station · ${station.city}' : '$brand · ${station.city}',
           title: station.name,
           subtitle: station.fullAddress,
@@ -222,12 +222,12 @@ class _StationHeader extends StatelessWidget {
                     if (station.distanceKm != null)
                       Row(
                         children: [
-                          const Icon(Icons.near_me_outlined, size: 15, color: Color(0xFFC7DED2)),
+                          const Icon(Icons.near_me_outlined, size: 15, color: AppColors.sage),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               'À ${station.distanceKm!.toStringAsFixed(1).replaceAll('.', ',')} km de votre position',
-                              style: const TextStyle(color: Color(0xFFDCEBE2), fontSize: 12.5, fontWeight: FontWeight.w500),
+                              style: const TextStyle(color: AppColors.ink, fontSize: 12.5, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],
@@ -236,12 +236,12 @@ class _StationHeader extends StatelessWidget {
                     if (station.openingHours != null && station.openingHours!.isNotEmpty)
                       Row(
                         children: [
-                          const Icon(Icons.schedule_rounded, size: 15, color: Color(0xFFC7DED2)),
+                          const Icon(Icons.schedule_rounded, size: 15, color: AppColors.sand),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               'Horaires : ${station.openingHours}',
-                              style: const TextStyle(color: Color(0xFFDCEBE2), fontSize: 12.5, fontWeight: FontWeight.w500),
+                              style: const TextStyle(color: AppColors.ink, fontSize: 12.5, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],

@@ -714,7 +714,7 @@ class _MapScreenState extends State<MapScreen> {
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
-                          colors: [Color(0xFF1B3329), Color(0xFF2F5D4D), Color(0xFF477864)],
+                          colors: [Color(0xFFEAF4EE), Color(0xFFF9FCFA), Color(0xFFFDF5E8)],
                         ),
                       ),
                       child: Stack(
@@ -722,30 +722,34 @@ class _MapScreenState extends State<MapScreen> {
                           Positioned(
                             right: -30,
                             top: -46,
-                            child: Container(width: 132, height: 132, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), shape: BoxShape.circle)),
+                            child: Container(width: 132, height: 132, decoration: BoxDecoration(color: AppColors.sage.withValues(alpha: 0.15), shape: BoxShape.circle)),
                           ),
                           Positioned(
                             right: 54,
                             bottom: -44,
-                            child: Container(width: 88, height: 88, decoration: BoxDecoration(color: AppColors.sand.withValues(alpha: 0.24), shape: BoxShape.circle)),
+                            child: Container(width: 88, height: 88, decoration: BoxDecoration(color: AppColors.sand.withValues(alpha: 0.20), shape: BoxShape.circle)),
                           ),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 8, 16, 14),
+                            padding: const EdgeInsets.fromLTRB(20, 8, 16, 15),
                             child: Column(
                               children: [
-                                Container(width: 42, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.38), borderRadius: BorderRadius.circular(4))),
+                                Container(width: 42, height: 4, decoration: BoxDecoration(color: AppColors.sageLine, borderRadius: BorderRadius.circular(4))),
                                 const SizedBox(height: 12),
                                 Row(
                                   children: [
                                     Container(
-                                      width: 42,
-                                      height: 42,
+                                      width: 46,
+                                      height: 46,
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.14),
-                                        borderRadius: BorderRadius.circular(13),
-                                        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+                                        gradient: const LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          colors: [Color(0xFF6F9B86), Color(0xFF284F41)],
+                                        ),
+                                        borderRadius: BorderRadius.circular(15),
+                                        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.26), blurRadius: 13, offset: const Offset(0, 6))],
                                       ),
-                                      child: const Icon(Icons.local_gas_station_rounded, size: 22, color: Colors.white),
+                                      child: const Icon(Icons.local_gas_station_rounded, size: 23, color: Colors.white),
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
@@ -754,21 +758,21 @@ class _MapScreenState extends State<MapScreen> {
                                         children: [
                                           const Text(
                                             'ESPACE CLIENT · KARBUR',
-                                            style: TextStyle(color: Color(0xFFC7DED2), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.9),
+                                            style: TextStyle(color: AppColors.sage, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.0),
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
                                             _sheetTitle,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+                                            style: const TextStyle(color: AppColors.black, fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: -0.5),
                                           ),
-                                          const SizedBox(height: 2),
+                                          const SizedBox(height: 3),
                                           Text(
                                             _loading && _stations.isEmpty ? 'Chargement…' : _summary(stations.length),
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(color: Color(0xFFDCEBE2), fontSize: 12, fontWeight: FontWeight.w500, height: 1.35),
+                                            style: const TextStyle(color: AppColors.grey, fontSize: 12.2, fontWeight: FontWeight.w600, height: 1.35),
                                           ),
                                         ],
                                       ),
@@ -776,13 +780,13 @@ class _MapScreenState extends State<MapScreen> {
                                     const SizedBox(width: 8),
                                     if (!_loading || _stations.isNotEmpty)
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                                         decoration: BoxDecoration(
-                                          color: Colors.white.withValues(alpha: 0.15),
-                                          borderRadius: BorderRadius.circular(9),
-                                          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                                          color: AppColors.sandSoft,
+                                          borderRadius: BorderRadius.circular(11),
+                                          border: Border.all(color: AppColors.sandLine),
                                         ),
-                                        child: Text(_zoneBadge, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white)),
+                                        child: Text(_zoneBadge, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF8A6535))),
                                       ),
                                   ],
                                 ),
@@ -855,7 +859,7 @@ class _MapScreenState extends State<MapScreen> {
       // chaque station est ainsi presente pour l'accessibilite et la lecture d'ecran.
       child: ListView(
         controller: scrollController,
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 104),
         children: [
           for (int index = 0; index < stations.length; index++) ...[
             _StationListCard(

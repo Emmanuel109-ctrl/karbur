@@ -137,7 +137,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
       color: AppColors.black,
       onRefresh: _load,
       child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(20, 2, 20, 28),
+        padding: const EdgeInsets.fromLTRB(20, 2, 20, 110),
         itemCount: visible.length,
         separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (BuildContext context, int index) {

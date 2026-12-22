@@ -49,23 +49,24 @@ class ProfileScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.only(bottom: 28),
+          padding: const EdgeInsets.only(bottom: 110),
           children: [
             Padding(
               padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 10, 20, 0),
-              child: HeroBanner(
+              child: MobileHeader(
                 kicker: 'Mon compte · ${roleLabel(user.role)}',
                 title: user.fullName,
                 subtitle: user.phone,
                 icon: Icons.person_rounded,
                 trailing: Container(
-                  width: 50,
-                  height: 50,
+                  width: 52,
+                  height: 52,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.15),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 2),
+                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF6F9B86), Color(0xFF284F41)]),
+                    border: Border.all(color: Colors.white, width: 2.5),
+                    boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 12, offset: const Offset(0, 5))],
                   ),
                   child: Text(
                     initialsOf(user.fullName),

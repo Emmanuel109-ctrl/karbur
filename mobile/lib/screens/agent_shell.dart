@@ -33,19 +33,17 @@ class _AgentShellState extends State<AgentShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       body: IndexedStack(index: _index, children: _pages),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.softBorder))),
-        child: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (int value) => setState(() => _index = value),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.storefront_outlined), selectedIcon: Icon(Icons.storefront_rounded), label: 'Station'),
-            NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long_rounded), label: 'Réservations'),
-            NavigationDestination(icon: Icon(Icons.qr_code_scanner_rounded), selectedIcon: Icon(Icons.qr_code_scanner_rounded), label: 'Scanner'),
-            NavigationDestination(icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'Profil'),
-          ],
-        ),
+      bottomNavigationBar: FloatingBottomNav(
+        selectedIndex: _index,
+        onDestinationSelected: (int value) => setState(() => _index = value),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.storefront_outlined), selectedIcon: Icon(Icons.storefront_rounded), label: 'Station'),
+          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long_rounded), label: 'Réservations'),
+          NavigationDestination(icon: Icon(Icons.qr_code_scanner_rounded), selectedIcon: Icon(Icons.qr_code_scanner_rounded), label: 'Scanner'),
+          NavigationDestination(icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'Profil'),
+        ],
       ),
     );
   }
@@ -185,21 +183,21 @@ class _AgentStationScreenState extends State<AgentStationScreen> {
           color: AppColors.primary,
           onRefresh: _load,
           child: ListView(
-            padding: EdgeInsets.only(bottom: 28, top: MediaQuery.of(context).padding.top + 10),
+            padding: EdgeInsets.only(bottom: 110, top: MediaQuery.of(context).padding.top + 10),
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: HeroBanner(
+                child: MobileHeader(
                   kicker: 'Espace agent · ${station.city}',
                   title: station.name,
                   subtitle: station.fullAddress,
                   icon: Icons.storefront_rounded,
                   trailing: Material(
-                    color: Colors.white.withValues(alpha: 0.14),
-                    shape: const CircleBorder(),
+                    color: AppColors.sageSoft,
+                    shape: const CircleBorder(side: BorderSide(color: AppColors.sageLine)),
                     child: IconButton(
                       tooltip: 'Actualiser',
-                      icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 20),
+                      icon: const Icon(Icons.refresh_rounded, color: AppColors.primary, size: 20),
                       onPressed: _load,
                     ),
                   ),
@@ -210,14 +208,14 @@ class _AgentStationScreenState extends State<AgentStationScreen> {
                             if ((station.brand ?? '').isNotEmpty)
                               Row(
                                 children: [
-                                  const Icon(Icons.verified_outlined, size: 15, color: Color(0xFFC7DED2)),
+                                  const Icon(Icons.verified_outlined, size: 15, color: AppColors.sage),
                                   const SizedBox(width: 6),
                                   Expanded(
                                     child: Text(
                                       station.brand!,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(color: Color(0xFFDCEBE2), fontSize: 12.5, fontWeight: FontWeight.w600),
+                                      style: const TextStyle(color: AppColors.ink, fontSize: 12.5, fontWeight: FontWeight.w700),
                                     ),
                                   ),
                                 ],
@@ -226,12 +224,12 @@ class _AgentStationScreenState extends State<AgentStationScreen> {
                             if ((station.openingHours ?? '').isNotEmpty)
                               Row(
                                 children: [
-                                  const Icon(Icons.schedule_rounded, size: 15, color: Color(0xFFC7DED2)),
+                                  const Icon(Icons.schedule_rounded, size: 15, color: AppColors.sand),
                                   const SizedBox(width: 6),
                                   Expanded(
                                     child: Text(
                                       'Horaires : ${station.openingHours}',
-                                      style: const TextStyle(color: Color(0xFFDCEBE2), fontSize: 12.5, fontWeight: FontWeight.w500),
+                                      style: const TextStyle(color: AppColors.ink, fontSize: 12.5, fontWeight: FontWeight.w600),
                                     ),
                                   ),
                                 ],
@@ -677,7 +675,7 @@ class _AgentReservationsScreenState extends State<AgentReservationsScreen> {
       color: AppColors.black,
       onRefresh: _load,
       child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(20, 2, 20, 28),
+        padding: const EdgeInsets.fromLTRB(20, 2, 20, 110),
         itemCount: visible.length,
         separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (BuildContext context, int index) {

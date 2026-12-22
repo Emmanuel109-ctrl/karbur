@@ -173,7 +173,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                   ],
                                 )
                               : ListView.separated(
-                                  padding: const EdgeInsets.fromLTRB(20, 2, 20, 28),
+                                  padding: const EdgeInsets.fromLTRB(20, 2, 20, 110),
                                   itemCount: _items.length,
                                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                                   itemBuilder: (BuildContext context, int index) => _ActivityCard(item: _items[index]),
