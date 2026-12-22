@@ -1,11 +1,11 @@
 À : professeur@exemple.com
-Objet : Groupe 7 — Projet Karbur (v1.3) : rapport, documentation et dépôt Git
+Objet : Groupe 7 - Projet Karbur : rapport, documentation et dépôt Git
 
 Bonjour,
 
-Dans le cadre de notre projet de plateforme de réservation de carburant, nous avons le plaisir de vous transmettre la version 1.3 de Karbur, intitulée « Le plein, sans attente. ».
+Dans le cadre de notre projet de plateforme de réservation de carburant, nous avons le plaisir de vous transmettre notre projet Karbur, intitulé « Le plein, sans attente. ».
 
-Cette version réunit l'identité visuelle Karbur, une page d'accueil publique commune au mobile et au web, la gestion des engins du client (de l'inscription au retrait), la création des agents réservée à l'administrateur de station, un tableau de bord administrateur réorganisé et un dépôt Git unique regroupant l'API, l'application mobile, le tableau de bord et la documentation.
+Le projet réunit l'identité visuelle Karbur, une page d'accueil publique commune au mobile et au web, la gestion des engins du client (de l'inscription au retrait), la création des agents réservée à l'administrateur de station, l'enregistrement des stations et le système de commissions Karbur, la gestion des remboursements par chaque administrateur de station, un tableau de bord administrateur adapté à chaque rôle et un dépôt Git unique regroupant l'API, l'application mobile, le tableau de bord et la documentation.
 
 Vous trouverez en pièces jointes :
 - le rapport de projet (PDF) ;
@@ -13,7 +13,7 @@ Vous trouverez en pièces jointes :
 - le guide d'utilisation (PDF) ;
 - la spécification de l'API (PDF).
 
-Le dépôt Git unique, avec son historique de commits, est fourni séparément dans l'archive Karbur_Depot_Git_v1.3.zip (dossier Livraison). Les versions éditables (DOCX) du rapport et des documents sont également dans ce dossier.
+Le dépôt Git unique, avec son historique de commits, est fourni séparément dans l'archive Karbur_Depot_Git.zip (dossier Livraison). Les versions éditables (DOCX) du rapport et des documents sont également dans ce dossier.
 
 Membres du groupe 7 :
 - ADOUNSI Emmanuel

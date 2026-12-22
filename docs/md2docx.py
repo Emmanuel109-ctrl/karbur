@@ -377,7 +377,72 @@ def build(md_text: str, out_path: Path, footer_label: str = "Document", base_dir
         return " ".join(parts), pos
 
     lines = md_text.splitlines()
+
+    def add_cover(block_lines):
+        """Petite page de garde : logo, titre, sous-titre, membres, date."""
+        for raw in block_lines:
+            item = raw.strip()
+            if not item:
+                continue
+            key, _, val = item.partition(":")
+            key = key.strip().lower()
+            val = val.strip()
+            if key == "logo":
+                path = base_dir / val
+                if path.is_file():
+                    p = doc.add_paragraph()
+                    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    p.paragraph_format.space_before = Pt(10)
+                    p.paragraph_format.space_after = Pt(8)
+                    p.add_run().add_picture(str(path), width=Cm(2.4))
+            elif key == "spacer":
+                p = doc.add_paragraph()
+                p.paragraph_format.space_after = Pt(int(val or "12"))
+            elif key == "title":
+                p = doc.add_paragraph()
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p.paragraph_format.space_after = Pt(4)
+                r = p.add_run(val)
+                set_run_font(r, size=28, bold=True)
+            elif key == "subtitle":
+                p = doc.add_paragraph()
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p.paragraph_format.space_after = Pt(10)
+                r = p.add_run(val)
+                set_run_font(r, size=15, bold=True)
+            elif key == "tagline":
+                p = doc.add_paragraph()
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p.paragraph_format.space_after = Pt(6)
+                r = p.add_run(val)
+                set_run_font(r, size=11, italic=True)
+            elif key == "section":
+                p = doc.add_paragraph()
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p.paragraph_format.space_before = Pt(18)
+                p.paragraph_format.space_after = Pt(4)
+                r = p.add_run(val)
+                set_run_font(r, size=11.5, bold=True)
+            elif key == "member":
+                p = doc.add_paragraph()
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p.paragraph_format.space_after = Pt(2)
+                r = p.add_run(val)
+                set_run_font(r, size=11)
+            elif key == "meta":
+                p = doc.add_paragraph()
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p.paragraph_format.space_before = Pt(22)
+                p.paragraph_format.space_after = Pt(2)
+                r = p.add_run(val)
+                set_run_font(r, size=10)
+        doc.add_page_break()
+
     index = 0
+    if lines and lines[0].strip() == "<!-- cover -->":
+        end = next(i for i in range(1, len(lines)) if lines[i].strip() == "<!-- /cover -->")
+        add_cover(lines[1:end])
+        index = end + 1
     while index < len(lines):
         line = lines[index].rstrip()
         stripped = line.strip()

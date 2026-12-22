@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-22T18:02:36.207Z" agent="Karbur" version="24.0.0" type="device">
+  <diagram id="architecture" name="architecture">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1580" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="e1" value="HTTPS · JSON" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="235" y="132" as="sourcePoint"/><mxPoint x="235" y="230" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e2" value="HTTPS · JSON" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="605" y="132" as="sourcePoint"/><mxPoint x="605" y="230" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e3" value="HTTPS · JSON" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="975" y="132" as="sourcePoint"/><mxPoint x="975" y="230" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e4" value="HTTPS · JSON" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1345" y="132" as="sourcePoint"/><mxPoint x="1345" y="230" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e5" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="470" y="610" as="sourcePoint"/><mxPoint x="470" y="700" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e6" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="680" y="739" as="sourcePoint"/><mxPoint x="860" y="739" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e7" value="webhook signé" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;dashPattern=7 5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="140" y="610" as="sourcePoint"/><mxPoint x="140" y="870" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e8" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;dashPattern=7 5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="800" y="610" as="sourcePoint"/><mxPoint x="710" y="870" as="targetPoint"/><Array as="points"><mxPoint x="800" y="830"/><mxPoint x="710" y="830"/></Array></mxGeometry></mxCell>
+        <mxCell id="e9" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;dashed=1;dashPattern=7 5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1510" y="600" as="sourcePoint"/><mxPoint x="1510" y="908" as="targetPoint"/><Array as="points"><mxPoint x="1545" y="600"/><mxPoint x="1545" y="908"/></Array></mxGeometry></mxCell>
+        <mxCell id="n1" value="Client
+Application mobile Flutter" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="70" y="50" width="330" height="82" as="geometry"/></mxCell>
+        <mxCell id="n2" value="Agent de station
+Application mobile Flutter" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="440" y="50" width="330" height="82" as="geometry"/></mxCell>
+        <mxCell id="n3" value="Administrateur de station
+Tableau de bord web React" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="810" y="50" width="330" height="82" as="geometry"/></mxCell>
+        <mxCell id="n4" value="Super administrateur
+Tableau de bord web React" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="1180" y="50" width="330" height="82" as="geometry"/></mxCell>
+        <mxCell id="n5" value="" style="rounded=1;arcSize=12;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="70" y="230" width="1440" height="380" as="geometry"/></mxCell>
+        <mxCell id="n6" value="Auth &amp; comptes
+JWT, OTP, profil, engin" style="rounded=1;arcSize=8;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="95" y="320" width="445" height="100" as="geometry"/></mxCell>
+        <mxCell id="n7" value="Stations &amp; produits
+disponibilité, prix, stock" style="rounded=1;arcSize=8;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="570" y="320" width="445" height="100" as="geometry"/></mxCell>
+        <mxCell id="n8" value="Réservations &amp; QR
+prix figé, commission, retrait" style="rounded=1;arcSize=8;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="1045" y="320" width="445" height="100" as="geometry"/></mxCell>
+        <mxCell id="n9" value="Paiements
+Mobile Money, webhook signé" style="rounded=1;arcSize=8;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="95" y="450" width="445" height="100" as="geometry"/></mxCell>
+        <mxCell id="n10" value="Portefeuille &amp; remboursements
+crédits, demandes, traitement" style="rounded=1;arcSize=8;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="570" y="450" width="445" height="100" as="geometry"/></mxCell>
+        <mxCell id="n11" value="Administration
+utilisateurs, agents, audit" style="rounded=1;arcSize=8;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=14;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="1045" y="450" width="445" height="100" as="geometry"/></mxCell>
+        <mxCell id="n12" value="Prisma ORM
+modèle de données et migrations" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="260" y="700" width="420" height="78" as="geometry"/></mxCell>
+        <mxCell id="n13" value="Base de données
+SQLite en développement · PostgreSQL visé en production" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="860" y="700" width="650" height="78" as="geometry"/></mxCell>
+        <mxCell id="n14" value="Prestataire Mobile Money
+MTN MoMo, Orange Money (simulé)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="90" y="870" width="380" height="76" as="geometry"/></mxCell>
+        <mxCell id="n15" value="Passerelle SMS / notifications
+OTP et alertes (mode démo)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="540" y="870" width="340" height="76" as="geometry"/></mxCell>
+        <mxCell id="n16" value="Swagger UI · collection Postman
+et documentation du contrat" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="1030" y="870" width="480" height="76" as="geometry"/></mxCell>
+        <mxCell id="t26" value="API REST NestJS — /api/v1" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#000000;fontSize=17;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="-25" y="252" width="240" height="24" as="geometry"/></mxCell>
+        <mxCell id="t27" value="Contrôle JWT, rôles et cloisonnement par station · contrat OpenAPI 3.0 · Swagger /docs" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#000000;fontSize=12.5;" vertex="1" parent="1"><mxGeometry x="-25" y="276" width="240" height="24" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

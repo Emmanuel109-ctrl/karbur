@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-22T18:02:38.041Z" agent="Karbur" version="24.0.0" type="device">
+  <diagram id="parcours-reservation" name="parcours-reservation">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1580" pageHeight="1010" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="e1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="84" y="120" as="sourcePoint"/><mxPoint x="120" y="120" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="410" y="120" as="sourcePoint"/><mxPoint x="460" y="120" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e3" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="760" y="120" as="sourcePoint"/><mxPoint x="810" y="120" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e4" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1140" y="120" as="sourcePoint"/><mxPoint x="1225" y="120" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e5" value="Non" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1330" y="176" as="sourcePoint"/><mxPoint x="1330" y="280" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e6" value="Oui" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1435" y="120" as="sourcePoint"/><mxPoint x="1140" y="440" as="targetPoint"/><Array as="points"><mxPoint x="1540" y="120"/><mxPoint x="1540" y="400"/><mxPoint x="1140" y="400"/></Array></mxGeometry></mxCell>
+        <mxCell id="e7" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="990" y="478" as="sourcePoint"/><mxPoint x="860" y="478" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e8" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="800" y="516" as="sourcePoint"/><mxPoint x="800" y="564" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e9" value="Oui" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="685" y="620" as="sourcePoint"/><mxPoint x="430" y="478" as="targetPoint"/><Array as="points"><mxPoint x="520" y="620"/><mxPoint x="520" y="478"/></Array></mxGeometry></mxCell>
+        <mxCell id="e10" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="280" y="516" as="sourcePoint"/><mxPoint x="280" y="590" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e11" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="130" y="478" as="sourcePoint"/><mxPoint x="79" y="478" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e12" value="Non" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="915" y="620" as="sourcePoint"/><mxPoint x="990" y="620" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e13" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1140" y="660" as="sourcePoint"/><mxPoint x="1140" y="740" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="e14" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#000000;fontColor=#000000;fontSize=12;labelBackgroundColor=#ffffff;strokeWidth=1.5;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1120" y="824" as="sourcePoint"/><mxPoint x="1120" y="870" as="targetPoint"/></mxGeometry></mxCell>
+        <mxCell id="n1" value="" style="ellipse;html=0;fillColor=#000000;strokeColor=#000000;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="55" y="105" width="30" height="30" as="geometry"/></mxCell>
+        <mxCell id="n2" value="Rechercher une station
+et un produit disponible" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="120" y="82" width="290" height="76" as="geometry"/></mxCell>
+        <mxCell id="n3" value="Choisir la quantité,
+l’engin et le créneau" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="460" y="82" width="300" height="76" as="geometry"/></mxCell>
+        <mxCell id="n4" value="Créer la réservation
+PENDING_PAYMENT · prix figé
+commission enregistrée" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="810" y="82" width="330" height="76" as="geometry"/></mxCell>
+        <mxCell id="n5" value="Paiement
+confirmé ?" style="rhombus;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="1225" y="64" width="210" height="112" as="geometry"/></mxCell>
+        <mxCell id="n6" value="FAILED ou CANCELLED
+quantité libérée" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="1235" y="280" width="190" height="64" as="geometry"/></mxCell>
+        <mxCell id="n7" value="CONFIRMED
+QR code de retrait généré" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="990" y="440" width="300" height="76" as="geometry"/></mxCell>
+        <mxCell id="n8" value="L’agent scanne le QR code
+et valide le retrait" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="560" y="440" width="300" height="76" as="geometry"/></mxCell>
+        <mxCell id="n9" value="COMPLETED
+retrait validé" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="130" y="440" width="300" height="76" as="geometry"/></mxCell>
+        <mxCell id="n10" value="" style="ellipse;html=0;fillColor=#000000;strokeColor=#000000;strokeWidth=2;" vertex="1" parent="1"><mxGeometry x="47" y="463" width="30" height="30" as="geometry"/></mxCell>
+        <mxCell id="n11" value="Retrait dans
+le délai ?" style="rhombus;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="685" y="564" width="230" height="112" as="geometry"/></mxCell>
+        <mxCell id="n12" value="EXPIRED
+non-présentation" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="990" y="580" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="n13" value="Pénalité de 10 % (min. 500, max. 3 000 FCFA)
+acquise à la station · reste crédité au portefeuille client" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="900" y="740" width="520" height="84" as="geometry"/></mxCell>
+        <mxCell id="n14" value="À la validation du retrait :
+• Commission Karbur = montant × taux de la station
+• Revenu net station = montant − commission
+• Les pénalités des réservations expirées
+  restent entièrement acquises à la station" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=13;align=left;verticalAlign=top;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="110" y="590" width="500" height="170" as="geometry"/></mxCell>
+        <mxCell id="n15" value="Portefeuille client : annulation ou refus → crédit du montant
+Demande de remboursement → traitée par l’administrateur
+de station (clients de sa station) ou le super administrateur" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=12.5;align=center;verticalAlign=middle;spacing=8;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="900" y="870" width="520" height="96" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

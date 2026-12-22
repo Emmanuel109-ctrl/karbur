@@ -81,7 +81,7 @@ station, aux favoris et au signalement d'une information erronée.
    préciser une description (facultative).
 3. Vérifier le récapitulatif : le prix unitaire est figé et l'engin retenu est
    rappelé. Appuyer sur **Réserver et payer**.
-4. Choisir l'opérateur Mobile Money et confirmer. En version 1.3, le paiement est
+4. Choisir l'opérateur Mobile Money et confirmer. Le paiement est
    simulé et validé immédiatement, sans débit réel.
 5. La réservation confirmée s'affiche avec son QR code de retrait, l'engin
    concerné et l'échéance (heure de retrait choisie, prolongée de 30 minutes).
@@ -149,17 +149,20 @@ station éventuelle sont rappelés en bas de la barre latérale.
 
 ### Super administrateur
 
-- **Tableau de bord** : cinq cartes de même taille sur une ligne (retraits
-  validés, réservations, clients, non-présentations, pénalités perçues). Le
-  bandeau de bienvenue rappelle le nombre de stations actives (« Réseau Karbur · N
-  stations actives »). Les dernières réservations comportent la colonne **Engin**.
-  Le panneau **Demandes de remboursement** n'apparaît que s'il existe des demandes
-  en attente. Le panneau **Période analysée**, en bas de page, permet de choisir
+- **Tableau de bord** : cinq cartes de même taille sur une ligne (commissions
+  perçues, volume des stations, réservations, clients, non-présentations). Le
+  chiffre d'affaires du super administrateur est constitué des commissions Karbur.
+  Le panneau **Chiffre d'affaires par station** détaille le taux, les retraits, le
+  chiffre d'affaires, la commission, le revenu net et les pénalités de chaque
+  station. Le panneau **Demandes de remboursement** n'apparaît que s'il existe des
+  demandes en attente. Le panneau **Période analysée**, en bas de page, permet de choisir
   une date de début et une date de fin puis d'appliquer : seuls les chiffres du
   tableau de bord sont filtrés ; les listes de réservations restent les plus
   récentes. Sans date choisie, les indicateurs couvrent toute l'activité.
-- **Stations** : recherche, création, modification et activation d'une station ;
-  gestion des produits (prix, disponibilité, stock réservable).
+- **Stations** : recherche, bouton **+ Enregistrer une station** (nom, adresse,
+  coordonnées, horaires, services, taux de commission Karbur entre 0 et 50 %,
+  5 % par défaut), modification et activation ; gestion des produits (prix,
+  disponibilité, stock réservable). Chaque carte affiche « Commission Karbur : X % ».
 - **Utilisateurs** : recherche par nom, téléphone ou e-mail, filtres par rôle et
   par statut, export CSV. Le bouton **Nouvel utilisateur** crée un **client**
   (avec engin facultatif) ou un **administrateur de station** (station obligatoire,
@@ -174,23 +177,28 @@ station éventuelle sont rappelés en bas de la barre latérale.
 - **Réservations** : filtres par statut et par station, colonne Engin, fiche
   détaillée, export CSV.
 - **Transactions** : paiements Mobile Money sur une période, export CSV.
-- **Remboursements** : demandes en attente. Après avoir effectué le transfert
-  Mobile Money vers le numéro indiqué, marquer la demande comme traitée ; en cas
-  de refus, la refuser : le montant est restitué au portefeuille du client.
+- **Remboursements** : demandes en attente de tout le réseau. Après avoir effectué
+  le transfert Mobile Money vers le numéro indiqué, marquer la demande comme
+  traitée ; en cas de refus, la refuser : le montant est restitué au portefeuille
+  du client.
 - **Journal d'audit** : historique des actions sensibles (création de station,
   d'agent, de compte, blocage, remboursement, réservations, paiements), export
   CSV.
 
 ### Administrateur de station
 
-La navigation est limitée à sa station : **Tableau de bord** (cinq cartes de la
-station, réservations récentes avec engin, période analysée), **Ma station**
-(fiche en lecture seule et produits : prix, disponibilité, stock réservable),
-**Clients** (clients ayant réservé dans la station : recherche, fiche,
-réservations récentes avec engin, blocage et réactivation), **Agents** (agents de
-la station et formulaire de **création d'un agent rattaché à sa station**),
-**Réservations** et **Transactions** (limitées à la station). Les remboursements,
-le journal d'audit et la création de station ne sont pas accessibles à ce profil.
+La navigation est limitée à sa station : **Tableau de bord** (chiffre d'affaires
+de la station, revenu net après commission Karbur, réservations, clients de la
+station, non-présentations, réservations récentes avec engin et commission,
+période analysée), **Ma station** (fiche avec taux de commission en lecture seule
+et produits : prix, disponibilité, stock réservable), **Clients** (clients ayant
+réservé dans la station : recherche, fiche, réservations récentes avec engin,
+blocage et réactivation), **Agents** (agents de la station et formulaire de
+**création d'un agent rattaché à sa station**), **Réservations**, **Transactions**
+et **Remboursements** (demandes des clients ayant réservé dans la station :
+marquer comme traitée après le transfert Mobile Money ou refuser, ce qui restitue
+le montant au portefeuille du client). Le journal d'audit, la création de station
+et la modification du taux de commission ne sont pas accessibles à ce profil.
 
 Créer un agent : ouvrir **Agents**, remplir le formulaire (nom, téléphone, mot de
 passe facultatif — `Passer123` par défaut), valider. Les identifiants s'affichent

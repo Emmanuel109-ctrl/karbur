@@ -1,15 +1,13 @@
 # Spécification API — API Karbur
 
-**Version 1.3.0 — 22 décembre 2026 — groupe 7**
-
 Fichiers de référence : `api/openapi.yaml` (contrat OpenAPI 3.0.3) et
 `api/postman_collection.json` (collection de test générée depuis le contrat).
 
 ## 1. Objet
 
 L'API REST **Karbur** est le socle unique de la plateforme. Elle contient les
-règles métier (montants, quantités, expiration, pénalités, portée des
-administrateurs, validation des engins) et alimente les trois interfaces :
+règles métier (montants, quantités, expiration, pénalités, commissions,
+remboursements, portée des administrateurs, validation des engins) et alimente les trois interfaces :
 application mobile client, application mobile agent de station et tableau de bord
 web administrateur. Elle se démontre seule, sans l'application, avec Swagger UI
 (`/docs`) ou Postman.
@@ -31,8 +29,8 @@ web administrateur. Elle se démontre seule, sans l'application, avec Swagger UI
 | Public | Inscription **client uniquement**, connexion, OTP, renouvellement du jeton, santé du service, webhook signé, stations partenaires |
 | Client (`CLIENT`) | Profil et engin, stations, réservations, paiements, portefeuille, favoris, signalements, appareils |
 | Agent de station (`AGENT`) | Tout le rôle client, plus la mise à jour de la disponibilité et la validation ou le refus des retraits, limités à sa station |
-| Administrateur de station (`STATION_ADMIN`) | Endpoints `/admin/*` limités à sa station : lecture de sa station et gestion de ses produits, **création et liste des agents de sa station**, réservations, transactions, statistiques, clients ayant réservé chez lui (lecture, blocage, réactivation). Refus `403` sur les remboursements, le journal d'audit, la création de station, la création de clients et toute ressource d'une autre station |
-| Super administrateur (`ADMIN`) | Ensemble des endpoints `/admin/*` sur tout le réseau : stations, agents (liste en lecture seule), utilisateurs et clients (création, blocage/réactivation, réinitialisation de mot de passe, changement de station), réservations, transactions, remboursements, statistiques, audit |
+| Administrateur de station (`STATION_ADMIN`) | Endpoints `/admin/*` limités à sa station : lecture de sa station et gestion de ses produits, **création et liste des agents de sa station**, réservations, transactions, statistiques (chiffre d'affaires, commission, revenu net), clients ayant réservé chez lui (lecture, blocage, réactivation), **remboursements de ses clients** (liste et traitement). Refus `403` sur le journal d'audit, la création de station, le taux de commission, la création de clients et toute ressource d'une autre station |
+| Super administrateur (`ADMIN`) | Ensemble des endpoints `/admin/*` sur tout le réseau : stations (enregistrement et taux de commission), agents (liste en lecture seule), utilisateurs et clients (création, blocage/réactivation, réinitialisation de mot de passe, changement de station), réservations, transactions, remboursements, statistiques réseau (commissions perçues, chiffre d'affaires par station), audit |
 | Partenaire | `GET /public/stations` en lecture seule, avec une clé d'API dans l'en-tête `X-API-Key` |
 
 Le jeton d'accès est un JWT signé, valable une heure ; le jeton de renouvellement
@@ -89,7 +87,27 @@ Règles :
   `GET /reservations`, `GET /reservations/{reservationId}`,
   `GET /admin/reservations`.
 
-## 5. Conventions
+## 5. Commissions et remboursements
+
+- Chaque station porte `commissionRate` (0 à 50, 5 par défaut), modifiable
+  uniquement par le super administrateur (`PATCH /admin/stations/{stationId}` par
+  un `STATION_ADMIN` renvoie `403`).
+- À la création d'une réservation, le serveur enregistre `commissionRate`,
+  `commissionAmount = arrondi(totalAmount × taux / 100)` et
+  `stationNetAmount = totalAmount − commissionAmount`. La commission n'est acquise
+  qu'au retrait validé (`COMPLETED`) ; les réservations `EXPIRED` conservent leur
+  pénalité au profit de la station.
+- `GET /admin/stats` renvoie `scope` (`NETWORK` ou `STATION`), `revenue`,
+  `commission`, `stationNet`, `commissionRate`, `penalties`, `noShowRate`,
+  `activeStations`, `clients` et, pour le super administrateur,
+  `stationBreakdown` (une ligne par station).
+- `GET /admin/refund-requests` et `PATCH /admin/refund-requests/{refundRequestId}` :
+  le super administrateur voit et traite toutes les demandes ; l'administrateur de
+  station voit et traite uniquement celles des clients ayant réservé dans sa
+  station (`403` hors périmètre). Un refus restitue le montant sur le portefeuille
+  du client ; un traitement clôture la demande après transfert Mobile Money.
+
+## 6. Conventions
 
 | Code HTTP | Signification |
 |---|---|
@@ -118,7 +136,7 @@ Format d'erreur unique :
   sans double débit.
 - Mise à jour partielle : `PATCH` accepte uniquement les champs à modifier.
 
-## 6. Endpoints
+## 7. Endpoints
 
 | Domaine | Méthode et chemin | Usage |
 |---|---|---|
@@ -152,22 +170,23 @@ Format d'erreur unique :
 | | `GET /admin/users/{userId}` | Fiche détaillée : engin, portefeuille, réservations, total retiré, dernière activité, réservations récentes |
 | | `PATCH /admin/users/{userId}` | Modifier l'identité ou l'engin, bloquer ou réactiver (`isActive`), réinitialiser le mot de passe, changer de station (les deux derniers points sont réservés au super administrateur) |
 | | `GET /admin/reservations`, `GET /admin/transactions` | Supervision (réservations avec engin) |
-| | `GET /admin/refund-requests`, `PATCH /admin/refund-requests/{refundRequestId}` | Remboursements manuels (super administrateur) |
-| | `GET /admin/stats`, `GET /admin/audit` | Statistiques et journal d'audit (audit réservé au super administrateur) |
+| | `GET /admin/refund-requests`, `PATCH /admin/refund-requests/{refundRequestId}` | Remboursements manuels : toutes les demandes pour le super administrateur, demandes des clients de sa station pour l'administrateur de station |
+| | `GET /admin/stats`, `GET /admin/audit` | Statistiques (commissions, chiffre d'affaires par station) et journal d'audit (réservé au super administrateur) |
 | Public | `GET /public/stations` | Stations publiées pour partenaires |
-| Système | `GET /health` | État du service (version `1.3.0`) |
+| Système | `GET /health` | État du service |
 
 Total : 38 chemins, 45 opérations, 46 schémas.
 
-## 7. Parcours type
+## 8. Parcours type
 
 1. `POST /auth/register` avec nom, téléphone, mot de passe et, éventuellement,
    `vehicleType` et `vehicleLabel`.
 2. `POST /reservations` avec `stationId`, `productId`, `quantityLiters`,
    `pickupAt` et, éventuellement, l'engin concerné. Le serveur fige le prix
    unitaire, calcule le montant total, vérifie la quantité disponible, copie
-   l'engin (celui de la requête ou, à défaut, celui du profil) et crée la
-   réservation au statut `PENDING_PAYMENT`.
+   l'engin (celui de la requête ou, à défaut, celui du profil), enregistre la
+   commission et le revenu net de la station, puis crée la réservation au statut
+   `PENDING_PAYMENT`.
 3. `POST /payments` avec `reservationId`, `phoneNumber` et `provider`. Le montant
    n'est pas transmis par le client : le serveur impose celui de la réservation.
 4. Le prestataire appelle `POST /payments/webhook`. Le paiement passe à
@@ -176,13 +195,14 @@ Total : 38 chemins, 45 opérations, 46 schémas.
 5. `GET /reservations/{reservationId}/qr` fournit un jeton signé et à durée de vie
    courte.
 6. L'agent appelle `POST /reservations/{reservationId}/validate` avec le jeton. Le
-   serveur contrôle le montant, la quantité et la date limite, puis passe la
-   réservation à `COMPLETED`.
+   serveur contrôle le montant, la quantité et la date limite, passe la réservation
+   à `COMPLETED` et acquiert la commission Karbur pour le réseau ; le reste
+   constitue le revenu net de la station.
 7. Si la date limite est dépassée, la tâche planifiée passe la réservation à
    `EXPIRED`, libère la quantité, verse la pénalité à la station et crédite le
    reste au portefeuille du client.
 
-## 8. Règles portées par l'API
+## 9. Règles portées par l'API
 
 | Règle | Application côté serveur |
 |---|---|
@@ -191,7 +211,8 @@ Total : 38 chemins, 45 opérations, 46 schémas.
 | Quantité disponible | Décrémentation atomique dans une transaction SQL, refus en `422` si insuffisante |
 | Expiration | Tâche planifiée toutes les trente secondes : `EXPIRED` si la réservation payée n'est pas retirée, `FAILED` si elle n'est pas payée, libération de la quantité dans les deux cas |
 | Non-présentation | Pénalité de 10 % du montant, minimum 500 et maximum 3 000 FCFA, versée à la station ; le reste est crédité au portefeuille |
-| Portefeuille | Solde jamais négatif, écritures comptables internes, aucun remboursement automatique |
+| Portefeuille | Solde jamais négatif, écritures comptables internes, aucun remboursement automatique ; les demandes sont traitées par l'administrateur de station (clients de sa station) ou le super administrateur, un refus restitue le montant |
+| Commissions | Taux `commissionRate` de 0 à 50 % (5 % par défaut) fixé par le super administrateur ; commission et revenu net figés sur la réservation ; commission acquise au retrait validé ; pénalités d'expiration acquises à la station |
 | Anti-abus | Deux réservations actives au maximum par client, suivi des non-présentations |
 | Recherche et zone | `GET /stations` accepte un rayon (10 à 100 km) ou `radius=0`/`all` sans limite, et une recherche `q` sur nom, ville, quartier, marque ou adresse, toutes zones confondues |
 | Inscription publique | `POST /auth/register` ne crée que des `CLIENT` ; tout autre rôle est refusé en `403 AGENT_SELF_REGISTRATION_DISABLED` |
@@ -202,7 +223,7 @@ Total : 38 chemins, 45 opérations, 46 schémas.
 | Traçabilité | Chaque mise à jour de disponibilité, de prix ou de statut est horodatée et attribuée à son auteur |
 | Idempotence | Clé unique sur les réservations et les paiements, webhook rejouable sans effet double |
 
-## 9. Mise en œuvre et exploitation
+## 10. Mise en œuvre et exploitation
 
 - Stack : Node.js avec NestJS, Prisma et SQLite en développement (PostgreSQL visé
   en production), documentation Swagger servie sur `/docs`.
@@ -214,16 +235,19 @@ Total : 38 chemins, 45 opérations, 46 schémas.
 - Journalisation structurée et journal d'audit consultable par le super
   administrateur.
 - Tests : `scripts/smoke.mjs` (parcours complet), `scripts/vehicules-test.mjs`
-  (18 contrôles : engins, inscription client seule, création des agents) et
-  `scripts/test-expiry.mjs` (expiration, pénalité et crédit).
+  (18 contrôles : engins, inscription client seule, création des agents),
+  `scripts/test-expiry.mjs` (expiration, pénalité et crédit),
+  `scripts/commissions-test.mjs` (34 contrôles sur les commissions et le
+  cloisonnement des chiffres) et `scripts/refunds-test.mjs` (17 contrôles sur les
+  remboursements par station).
 
-## 10. Livrables
+## 11. Livrables
 
 Code source de l'API dans `api/` (dépôt Git unique à la racine), contrat
 `openapi.yaml`, collection Postman, Swagger UI, README d'installation, scripts de
 vérification de bout en bout, jeu de données de démonstration.
 
-## 11. Hors périmètre
+## 12. Hors périmètre
 
 Transfert automatique vers Mobile Money, envoi réel des SMS et notifications push,
 multi-devises, webhooks sortants pour les partenaires, GraphQL, temps réel par

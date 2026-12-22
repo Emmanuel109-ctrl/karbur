@@ -5,13 +5,13 @@
 Karbur est une plateforme mobile de gestion des disponibilités et des
 réservations de produits pétroliers. Un client trouve une station-service proche,
 consulte la disponibilité réelle des produits, réserve une quantité à un prix
-bloqué, paie par Mobile Money (simulé en version 1.3) et retire sa commande sur
+bloqué, paie par Mobile Money (simulé) et retire sa commande sur
 place avec un QR code. L'agent de station tient à jour la disponibilité, le prix
 et le stock réservable, puis valide les retraits. Un super administrateur pilote
 tout le réseau depuis un tableau de bord web, et chaque station peut disposer de
 son propre administrateur, limité à l'activité de sa station.
 
-## Nouveautés de la version 1.3
+## Fonctionnalités clés
 
 - **Identité Karbur** : nom, logo « goutte et repère de station », palette sauge
   et vert profond (`#284F41`, `#6F9B86`, fond sombre `#1B3329`), icônes Android
@@ -37,9 +37,21 @@ son propre administrateur, limité à l'activité de sa station.
   des demandes en attente, colonne **Engin**, grand vide en bas de page supprimé.
 - **Dépôt Git unique** : l'API, l'application mobile, le tableau de bord et la
   documentation sont réunis dans ce dépôt ; l'historique de l'API y a été fusionné.
-- **Rapport v1.3** avec les noms réels des membres, les diagrammes (cas
-  d'utilisation, architecture, modèle de données, parcours de réservation, comptes
-  et droits, inscription client et engin) et les captures d'écran.
+- **Commissions Karbur** : chaque station porte un taux (0 à 50 %, 5 % par
+defaut) fixé par le super administrateur. Le chiffre d'affaires du super
+administrateur est constitué des commissions perçues sur les retraits validés ;
+celui de l'administrateur de station est le chiffre d'affaires de sa station,
+avec le détail du revenu net. La réservation enregistre la commission et le
+revenu net à sa création.
+- **Enregistrement des stations** : le super administrateur enregistre les
+stations et fixe leur taux de commission ; l'administrateur de station ne peut
+pas le modifier.
+- **Remboursements par station** : chaque administrateur de station voit et traite
+les demandes des clients ayant réservé dans sa station ; le super administrateur
+conserve la vue et le traitement sur tout le réseau.
+- **Rapport et diagrammes** : rapport avec page de garde, noms des membres,
+diagrammes monochromes fournis au format diagrams.net (`.drawio`) et exports
+SVG/PNG, captures des fonctionnalités essentielles.
 
 ## Structure du dépôt
 
@@ -124,8 +136,8 @@ un compte le pré-remplit.
 | Rôle | Téléphone | Engin / station | Interface |
 |---|---|---|---|
 | Super administrateur | `+22997000001` | Réseau | Tableau de bord web (tout le réseau) |
-| Administrateur de station | `+22997000005` | Station Cotonou Centre | Tableau de bord web (sa station) |
-| Administrateur de station | `+22997000006` | Station Porto-Novo | Tableau de bord web (sa station) |
+| Administrateur de station | `+22997000005` | Station Cotonou Centre | Tableau de bord web (sa station et les remboursements de ses clients) |
+| Administrateur de station | `+22997000006` | Station Porto-Novo | Tableau de bord web (sa station et les remboursements de ses clients) |
 | Agent | `+22997000002` | Station Cotonou Centre | Application mobile, mode agent |
 | Agent | `+22997000004` | Station Porto-Novo | Application mobile, mode agent |
 | Client | `+22997000003` | Voiture - Toyota Corolla | Application mobile, mode client |
@@ -150,14 +162,16 @@ après l'initialisation de la base.
 3. **Agent** (mobile) : se connecter avec le compte de la station concernée,
    mettre à jour la disponibilité, le prix ou le stock, retrouver la réservation
    avec son engin et valider le retrait par scan du QR code ou saisie manuelle.
-4. **Super administrateur** (web) : tableau de bord à cinq cartes, création d'une
-   station et de ses produits, gestion des utilisateurs et clients (création
+4. **Super administrateur** (web) : tableau de bord (commissions perçues, volume
+   des stations, chiffre d'affaires par station), enregistrement d'une station et
+   de son taux de commission, gestion des utilisateurs et clients (création
    d'administrateurs de station et de clients avec engin, blocage, réactivation,
    réinitialisation de mot de passe), agents en lecture seule, réservations,
-   transactions, remboursements, journal d'audit, export CSV.
-5. **Administrateur de station** (web) : tableau de bord et listes limités à sa
-   station, gestion des produits, clients de la station, création d'un agent de
-   sa station, réservations et transactions.
+   transactions, remboursements du réseau, journal d'audit, export CSV.
+5. **Administrateur de station** (web) : tableau de bord de sa station (chiffre
+   d'affaires, revenu net après commission), gestion des produits, clients de la
+   station, création d'un agent de sa station, réservations, transactions et
+   remboursements des clients de sa station.
 
 ## Vérifications
 
@@ -167,6 +181,8 @@ cd api
 node scripts/smoke.mjs            # parcours complet de bout en bout
 node scripts/vehicules-test.mjs   # 18 contrôles : engins, inscription client, agents
 node scripts/test-expiry.mjs      # expiration, pénalité et crédit (environ 40 s)
+node scripts/commissions-test.mjs # 34 contrôles : commissions et cloisonnement des chiffres
+node scripts/refunds-test.mjs     # 17 contrôles : remboursements par station
 npm run seed                      # remet les données de démonstration à zéro
 
 # Mobile
@@ -186,12 +202,12 @@ Contrat OpenAPI : 38 chemins, 45 opérations, 46 schémas. Collection Postman :
 
 | Document | Contenu |
 |---|---|
-| `RAPPORT.md` (`.docx`, `.pdf`) | Rapport de projet v1.3 : contexte, membres du groupe 7, architecture, diagrammes, fonctionnement, captures, test Strix, vérifications, livrables |
+| `RAPPORT.md` (`.docx`, `.pdf`) | Rapport de projet : page de garde, contexte, membres du groupe 7, architecture, diagrammes, fonctionnalités, captures essentielles, vérifications, livrables |
 | `docs/Fiche_Fonctionnalites.md` (`.docx`, `.pdf`) | Fiche fonctionnelle de Karbur |
 | `docs/Specification_API.md` (`.docx`, `.pdf`) | Spécification de l'API REST (rôles, engins, endpoints, règles) |
 | `docs/Guide_Utilisation.md` (`.docx`, `.pdf`) | Prise en main des trois interfaces |
-| `docs/diagrammes/` | Diagrammes SVG et PNG : cas d'utilisation, architecture, modèle de données, parcours de réservation, comptes et droits, inscription client et engin |
-| `docs/captures/` | Captures d'écran de la version 1.3 (accueil mobile et web, inscription, profil, réservation, agent, tableaux de bord, utilisateurs, agents) |
+| `docs/diagrammes/` | Diagrammes monochromes : fichiers `.drawio` (diagrams.net) et exports SVG/PNG — cas d'utilisation, architecture, modèle de données, parcours de réservation |
+| `docs/captures/` | Captures des fonctionnalités essentielles : accueil public, carte client, réservation, QR code, espace agent, tableaux de bord, enregistrement d'une station, remboursements |
 | `docs/logo-karbur.png` | Logo Karbur |
 | `docs/md2docx.py` | Générateur Markdown vers DOCX (utilisé pour le rapport et les documents) |
 | `docs/tools/` | Générateur de l'identité visuelle (icônes, logo, écran de démarrage) |

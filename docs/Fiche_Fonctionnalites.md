@@ -1,7 +1,5 @@
 # Karbur — fiche fonctionnelle
 
-**Version 1.3 — 22 décembre 2026 — groupe 7**
-
 > Le plein, sans attente.
 
 ## 1. Le projet
@@ -28,8 +26,8 @@ Trois interfaces reposent sur une seule API :
 |---|---|---|
 | Client | Mobile, web public | S'inscrire, renseigner son engin, chercher une station, réserver, payer, retirer |
 | Agent de station | Mobile | Mettre à jour la disponibilité, le prix et le stock, valider ou refuser un retrait |
-| Administrateur de station | Tableau de bord web | Gérer sa station, ses produits, ses clients et **créer ses agents** |
-| Super administrateur | Tableau de bord web | Gérer tout le réseau : stations, comptes, remboursements, audit |
+| Administrateur de station | Tableau de bord web | Gérer sa station, ses produits, ses clients, **créer ses agents** et traiter les remboursements de ses clients |
+| Super administrateur | Tableau de bord web | Gérer tout le réseau : enregistrement des stations et commissions, comptes, remboursements, audit |
 | Système | Tâche planifiée | Expirer les réservations, libérer les quantités, appliquer la pénalité |
 
 ## 3. Identité et page d'accueil publique
@@ -96,7 +94,7 @@ changer d'engin pour cette réservation (autre véhicule, jerricans, etc.). Le
 récapitulatif, le paiement, la liste et le détail des réservations, le QR code de
 retrait et l'écran agent affichent l'engin retenu.
 
-**Paiement et retrait.** Mobile Money simulé en version 1.3, montant strictement
+**Paiement et retrait.** Mobile Money simulé, montant strictement
 égal à la réservation, QR code de retrait, annulation avant l'échéance.
 L'expiration applique la pénalité de non-présentation et crédite le reste sur le
 portefeuille. Le portefeuille permet de demander un remboursement manuel.
@@ -124,7 +122,9 @@ l'accueil.
 
 **Super administrateur (`ADMIN`).** Il pilote tout le réseau : stations, produits,
 administrateurs de station, clients, agents (lecture seule), réservations,
-transactions, remboursements et journal d'audit. Il crée les administrateurs de
+transactions, remboursements et journal d'audit. Son chiffre d'affaires est
+constitué des **commissions Karbur perçues** sur les retraits validés ; il
+enregistre les stations et fixe leur taux de commission. Il crée les administrateurs de
 station (station obligatoire) et les clients (avec engin facultatif), réinitialise
 un mot de passe, change la station d'un agent ou d'un administrateur, bloque ou
 réactive un compte. Il ne crée pas d'agent : cette action est réservée à
@@ -133,19 +133,25 @@ l'administrateur de station.
 **Administrateur de station (`STATION_ADMIN`).** Rattaché à une station, il ne voit
 que l'activité de sa station : tableau de bord, fiche de sa station et produits,
 clients ayant réservé chez lui (avec engin), agents de sa station et création d'un
-agent, réservations et transactions. Toutes les lectures et écritures sont filtrées
-côté serveur ; les remboursements, le journal d'audit et la création de station ne
+agent, réservations, transactions et **remboursements de ses clients**. Son
+chiffre d'affaires est celui de sa station ; la commission Karbur en est déduite
+pour donner le revenu net. Toutes les lectures et écritures sont filtrées côté
+serveur ; le journal d'audit, la création de station et le taux de commission ne
 lui sont pas accessibles.
 
 **Tableau de bord réorganisé.**
 
-- Cinq cartes de même taille sur une seule ligne : retraits validés, réservations,
-  clients, non-présentations, pénalités perçues.
+- Super administrateur : cinq cartes (commissions perçues, volume des stations,
+  réservations, clients, non-présentations), bande de répartition des encaissements
+  et panneau **Chiffre d'affaires par station** (taux, retraits, chiffre d'affaires,
+  commission Karbur, revenu net station, pénalités).
+- Administrateur de station : cinq cartes (chiffre d'affaires, revenu net station,
+  réservations, clients de la station, non-présentations) et rappel de la commission.
 - La carte « Stations actives » est retirée : l'information figure dans le bandeau
   de bienvenue (« Réseau Karbur · N stations actives »).
 - Le panneau **« Demandes de remboursement »** n'est affiché que s'il existe des
   demandes en attente ; un panneau vide n'apparaît plus.
-- Les dernières réservations comportent la colonne **Engin**.
+- Les dernières réservations comportent les colonnes **Engin** et **Commission**.
 - Le panneau **« Période analysée »**, en bas de page, explique que les dates ne
   filtrent que les chiffres du tableau de bord ; sans date, les indicateurs
   couvrent toute l'activité.
@@ -154,13 +160,13 @@ lui sont pas accessibles.
 
 | Page | Super administrateur | Administrateur de station |
 |---|---|---|
-| Tableau de bord | Cinq cartes, bandeau « Réseau Karbur · N stations actives », réservations récentes avec engin, remboursements conditionnels, période analysée | Cinq cartes de la station, réservations récentes avec engin, période analysée |
-| Stations / Ma station | Liste, recherche, création, modification, activation, produits | Fiche de sa station (lecture seule), produits (prix, disponibilité, stock) |
+| Tableau de bord | Cinq cartes (commissions perçues, volume, réservations, clients, non-présentations), chiffre d'affaires par station, réservations récentes avec engin et commission, remboursements conditionnels, période analysée | Cinq cartes de la station (chiffre d'affaires, revenu net, réservations, clients, non-présentations), réservations récentes avec engin, remboursements conditionnels, période analysée |
+| Stations / Ma station | Liste, recherche, « Enregistrer une station » avec taux de commission, modification, activation, produits | Fiche de sa station (taux de commission en lecture seule), produits (prix, disponibilité, stock) |
 | Utilisateurs / Clients | Tous les comptes : recherche, filtres rôle et statut, export CSV, fiche avec engin, création (administrateur de station ou client avec engin), blocage, réinitialisation, changement de station | Clients ayant réservé dans la station : recherche, fiche, réservations récentes, blocage et réactivation |
 | Agents | Tous les agents avec leur station, en lecture seule | Agents de la station ; formulaire de création d'un agent rattaché à la station |
 | Réservations | Tout le réseau, filtres statut et station, colonne Engin, fiche, export CSV | Réservations de la station, avec la colonne Engin |
 | Transactions | Paiements sur une période, export CSV | Transactions de la station uniquement |
-| Remboursements | Demandes en attente, traitement manuel (traiter ou refuser) | Non accessible |
+| Remboursements | Toutes les demandes du réseau : traitement manuel (traiter ou refuser) | Demandes des clients ayant réservé dans la station : traitement manuel (traiter ou refuser) |
 | Journal d'audit | Actions sensibles, export CSV | Non accessible |
 
 **Apparence.** Interface sobre noir et blanc, sans noir pur dans les widgets
@@ -191,11 +197,12 @@ Postman : 12 dossiers, **45 requêtes**.
 | Règle | Application |
 |---|---|
 | Montant bloqué | Produit, quantité, prix et montant sont figés à la réservation ; le paiement reprend le montant de la réservation |
-| Paiement | Effectué à la réservation, avant le retrait (Mobile Money simulé en version 1.3) |
+| Paiement | Effectué à la réservation, avant le retrait (Mobile Money simulé) |
 | Disponibilité | Déclarée par l'agent de station, horodatée à chaque mise à jour |
 | Expiration | Réservation non retirée à l'heure d'arrivée plus 30 minutes : expirée, quantité libérée |
 | Non-présentation | Pénalité de 10 % du montant (minimum 500, maximum 3 000 FCFA) versée à la station ; le reste est crédité au portefeuille |
-| Portefeuille | Jamais négatif, crédit utilisable pour réserver ; remboursement manuel par le super administrateur |
+| Portefeuille | Jamais négatif, crédit utilisable pour réserver ; remboursement manuel traité par l'administrateur de station (clients de sa station) ou le super administrateur ; un refus restitue le montant |
+| Commission Karbur | Taux de 0 à 50 % par station (5 % par défaut), fixé par le super administrateur ; commission et revenu net enregistrés sur la réservation à sa création ; commission acquise au retrait validé ; pénalités d'expiration acquises à la station |
 | Anti-abus | Deux réservations actives au maximum par client |
 | Recherche et zone | Rayon de 10 à 100 km ou toutes les stations ; recherche par nom toutes zones ; repli automatique sur toutes les stations |
 | Inscription publique | Comptes `CLIENT` uniquement ; tout autre rôle refusé avec `403 AGENT_SELF_REGISTRATION_DISABLED` |
@@ -205,7 +212,7 @@ Postman : 12 dossiers, **45 requêtes**.
 | Compte bloqué | Un compte désactivé perd l'accès dès la requête suivante, même avec un jeton encore valide |
 | Lisibilité | Interface sobre noir et blanc, noir adouci en anthracite ; pas de jargon technique inutile dans l'interface |
 
-## 9. Hors périmètre de la version 1.3
+## 9. Hors périmètre
 
 Paiement Mobile Money réel, envoi réel des SMS et notifications push, retrait
 automatique des remboursements, capteurs de cuve, navigation vocale, version iOS,
@@ -215,7 +222,8 @@ multi-devises, multi-pays.
 
 - Compilation de l'API, analyse statique Flutter et builds web réussis.
 - Tests API : `scripts/smoke.mjs`, `scripts/vehicules-test.mjs` (18 contrôles),
-  `scripts/test-expiry.mjs`.
+  `scripts/test-expiry.mjs`, `scripts/commissions-test.mjs` (34 contrôles) et
+  `scripts/refunds-test.mjs` (17 contrôles).
 - Contrôles de bout en bout du tableau de bord et de l'application mobile dans un
   navigateur headless (parcours client, agent, super administrateur et
   administrateur de station).
