@@ -1,6 +1,3 @@
-# Le backend (API NestJS, Prisma, contrat OpenAPI) est livré dans son propre dépôt Git
-/api/
-
 # Dépendances, builds et fichiers locaux
 node_modules/
 dist/
