@@ -1,0 +1,28 @@
+À : professeur@exemple.com
+Objet : Groupe 7 — Projet Karbur (v1.3) : rapport, documentation et dépôt Git
+
+Bonjour,
+
+Dans le cadre de notre projet de plateforme de réservation de carburant, nous avons le plaisir de vous transmettre la version 1.3 de Karbur, intitulée « Le plein, sans attente. ».
+
+Cette version réunit l'identité visuelle Karbur, une page d'accueil publique commune au mobile et au web, la gestion des engins du client (de l'inscription au retrait), la création des agents réservée à l'administrateur de station, un tableau de bord administrateur réorganisé et un dépôt Git unique regroupant l'API, l'application mobile, le tableau de bord et la documentation.
+
+Vous trouverez en pièces jointes :
+- le rapport de projet (PDF) ;
+- la fiche fonctionnelle (PDF) ;
+- le guide d'utilisation (PDF) ;
+- la spécification de l'API (PDF).
+
+Le dépôt Git unique, avec son historique de commits, est fourni séparément dans l'archive Karbur_Depot_Git_v1.3.zip (dossier Livraison). Les versions éditables (DOCX) du rapport et des documents sont également dans ce dossier.
+
+Membres du groupe 7 :
+- ADOUNSI Emmanuel
+- HOUNNOU Déo-Gratias
+- MAHUGBE Obèdine
+- NACHIROU Rayane
+- NOUHOEFLIN Franck
+
+Nous restons à votre disposition pour toute question ou démonstration.
+
+Bien cordialement,
+Le groupe 7

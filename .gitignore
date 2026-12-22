@@ -13,3 +13,6 @@ build/
 *.iml
 .DS_Store
 Thumbs.db
+
+# Archive de livraison generee (le dossier Livraison et son contenu restent versions)
+Livraison/*.zip
