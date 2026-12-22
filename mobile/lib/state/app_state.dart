@@ -76,8 +76,8 @@ class AppState extends ChangeNotifier {
     await _applySession(await api.login(phone, password));
   }
 
-  Future<void> register(String phone, String fullName, String password, {String role = 'CLIENT', String? stationId}) async {
-    await _applySession(await api.register(phone, fullName, password, role: role, stationId: stationId));
+  Future<void> register(String phone, String fullName, String password, {String? vehicleType, String? vehicleLabel}) async {
+    await _applySession(await api.register(phone, fullName, password, vehicleType: vehicleType, vehicleLabel: vehicleLabel));
   }
 
   /// Demande un code OTP ; renvoie le code de demonstration s'il est fourni.
@@ -95,8 +95,14 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> updateProfile({String? fullName, String? email, String? vehicle}) async {
-    final Map<String, dynamic> data = await api.updateMe(fullName: fullName, email: email, vehicle: vehicle);
+  Future<void> updateProfile({String? fullName, String? email, String? vehicleType, String? vehicleLabel, bool clearVehicle = false}) async {
+    final Map<String, dynamic> data = await api.updateMe(
+      fullName: fullName,
+      email: email,
+      vehicleType: vehicleType,
+      vehicleLabel: vehicleLabel,
+      clearVehicle: clearVehicle,
+    );
     user = User.fromJson(data);
     notifyListeners();
   }

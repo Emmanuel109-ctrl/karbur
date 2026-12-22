@@ -1,9 +1,10 @@
-import { BrandScene, EmptyArt, StatGlyph } from '../illustrations.jsx';
+import { BrandScene } from '../illustrations.jsx';
+import { KarburLogo } from '../brand.jsx';
 import { useState } from 'react';
 import { api, ApiError } from '../api.js';
 import { ErrorBanner } from '../components.jsx';
 
-export default function LoginPage({ onLogin, notice }) {
+export default function LoginPage({ onLogin, notice, onBack }) {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -41,8 +42,8 @@ export default function LoginPage({ onLogin, notice }) {
     <div className="login-page">
       <section className="login-brand">
         <span className="brand-mark">
-          <span className="brand-glyph">S</span>
-          Stations Carburant
+          <KarburLogo size={32} />
+          Karbur
         </span>
         <div className="login-brand-copy">
           <h1>Administration de la plateforme</h1>
@@ -52,11 +53,16 @@ export default function LoginPage({ onLogin, notice }) {
           </p>
         </div>
         <BrandScene />
-        <small>Stations Carburant · espace réservé aux administrateurs</small>
+        <small>Karbur · espace réservé aux administrateurs</small>
       </section>
 
       <section className="login-panel">
         <div className="login-card">
+          {onBack ? (
+            <button type="button" className="login-back" onClick={onBack}>
+              ← Retour à l’accueil
+            </button>
+          ) : null}
           <h2>Connexion</h2>
           <p>Accédez à l’espace d’administration avec votre compte.</p>
           {notice ? <ErrorBanner message={notice} /> : null}

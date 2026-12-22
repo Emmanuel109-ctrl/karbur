@@ -22,7 +22,7 @@ class _WelcomeSlide {
 const List<_WelcomeSlide> _slides = <_WelcomeSlide>[
   _WelcomeSlide(
     asset: 'assets/welcome/accueil-station-agent.jpg',
-    caption: 'Une station-service au Bénin',
+    caption: 'Une station-service proche de vous',
     alignment: Alignment(0.0, -0.15),
   ),
   _WelcomeSlide(
@@ -32,13 +32,14 @@ const List<_WelcomeSlide> _slides = <_WelcomeSlide>[
   ),
   _WelcomeSlide(
     asset: 'assets/welcome/accueil-station-voitures.jpg',
-    caption: 'Des stations proches de vous',
+    caption: 'Réservez au prix affiché, payez par Mobile Money',
     alignment: Alignment(0.0, -0.15),
   ),
 ];
 
-/// Page d'accueil publique : images de stations qui défilent en arrière-plan,
-/// présentation du service et accès à la connexion ou à la création de compte.
+/// Page d'accueil publique de Karbur : les photos des stations défilent en
+/// arrière-plan, avec une présentation claire du service et l'accès à la
+/// connexion ou à la création d'un compte client.
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -48,19 +49,31 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProviderStateMixin {
   static const Duration _slideDuration = Duration(seconds: 6);
-  static const Duration _transitionDuration = Duration(milliseconds: 800);
+  static const Duration _transitionDuration = Duration(milliseconds: 850);
 
   final PageController _pageController = PageController();
   late final AnimationController _kenBurns;
   Timer? _timer;
   int _index = 0;
+  bool _imagesReady = false;
 
   @override
   void initState() {
     super.initState();
     _kenBurns = AnimationController(vsync: this, duration: _slideDuration);
     _startKenBurns();
-    _scheduleAutoScroll();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_imagesReady) {
+      _imagesReady = true;
+      for (final _WelcomeSlide slide in _slides) {
+        precacheImage(AssetImage(slide.asset), context, onError: (Object error, StackTrace? stackTrace) {});
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scheduleAutoScroll());
+    }
   }
 
   void _startKenBurns() {
@@ -105,9 +118,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     final double bottomInset = MediaQuery.paddingOf(context).bottom;
+    final double screenHeight = MediaQuery.sizeOf(context).height;
+    final bool compact = screenHeight < 700;
 
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
+      backgroundColor: const Color(0xFF1F382F),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -153,7 +168,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
             },
           ),
 
-          // Voile dégradé pour garder le texte lisible sur les photos.
+          // Voile dégradé (teintes vert profond, pas de noir pur) pour la lisibilité.
           const IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -161,12 +176,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: <Color>[
-                    Color(0x991B2F28),
-                    Color(0x261B2F28),
-                    Color(0xB31B2F28),
-                    Color(0xF21B2F28),
+                    Color(0xB31B3329),
+                    Color(0x381B3329),
+                    Color(0xB81B3329),
+                    Color(0xF21B3329),
                   ],
-                  stops: <double>[0.0, 0.24, 0.52, 1.0],
+                  stops: <double>[0.0, 0.22, 0.52, 1.0],
                 ),
               ),
             ),
@@ -178,28 +193,36 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: Column(
                   children: [
+                    // Barre de marque.
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(22, 16, 22, 0),
+                      padding: EdgeInsets.fromLTRB(22, compact ? 10 : 16, 22, 0),
                       child: Row(
                         children: [
                           const AppLogo(size: 42),
                           const SizedBox(width: 11),
                           const Expanded(
                             child: Text(
-                              'Stations Carburant',
-                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.2),
+                              'Karbur',
+                              style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.5),
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.14),
                               borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
                             ),
-                            child: const Text(
-                              'Bénin',
-                              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.location_on_outlined, size: 13, color: Colors.white),
+                                SizedBox(width: 3),
+                                Text(
+                                  'Bénin',
+                                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -209,37 +232,49 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                       child: Align(
                         alignment: Alignment.bottomCenter,
                         child: SingleChildScrollView(
-                          padding: EdgeInsets.fromLTRB(22, 24, 22, 14 + bottomInset),
+                          padding: EdgeInsets.fromLTRB(22, 16, 22, 12 + bottomInset),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.14),
+                                  color: Colors.white.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
                                 ),
                                 child: const Text(
-                                  'BIENVENUE SUR STATIONS CARBURANT',
-                                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.9, color: Colors.white),
+                                  'RÉSERVATION DE CARBURANT',
+                                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.1, color: Colors.white),
                                 ),
                               ),
                               const SizedBox(height: 14),
                               const Text(
-                                'Le carburant disponible, réservé en quelques secondes.',
-                                style: TextStyle(fontSize: 29, fontWeight: FontWeight.w800, color: Colors.white, height: 1.13, letterSpacing: -0.6),
+                                'Le plein, sans attente.',
+                                style: TextStyle(
+                                  fontSize: 34,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                  height: 1.08,
+                                  letterSpacing: -0.9,
+                                ),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 10),
                               Text(
-                                'Trouvez une station proche de vous, réservez votre carburant au prix affiché et retirez-le sans attente.',
-                                style: TextStyle(fontSize: 14.5, height: 1.45, color: Colors.white.withValues(alpha: 0.88), fontWeight: FontWeight.w500),
+                                'Trouvez une station près de vous, réservez votre carburant au prix affiché et retirez-le avec votre QR code.',
+                                style: TextStyle(
+                                  fontSize: 14.5,
+                                  height: 1.45,
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
-                              const SizedBox(height: 18),
+                              SizedBox(height: compact ? 14 : 18),
                               const _FeatureLine(icon: Icons.location_on_outlined, text: 'Stations proches et disponibilités à jour'),
-                              const _FeatureLine(icon: Icons.payments_outlined, text: 'Prix affichés à l’avance, paiement mobile'),
+                              const _FeatureLine(icon: Icons.payments_outlined, text: 'Prix affichés à l’avance, paiement Mobile Money'),
                               const _FeatureLine(icon: Icons.qr_code_scanner_rounded, text: 'Retrait rapide avec votre QR code'),
-                              const SizedBox(height: 20),
+                              SizedBox(height: compact ? 12 : 16),
 
                               // Indicateurs du carrousel et légende de la photo.
                               Row(
@@ -252,7 +287,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                                         padding: const EdgeInsets.only(right: 6, top: 6, bottom: 6),
                                         child: AnimatedContainer(
                                           duration: const Duration(milliseconds: 250),
-                                          width: i == _index ? 24 : 8,
+                                          width: i == _index ? 26 : 8,
                                           height: 8,
                                           decoration: BoxDecoration(
                                             color: i == _index ? Colors.white : Colors.white.withValues(alpha: 0.42),
@@ -263,17 +298,21 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                                     ),
                                   const SizedBox(width: 8),
                                   Expanded(
-                                    child: Text(
-                                      _slides[_index].caption,
-                                      textAlign: TextAlign.right,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.78)),
+                                    child: AnimatedSwitcher(
+                                      duration: const Duration(milliseconds: 300),
+                                      child: Text(
+                                        _slides[_index].caption,
+                                        key: ValueKey<int>(_index),
+                                        textAlign: TextAlign.right,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.82)),
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 12),
                               _WelcomePrimaryButton(
                                 label: 'Se connecter',
                                 icon: Icons.login_rounded,
@@ -285,12 +324,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                                 icon: Icons.person_add_alt_1_rounded,
                                 onTap: () => _open(const RegisterScreen()),
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 12),
                               Center(
                                 child: Text(
-                                  'Photos : Alex Ahdn · Wikimedia Commons · CC BY-SA 4.0',
+                                  'Paiement Mobile Money · Retrait par QR code',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(fontSize: 10.5, color: Colors.white.withValues(alpha: 0.55)),
+                                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.62)),
                                 ),
                               ),
                             ],
@@ -318,7 +357,7 @@ class _FeatureLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 9),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
           Container(
@@ -335,7 +374,7 @@ class _FeatureLine extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.94), height: 1.3),
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.95), height: 1.3),
             ),
           ),
         ],
@@ -360,7 +399,7 @@ class _WelcomePrimaryButton extends StatelessWidget {
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.white,
-          foregroundColor: AppColors.primaryDark,
+          foregroundColor: const Color(0xFF1F382F),
           elevation: 0,
           shadowColor: Colors.transparent,
           shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),

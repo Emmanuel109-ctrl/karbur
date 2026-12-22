@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="900" viewBox="0 0 1720 900">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#33443c"/>
+    </marker>
+    <marker id="arrow-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c6b64"/>
+    </marker>
+  </defs>
+  <rect width="1720" height="900" fill="#ffffff"/>
+  <text x="44" y="52" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="30" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="44" dy="0">Inscription d’un client et renseignement de son engin</tspan></text>
+<text x="44" y="82" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="44" dy="0">Parcours de l’auto-inscription publique (application mobile et API) — version 1.3</tspan></text>
+<line x1="44" y1="98" x2="1676" y2="98" stroke="#c9d2cd" stroke-width="1"/>
+<rect x="40" y="140" width="380" height="150" rx="12" fill="#ffffff" stroke="#33443c" stroke-width="1.5"/>
+<circle cx="74" cy="174" r="17" fill="#1c2b24"/>
+<text x="74" y="179.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14" font-weight="800" text-anchor="middle" fill="#fff"><tspan x="74" dy="0">1</tspan></text>
+<text x="102" y="180" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="102" dy="0">Saisie du compte</tspan></text>
+<text x="62" y="216" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="62" dy="0">Nom complet, téléphone unique, mot de passe</tspan><tspan x="62" dy="16.104">(6 caractères minimum) et e-mail facultatif.</tspan><tspan x="62" dy="16.104">Le rôle public est toujours CLIENT.</tspan></text>
+<rect x="470" y="140" width="380" height="150" rx="12" fill="#f3f6f4" stroke="#33443c" stroke-width="1.5"/>
+<circle cx="504" cy="174" r="17" fill="#1c2b24"/>
+<text x="504" y="179.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14" font-weight="800" text-anchor="middle" fill="#fff"><tspan x="504" dy="0">2</tspan></text>
+<text x="532" y="180" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="532" dy="0">Choix de l’engin (facultatif)</tspan></text>
+<text x="492" y="216" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="492" dy="0">Type d’engin : Moto, Tricycle, Voiture, Pick-up,</tspan><tspan x="492" dy="16.104">Camion, Jerricans ou Autre engin.</tspan><tspan x="492" dy="16.104">Description libre : modèle, couleur, plaque…</tspan></text>
+<rect x="900" y="140" width="380" height="150" rx="12" fill="#e8efeb" stroke="#33443c" stroke-width="1.5"/>
+<circle cx="934" cy="174" r="17" fill="#1c2b24"/>
+<text x="934" y="179.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14" font-weight="800" text-anchor="middle" fill="#fff"><tspan x="934" dy="0">3</tspan></text>
+<text x="962" y="180" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="962" dy="0">POST /auth/register</tspan></text>
+<text x="922" y="216" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="922" dy="0">Contrôle : téléphone au format international,</tspan><tspan x="922" dy="16.104">type d’engin valide, rôle CLIENT uniquement.</tspan><tspan x="922" dy="16.104">Sinon 403 AGENT_SELF_REGISTRATION_DISABLED.</tspan></text>
+<rect x="1330" y="140" width="380" height="150" rx="12" fill="#f3f6f4" stroke="#33443c" stroke-width="1.5"/>
+<circle cx="1364" cy="174" r="17" fill="#1c2b24"/>
+<text x="1364" y="179.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14" font-weight="800" text-anchor="middle" fill="#fff"><tspan x="1364" dy="0">4</tspan></text>
+<text x="1392" y="180" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="1392" dy="0">Compte créé</tspan></text>
+<text x="1352" y="216" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="1352" dy="0">Jeton d’accès et de rafraîchissement remis.</tspan><tspan x="1352" dy="16.104">Le client arrive dans son espace ; son engin</tspan><tspan x="1352" dy="16.104">est visible dans son profil.</tspan></text>
+<line x1="420" y1="215" x2="468" y2="215" stroke="#33443c" stroke-width="1.9" marker-end="url(#arrow)"/>
+<line x1="850" y1="215" x2="898" y2="215" stroke="#33443c" stroke-width="1.9" marker-end="url(#arrow)"/>
+<line x1="1280" y1="215" x2="1328" y2="215" stroke="#33443c" stroke-width="1.9" marker-end="url(#arrow)"/>
+<text x="40" y="356" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="19" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="40" dy="0">Utilisation de l’engin ensuite</tspan></text>
+<rect x="40" y="390" width="380" height="150" rx="12" fill="#ffffff" stroke="#33443c" stroke-width="1.5"/>
+<text x="62" y="424" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="62" dy="0">Profil → « Mon engin »</tspan></text>
+<text x="62" y="454" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="62" dy="0">Le client modifie le type et la description,</tspan><tspan x="62" dy="16.104">ou retire l’engin (PATCH /me).</tspan><tspan x="62" dy="16.104">L’ancien champ texte « véhicule » est remplacé.</tspan></text>
+<line x1="420" y1="465" x2="468" y2="465" stroke="#33443c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="470" y="390" width="380" height="150" rx="12" fill="#f3f6f4" stroke="#33443c" stroke-width="1.5"/>
+<text x="492" y="424" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="492" dy="0">Réservation → « Engin concerné »</tspan></text>
+<text x="492" y="454" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="492" dy="0">Le formulaire reprend l’engin du profil par défaut.</tspan><tspan x="492" dy="16.104">Le client peut le changer pour cette réservation</tspan><tspan x="492" dy="16.104">(autre véhicule, jerricans…) avec description libre.</tspan></text>
+<line x1="850" y1="465" x2="898" y2="465" stroke="#33443c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="900" y="390" width="380" height="150" rx="12" fill="#e8efeb" stroke="#33443c" stroke-width="1.5"/>
+<text x="922" y="424" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="922" dy="0">API → Reservation</tspan></text>
+<text x="922" y="454" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="922" dy="0">POST /reservations enregistre vehicleType et</tspan><tspan x="922" dy="16.104">vehicleLabel sur la réservation (snapshot).</tspan><tspan x="922" dy="16.104">Sans engin envoyé : repli sur l’engin du profil.</tspan></text>
+<line x1="1280" y1="465" x2="1328" y2="465" stroke="#33443c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="1330" y="390" width="380" height="150" rx="12" fill="#ffffff" stroke="#33443c" stroke-width="1.5"/>
+<text x="1352" y="424" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="1352" dy="0">Affichages de l’engin</tspan></text>
+<text x="1352" y="454" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="1352" dy="0">Mobile : récapitulatif de paiement, réservations,</tspan><tspan x="1352" dy="16.104">détail, écran de succès agent.</tspan><tspan x="1352" dy="16.104">Web : réservations, fiche client, tableau de bord,</tspan><tspan x="1352" dy="16.104">export CSV des utilisateurs et réservations.</tspan></text>
+<rect x="40" y="590" width="820" height="240" rx="12" fill="#ffffff" stroke="#9fb0a7" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="64" y="626" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="64" dy="0">Règles de validation</tspan></text>
+<text x="64" y="660" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.6" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="64" dy="0">• l’engin est facultatif à l’inscription et dans le profil ;</tspan><tspan x="64" dy="16.592">• lors d’une réservation, le type d’engin est obligatoire (le libellé reste facultatif) ;</tspan><tspan x="64" dy="16.592">• un type d’engin inconnu est refusé (400) ;</tspan><tspan x="64" dy="16.592">• le libellé est nettoyé (espaces supprimés, longueur limitée) ;</tspan><tspan x="64" dy="16.592">• les listes administrateur affichent « Type - description »</tspan><tspan x="64" dy="16.592">  (ex. : « Voiture - Toyota Corolla ») ou « Non renseigné ».</tspan></text>
+<rect x="900" y="590" width="810" height="240" rx="12" fill="#f3f6f4" stroke="none" stroke-width="0"/>
+<text x="924" y="626" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="924" dy="0">Comptes de démonstration</tspan></text>
+<text x="924" y="660" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.6" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="924" dy="0">Client Demo (+22997000003) : Voiture - Toyota Corolla</tspan><tspan x="924" dy="16.592">Awa Soglo (+22997000007) : Moto - Zémidjan</tspan><tspan x="924" dy="16.592">Agents : +22997000002 (Cotonou Centre), +22997000004 (Porto-Novo)</tspan><tspan x="924" dy="16.592">Administrateurs de station : +22997000005 et +22997000006</tspan><tspan x="924" dy="16.592">Super administrateur : +22997000001 — mot de passe : Passer123</tspan></text>
+</svg>

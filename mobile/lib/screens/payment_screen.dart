@@ -130,6 +130,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   ),
                   const SizedBox(height: 3),
                   Text('${r.stationName ?? 'Station'} · Réf. ${r.reference}', style: const TextStyle(color: AppColors.grey, fontSize: 12.5)),
+                  if (vehicleSummary(r.vehicleType, r.vehicleLabel).isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text('Engin : ${vehicleSummary(r.vehicleType, r.vehicleLabel)}', style: const TextStyle(color: AppColors.ink, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  ],
                 ],
               ),
             ),

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, clearTokens, hasSession, setUnauthorizedHandler } from './api.js';
 import { Loading } from './components.jsx';
+import { KarburLogo } from './brand.jsx';
+import LandingPage from './pages/LandingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import StationsPage from './pages/StationsPage.jsx';
@@ -38,6 +40,7 @@ export default function App() {
   const [booting, setBooting] = useState(true);
   const [page, setPage] = useState('dashboard');
   const [loginNotice, setLoginNotice] = useState(null);
+  const [showLogin, setShowLogin] = useState(false);
   const [pendingRefunds, setPendingRefunds] = useState(null);
 
   const isSuper = user?.role === 'ADMIN';
@@ -46,6 +49,7 @@ export default function App() {
   const handleUnauthorized = useCallback(() => {
     clearTokens();
     setUser(null);
+    setShowLogin(true);
     setLoginNotice('Votre session a expiré. Veuillez vous reconnecter.');
   }, []);
 
@@ -63,6 +67,7 @@ export default function App() {
         if (ADMIN_ROLES.includes(me?.role)) setUser(me);
         else {
           clearTokens();
+          setShowLogin(true);
           setLoginNotice('Ce compte n’a pas les droits d’administration.');
         }
       } catch {
@@ -93,6 +98,7 @@ export default function App() {
     api.logout();
     setUser(null);
     setPage('dashboard');
+    setShowLogin(false);
     setLoginNotice(null);
   }
 
@@ -105,11 +111,19 @@ export default function App() {
   }
 
   if (!user) {
+    if (!showLogin) {
+      return <LandingPage onLoginClick={() => setShowLogin(true)} />;
+    }
     return (
       <LoginPage
         notice={loginNotice}
+        onBack={() => {
+          setLoginNotice(null);
+          setShowLogin(false);
+        }}
         onLogin={(nextUser) => {
           setLoginNotice(null);
+          setShowLogin(false);
           setUser(nextUser);
         }}
       />
@@ -123,8 +137,8 @@ export default function App() {
       <aside className="sidebar">
         <div className="sidebar-head">
           <span className="brand-mark">
-            <span className="brand-glyph">S</span>
-            Stations Carburant
+            <KarburLogo size={30} />
+            Karbur
           </span>
           <small>{isSuper ? 'Administration du réseau' : 'Espace de la station'}</small>
         </div>

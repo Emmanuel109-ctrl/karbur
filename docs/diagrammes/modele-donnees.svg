@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1160" viewBox="0 0 1720 1160">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#33443c"/>
+    </marker>
+    <marker id="arrow-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c6b64"/>
+    </marker>
+  </defs>
+  <rect width="1720" height="1160" fill="#ffffff"/>
+  <text x="44" y="52" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="30" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="44" dy="0">Modèle de données Karbur</tspan></text>
+<text x="44" y="82" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="44" dy="0">Schéma Prisma — entités principales, clés et relations (1 = un, N = plusieurs)</tspan></text>
+<line x1="44" y1="98" x2="1676" y2="98" stroke="#c9d2cd" stroke-width="1"/>
+<rect x="50" y="130" width="340" height="247" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<path d="M 60 130 H 380 Q 390 130 390 140 V 172 H 50 V 140 Q 50 130 60 130 Z" fill="#e8efeb" stroke="#33443c" stroke-width="1.6"/>
+<line x1="50" y1="172" x2="390" y2="172" stroke="#33443c" stroke-width="1.2"/>
+<text x="66" y="158" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="66" dy="0">User — compte</tspan></text>
+<text x="66" y="194" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="66" dy="0">id, role (CLIENT, AGENT,</tspan></text>
+<text x="66" y="215" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="66" dy="0">  STATION_ADMIN, ADMIN)</tspan></text>
+<text x="66" y="236" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="66" dy="0">phone, fullName, email ?</tspan></text>
+<text x="66" y="257" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="66" dy="0">vehicleType ? (MOTO, TRICYCLE, VOITURE,</tspan></text>
+<text x="66" y="278" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="66" dy="0">  PICKUP, CAMION, JERRICAN, AUTRE)</tspan></text>
+<text x="66" y="299" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="66" dy="0">vehicleLabel ? — description libre</tspan></text>
+<text x="66" y="320" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="66" dy="0">isActive, walletBalance</tspan></text>
+<text x="66" y="341" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="66" dy="0">stationId ? → Station</tspan></text>
+<text x="66" y="362" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="66" dy="0">createdAt, updatedAt</tspan></text>
+<rect x="470" y="130" width="300" height="142" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<path d="M 480 130 H 760 Q 770 130 770 140 V 172 H 470 V 140 Q 470 130 480 130 Z" fill="#f3f6f4" stroke="#33443c" stroke-width="1.6"/>
+<line x1="470" y1="172" x2="770" y2="172" stroke="#33443c" stroke-width="1.2"/>
+<text x="486" y="158" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="486" dy="0">Station</tspan></text>
+<text x="486" y="194" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="486" dy="0">id, name, brand, address, city</tspan></text>
+<text x="486" y="215" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="486" dy="0">district, latitude, longitude</tspan></text>
+<text x="486" y="236" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="486" dy="0">openingHours, services</tspan></text>
+<text x="486" y="257" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="486" dy="0">isActive, createdAt</tspan></text>
+<rect x="850" y="130" width="330" height="142" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<path d="M 860 130 H 1170 Q 1180 130 1180 140 V 172 H 850 V 140 Q 850 130 860 130 Z" fill="#f3f6f4" stroke="#33443c" stroke-width="1.6"/>
+<line x1="850" y1="172" x2="1180" y2="172" stroke="#33443c" stroke-width="1.2"/>
+<text x="866" y="158" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="866" dy="0">StationProduct</tspan></text>
+<text x="866" y="194" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="866" dy="0">id, stationId → Station</tspan></text>
+<text x="866" y="215" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="866" dy="0">productId → Product</tspan></text>
+<text x="866" y="236" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="866" dy="0">pricePerLiter, available</tspan></text>
+<text x="866" y="257" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="866" dy="0">stockLiters, updatedAt</tspan></text>
+<rect x="1260" y="130" width="330" height="100" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<path d="M 1270 130 H 1580 Q 1590 130 1590 140 V 172 H 1260 V 140 Q 1260 130 1270 130 Z" fill="#f3f6f4" stroke="#33443c" stroke-width="1.6"/>
+<line x1="1260" y1="172" x2="1590" y2="172" stroke="#33443c" stroke-width="1.2"/>
+<text x="1276" y="158" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="1276" dy="0">Product</tspan></text>
+<text x="1276" y="194" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="1276" dy="0">id, code, name, unit</tspan></text>
+<text x="1276" y="215" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="1276" dy="0">description, createdAt</tspan></text>
+<rect x="50" y="560" width="340" height="163" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<path d="M 60 560 H 380 Q 390 560 390 570 V 602 H 50 V 570 Q 50 560 60 560 Z" fill="#f3f6f4" stroke="#33443c" stroke-width="1.6"/>
+<line x1="50" y1="602" x2="390" y2="602" stroke="#33443c" stroke-width="1.2"/>
+<text x="66" y="588" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="66" dy="0">RefundRequest</tspan></text>
+<text x="66" y="624" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="66" dy="0">id, userId → User</tspan></text>
+<text x="66" y="645" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="66" dy="0">reservationId ? → Reservation</tspan></text>
+<text x="66" y="666" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="66" dy="0">amount, status (PENDING, APPROVED,</tspan></text>
+<text x="66" y="687" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="66" dy="0">  REJECTED), reason</tspan></text>
+<text x="66" y="708" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="66" dy="0">processedById ?, processedAt ?</tspan></text>
+<rect x="470" y="430" width="400" height="247" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<path d="M 480 430 H 860 Q 870 430 870 440 V 472 H 470 V 440 Q 470 430 480 430 Z" fill="#e8efeb" stroke="#33443c" stroke-width="1.6"/>
+<line x1="470" y1="472" x2="870" y2="472" stroke="#33443c" stroke-width="1.2"/>
+<text x="486" y="458" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="486" dy="0">Reservation</tspan></text>
+<text x="486" y="494" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="486" dy="0">id, reference, userId → User</tspan></text>
+<text x="486" y="515" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="486" dy="0">stationId → Station</tspan></text>
+<text x="486" y="536" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="486" dy="0">productId → StationProduct (station + produit)</tspan></text>
+<text x="486" y="557" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="486" dy="0">quantityLiters, unitPrice, totalAmount</tspan></text>
+<text x="486" y="578" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="486" dy="0">status (PENDING_PAYMENT, CONFIRMED,</tspan></text>
+<text x="486" y="599" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="486" dy="0">  COMPLETED, CANCELLED, EXPIRED, FAILED)</tspan></text>
+<text x="486" y="620" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="486" dy="0">vehicleType ?, vehicleLabel ?</tspan></text>
+<text x="486" y="641" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="486" dy="0">  (snapshot de l’engin au moment de la réservation)</tspan></text>
+<text x="486" y="662" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="486" dy="0">pickupAt, expiresAt, qrToken, penalty, createdAt</tspan></text>
+<rect x="960" y="430" width="300" height="142" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<path d="M 970 430 H 1250 Q 1260 430 1260 440 V 472 H 960 V 440 Q 960 430 970 430 Z" fill="#f3f6f4" stroke="#33443c" stroke-width="1.6"/>
+<line x1="960" y1="472" x2="1260" y2="472" stroke="#33443c" stroke-width="1.2"/>
+<text x="976" y="458" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="976" dy="0">Payment</tspan></text>
+<text x="976" y="494" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="976" dy="0">id, reservationId → Reservation</tspan></text>
+<text x="976" y="515" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="976" dy="0">amount, provider, status</tspan></text>
+<text x="976" y="536" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="976" dy="0">idempotencyKey, externalRef</tspan></text>
+<text x="976" y="557" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="976" dy="0">createdAt, confirmedAt ?</tspan></text>
+<rect x="960" y="760" width="320" height="163" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<path d="M 970 760 H 1270 Q 1280 760 1280 770 V 802 H 960 V 770 Q 960 760 970 760 Z" fill="#f3f6f4" stroke="#33443c" stroke-width="1.6"/>
+<line x1="960" y1="802" x2="1280" y2="802" stroke="#33443c" stroke-width="1.2"/>
+<text x="976" y="788" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="976" dy="0">WalletTransaction</tspan></text>
+<text x="976" y="824" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="976" dy="0">id, userId → User</tspan></text>
+<text x="976" y="845" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="976" dy="0">type (CREDIT, DEBIT, PENALTY…)</tspan></text>
+<text x="976" y="866" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="976" dy="0">amount, balanceAfter</tspan></text>
+<text x="976" y="887" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="976" dy="0">reservationId ? → Reservation</tspan></text>
+<text x="976" y="908" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="976" dy="0">createdAt</tspan></text>
+<rect x="1310" y="430" width="330" height="121" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<path d="M 1320 430 H 1630 Q 1640 430 1640 440 V 472 H 1310 V 440 Q 1310 430 1320 430 Z" fill="#f3f6f4" stroke="#33443c" stroke-width="1.6"/>
+<line x1="1310" y1="472" x2="1640" y2="472" stroke="#33443c" stroke-width="1.2"/>
+<text x="1326" y="458" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="1326" dy="0">AuditLog</tspan></text>
+<text x="1326" y="494" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="1326" dy="0">id, actorId → User</tspan></text>
+<text x="1326" y="515" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="1326" dy="0">action, entity, entityId</tspan></text>
+<text x="1326" y="536" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="1326" dy="0">details (JSON), createdAt</tspan></text>
+<rect x="1310" y="690" width="330" height="142" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<path d="M 1320 690 H 1630 Q 1640 690 1640 700 V 732 H 1310 V 700 Q 1310 690 1320 690 Z" fill="#f7f8f7" stroke="#33443c" stroke-width="1.6"/>
+<line x1="1310" y1="732" x2="1640" y2="732" stroke="#33443c" stroke-width="1.2"/>
+<text x="1326" y="718" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="1326" dy="0">Autres entités</tspan></text>
+<text x="1326" y="754" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="1326" dy="0">Favorite (userId, stationId)</tspan></text>
+<text x="1326" y="775" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="1326" dy="0">Report (userId, stationId, message, statut)</tspan></text>
+<text x="1326" y="796" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="1326" dy="0">Device (userId, pushToken, plateforme)</tspan></text>
+<text x="1326" y="817" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#2c3a33"><tspan x="1326" dy="0">OtpCode (phone, code, expiration, essais)</tspan></text>
+<line x1="770" y1="205" x2="850" y2="205" stroke="#33443c" stroke-width="1.5"/>
+<text x="792" y="195" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="792" dy="0">1</tspan></text>
+<text x="822" y="195" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="822" dy="0">N</tspan></text>
+<line x1="1260" y1="205" x2="1180" y2="205" stroke="#33443c" stroke-width="1.5"/>
+<text x="1190" y="195" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="1190" dy="0">1</tspan></text>
+<text x="1238" y="195" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="1238" dy="0">N</tspan></text>
+<line x1="220" y1="355" x2="220" y2="560" stroke="#33443c" stroke-width="1.5"/>
+<text x="232" y="384" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="232" dy="0">1</tspan></text>
+<text x="232" y="550" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="232" dy="0">N</tspan></text>
+<path d="M 390 280 H 410 V 455 H 470" fill="none" stroke="#33443c" stroke-width="1.5"/>
+<text x="398" y="272" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="398" dy="0">1</tspan></text>
+<text x="418" y="448" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="418" dy="0">N</tspan></text>
+<line x1="620" y1="298" x2="620" y2="430" stroke="#33443c" stroke-width="1.5"/>
+<text x="632" y="328" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="632" dy="0">1</tspan></text>
+<text x="632" y="420" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="632" dy="0">N</tspan></text>
+<path d="M 900 298 V 362 H 840 V 430" fill="none" stroke="#33443c" stroke-width="1.5"/>
+<text x="912" y="328" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="912" dy="0">1</tspan></text>
+<text x="850" y="420" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="850" dy="0">N</tspan></text>
+<line x1="870" y1="490" x2="960" y2="490" stroke="#33443c" stroke-width="1.5"/>
+<text x="898" y="480" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="898" dy="0">1</tspan></text>
+<text x="934" y="480" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="934" dy="0">N</tspan></text>
+<path d="M 760 673 V 716 H 1120 V 760" fill="none" stroke="#33443c" stroke-width="1.5"/>
+<text x="772" y="700" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="772" dy="0">1</tspan></text>
+<text x="1130" y="754" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="1130" dy="0">N</tspan></text>
+<path d="M 390 345 H 435 V 1095 H 1120 V 926" fill="none" stroke="#33443c" stroke-width="1.5"/>
+<text x="398" y="337" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="398" dy="0">1</tspan></text>
+<text x="1130" y="948" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1c2b24"><tspan x="1130" dy="0">N</tspan></text>
+<rect x="50" y="800" width="345" height="270" rx="12" fill="#ffffff" stroke="#9fb0a7" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="70" y="832" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="70" dy="0">Lecture du schéma</tspan></text>
+<text x="70" y="860" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.8" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="70" dy="0">• Un compte (User) porte un rôle parmi</tspan><tspan x="70" dy="15.616">  CLIENT, AGENT, STATION_ADMIN, ADMIN.</tspan><tspan x="70" dy="15.616"></tspan><tspan x="70" dy="15.616">• L’engin du client est décrit par vehicleType +</tspan><tspan x="70" dy="15.616">  vehicleLabel dans son profil ; la réservation en</tspan><tspan x="70" dy="15.616">  conserve une copie (snapshot) et reprend celui</tspan><tspan x="70" dy="15.616">  du profil lorsque l’engin n’est pas précisé.</tspan><tspan x="70" dy="15.616"></tspan><tspan x="70" dy="15.616">• La réservation fige le prix unitaire et le montant.</tspan><tspan x="70" dy="15.616"></tspan><tspan x="70" dy="15.616">• Paiements et mouvements de portefeuille sont</tspan><tspan x="70" dy="15.616">  rattachés à la réservation ; les montants sont</tspan><tspan x="70" dy="15.616">  toujours recalculés côté serveur.</tspan></text>
+</svg>

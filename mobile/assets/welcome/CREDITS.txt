@@ -1,5 +1,6 @@
-Images d'accueil - Stations Carburant
-=====================================
+Images d'accueil Karbur
+=======================
+(Crédits conservés pour la licence ; ils ne sont pas affichés dans l'interface.)
 
 Les trois photographies de la page d'accueil proviennent de Wikimedia Commons
 et sont l'oeuvre de Alex Ahdn (travail personnel), publiees sous licence

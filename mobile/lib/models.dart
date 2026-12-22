@@ -16,6 +16,31 @@ double parseDouble(dynamic value, [double fallback = 0]) {
   return double.tryParse('$value') ?? fallback;
 }
 
+/// Types d'engins proposes au client (profil et reservation).
+const Map<String, String> kVehicleTypeLabels = <String, String>{
+  'MOTO': 'Moto',
+  'TRICYCLE': 'Tricycle',
+  'VOITURE': 'Voiture',
+  'PICKUP': 'Pick-up',
+  'CAMION': 'Camion',
+  'JERRICAN': 'Jerricans',
+  'AUTRE': 'Autre engin',
+};
+
+String vehicleTypeLabel(String? code) {
+  if (code == null || code.isEmpty) return '';
+  return kVehicleTypeLabels[code] ?? code;
+}
+
+String vehicleSummary(String? type, [String? label]) {
+  final String t = vehicleTypeLabel(type);
+  final String l = (label ?? '').trim();
+  if (t.isEmpty && l.isEmpty) return '';
+  if (t.isEmpty) return l;
+  if (l.isEmpty) return t;
+  return '$t - $l';
+}
+
 class User {
   User({
     required this.id,
@@ -25,6 +50,8 @@ class User {
     this.email,
     this.stationId,
     this.vehicle,
+    this.vehicleType,
+    this.vehicleLabel,
     this.preferredProductId,
   });
 
@@ -35,6 +62,8 @@ class User {
   final String? email;
   final String? stationId;
   final String? vehicle;
+  final String? vehicleType;
+  final String? vehicleLabel;
   final String? preferredProductId;
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -46,6 +75,8 @@ class User {
       email: json['email']?.toString(),
       stationId: json['stationId']?.toString(),
       vehicle: json['vehicle']?.toString(),
+      vehicleType: json['vehicleType']?.toString(),
+      vehicleLabel: json['vehicleLabel']?.toString(),
       preferredProductId: json['preferredProductId']?.toString(),
     );
   }
@@ -181,6 +212,8 @@ class Reservation {
     required this.pickupAt,
     required this.expiresAt,
     required this.qrToken,
+    this.vehicleType,
+    this.vehicleLabel,
     required this.penaltyAmount,
     required this.creditedAmount,
     required this.createdAt,
@@ -202,6 +235,8 @@ class Reservation {
   final DateTime? pickupAt;
   final DateTime? expiresAt;
   final String? qrToken;
+  final String? vehicleType;
+  final String? vehicleLabel;
   final int? penaltyAmount;
   final int? creditedAmount;
   final DateTime? createdAt;
@@ -237,6 +272,8 @@ class Reservation {
       pickupAt: parseDate(json['pickupAt']),
       expiresAt: parseDate(json['expiresAt']),
       qrToken: json['qrToken']?.toString(),
+      vehicleType: json['vehicleType']?.toString(),
+      vehicleLabel: json['vehicleLabel']?.toString(),
       penaltyAmount: json['penaltyAmount'] == null ? null : parseInt(json['penaltyAmount']),
       creditedAmount: json['creditedAmount'] == null ? null : parseInt(json['creditedAmount']),
       createdAt: parseDate(json['createdAt']),

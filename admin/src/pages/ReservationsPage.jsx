@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, fetchAllPages } from '../api.js';
 import { Detail, EmptyState, ErrorBanner, Loading, Modal, PageHeader, Pagination, StatusBadge, toneForReservation } from '../components.jsx';
-import { RESERVATION_STATUS, downloadCsv, fmtDateTime, fmtFcfa, fmtNumber } from '../format.js';
+import { RESERVATION_STATUS, VEHICLE_TYPE_LABELS, downloadCsv, fmtDateTime, fmtFcfa, fmtNumber, vehicleSummary } from '../format.js';
 
 const STATUS_OPTIONS = [
   ['', 'Tous les statuts'],
@@ -64,6 +64,8 @@ export default function ReservationsPage() {
         { key: 'reference', label: 'Référence' },
         { key: 'stationName', label: 'Station' },
         { key: 'productName', label: 'Produit' },
+        { key: 'vehicleTypeLabel', label: "Type d'engin" },
+        { key: 'vehicleLabel', label: 'Engin (description)' },
         { key: 'quantityLiters', label: 'Quantité (L)' },
         { key: 'unitPrice', label: 'Prix unitaire (FCFA)' },
         { key: 'totalAmount', label: 'Montant total (FCFA)' },
@@ -78,6 +80,8 @@ export default function ReservationsPage() {
       const data = rows.map((item) => ({
         ...item,
         statusLabel: RESERVATION_STATUS[item.status] || item.status,
+        vehicleTypeLabel: item.vehicleType ? VEHICLE_TYPE_LABELS[item.vehicleType] || item.vehicleType : '',
+        vehicleLabel: item.vehicleLabel || '',
         pickupAtLabel: fmtDateTime(item.pickupAt),
         expiresAtLabel: fmtDateTime(item.expiresAt),
         createdAtLabel: fmtDateTime(item.createdAt),
@@ -183,6 +187,7 @@ export default function ReservationsPage() {
                     <th>Référence</th>
                     <th>Station</th>
                     <th>Produit</th>
+                    <th>Engin</th>
                     <th className="num">Quantité</th>
                     <th className="num">Montant</th>
                     <th>Statut</th>
@@ -197,6 +202,11 @@ export default function ReservationsPage() {
                       <td className="cell-mono nowrap">{item.reference}</td>
                       <td>{item.stationName}</td>
                       <td className="nowrap">{item.productName}</td>
+                      <td className="nowrap">
+                        {item.vehicleType || item.vehicleLabel
+                          ? vehicleSummary(item.vehicleType, item.vehicleLabel)
+                          : <span className="muted">—</span>}
+                      </td>
                       <td className="num">{fmtNumber(item.quantityLiters)} L</td>
                       <td className="num cell-strong">{fmtFcfa(item.totalAmount)}</td>
                       <td>
@@ -238,6 +248,11 @@ export default function ReservationsPage() {
             </Detail>
             <Detail label="Station">{detail.stationName}</Detail>
             <Detail label="Produit">{detail.productName}</Detail>
+            <Detail label="Engin">
+              {detail.vehicleType || detail.vehicleLabel
+                ? vehicleSummary(detail.vehicleType, detail.vehicleLabel)
+                : 'Non précisé'}
+            </Detail>
             <Detail label="Quantité">{fmtNumber(detail.quantityLiters)} L</Detail>
             <Detail label="Prix unitaire">{fmtFcfa(detail.unitPrice)} / L</Detail>
             <Detail label="Montant total" strong>

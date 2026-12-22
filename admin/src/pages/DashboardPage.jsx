@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api.js';
 import { ErrorBanner, Loading, PageHeader, StatusBadge, toneForReservation } from '../components.jsx';
-import { RESERVATION_STATUS, fmtDateTime, fmtFcfa, toIsoEnd, toIsoStart } from '../format.js';
+import { RESERVATION_STATUS, fmtDateTime, fmtFcfa, toIsoEnd, toIsoStart, vehicleSummary } from '../format.js';
 import { BrandScene, EmptyArt, StatGlyph } from '../illustrations.jsx';
 
 function initialsOf(name) {
@@ -108,17 +108,6 @@ export default function DashboardPage({ onNavigate, user }) {
           glyph: 'penalties',
           tone: 'blush',
         },
-        ...(isSuper
-          ? [
-              {
-                label: 'Stations actives',
-                value: stats.activeStations,
-                hint: 'Visibles dans l’application',
-                glyph: 'station',
-                tone: 'slate',
-              },
-            ]
-          : []),
       ]
     : [];
 
@@ -144,7 +133,11 @@ export default function DashboardPage({ onNavigate, user }) {
         <>
           <section className="dash-banner" aria-label="Résumé de l’activité">
             <div className="dash-banner-copy">
-              <span className="dash-kicker">{isSuper ? 'Réseau Stations Carburant' : 'Espace de la station'}</span>
+              <span className="dash-kicker">
+                {isSuper
+                  ? `Réseau Karbur · ${stats.activeStations} station${stats.activeStations > 1 ? 's' : ''} active${stats.activeStations > 1 ? 's' : ''}`
+                  : 'Espace de la station'}
+              </span>
               <h2>{isSuper ? 'Le réseau en un coup d’œil' : 'Votre station en un coup d’œil'}</h2>
               <p>
                 {isSuper
@@ -191,109 +184,99 @@ export default function DashboardPage({ onNavigate, user }) {
             ))}
           </div>
 
-          <div className={isSuper ? 'two-col' : ''}>
-            <section className={isSuper ? 'panel panel--stretch' : 'panel'}>
+          <section className="panel">
+            <div className="panel-head">
+              <div className="panel-title">
+                <span className="panel-icon panel-icon--slate" aria-hidden="true">
+                  <StatGlyph name="reservations" />
+                </span>
+                <div>
+                  <h2>Dernières réservations</h2>
+                  <p>{isSuper ? 'Les 8 réservations les plus récentes du réseau' : 'Les 8 réservations les plus récentes de votre station'}</p>
+                </div>
+              </div>
+              <button type="button" className="link-btn" onClick={() => onNavigate('reservations')}>
+                Tout voir
+              </button>
+            </div>
+            {recent.length === 0 ? (
+              <div className="state-box state-box--empty">
+                <EmptyArt variant="reservations" />
+                <strong>Aucune réservation</strong>
+                <span>Les réservations créées par les clients apparaîtront ici.</span>
+              </div>
+            ) : (
+              <div className="table-wrap">
+                <table className="data">
+                  <thead>
+                    <tr>
+                      <th>Référence</th>
+                      <th>Station</th>
+                      <th>Produit</th>
+                      <th>Engin</th>
+                      <th className="num">Montant</th>
+                      <th>Statut</th>
+                      <th>Créée le</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recent.map((item) => (
+                      <tr key={item.id}>
+                        <td className="cell-mono nowrap">{item.reference}</td>
+                        <td>{item.stationName}</td>
+                        <td className="nowrap">
+                          {item.productName}
+                          <span className="cell-sub">{item.quantityLiters} L</span>
+                        </td>
+                        <td className="nowrap">{vehicleSummary(item.vehicleType, item.vehicleLabel)}</td>
+                        <td className="num cell-strong">{fmtFcfa(item.totalAmount)}</td>
+                        <td>
+                          <StatusBadge label={RESERVATION_STATUS[item.status] || item.status} tone={toneForReservation(item.status)} />
+                        </td>
+                        <td className="nowrap">{fmtDateTime(item.createdAt)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          {isSuper && pendingRefunds.length > 0 ? (
+            <section className="panel panel--soft mt-16">
               <div className="panel-head">
                 <div className="panel-title">
-                  <span className="panel-icon panel-icon--slate" aria-hidden="true">
-                    <StatGlyph name="reservations" />
+                  <span className="panel-icon panel-icon--sand" aria-hidden="true">
+                    <StatGlyph name="refunds" />
                   </span>
                   <div>
-                    <h2>Dernières réservations</h2>
-                    <p>{isSuper ? 'Les 8 réservations les plus récentes' : 'Les 8 réservations les plus récentes de votre station'}</p>
+                    <h2>Demandes de remboursement</h2>
+                    <p>{`${pendingTotal} demande${pendingTotal > 1 ? 's' : ''} en attente de traitement`}</p>
                   </div>
                 </div>
-                <button type="button" className="link-btn" onClick={() => onNavigate('reservations')}>
-                  Tout voir
+                <button type="button" className="link-btn" onClick={() => onNavigate('refunds')}>
+                  Traiter
                 </button>
               </div>
-              {recent.length === 0 ? (
-                <div className="state-box state-box--empty state-box--grow">
-                  <EmptyArt variant="reservations" />
-                  <strong>Aucune réservation</strong>
-                  <span>Les réservations créées par les clients apparaîtront ici.</span>
-                </div>
-              ) : (
-                <div className="table-wrap">
-                  <table className="data">
-                    <thead>
-                      <tr>
-                        <th>Référence</th>
-                        <th>Station</th>
-                        <th>Produit</th>
-                        <th className="num">Montant</th>
-                        <th>Statut</th>
-                        <th>Créée le</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {recent.map((item) => (
-                        <tr key={item.id}>
-                          <td className="cell-mono nowrap">{item.reference}</td>
-                          <td>{item.stationName}</td>
-                          <td className="nowrap">
-                            {item.productName}
-                            <span className="cell-sub">{item.quantityLiters} L</span>
-                          </td>
-                          <td className="num cell-strong">{fmtFcfa(item.totalAmount)}</td>
-                          <td>
-                            <StatusBadge label={RESERVATION_STATUS[item.status] || item.status} tone={toneForReservation(item.status)} />
-                          </td>
-                          <td className="nowrap">{fmtDateTime(item.createdAt)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-
-            {isSuper ? (
-              <section className="panel panel--stretch panel--soft">
-                <div className="panel-head">
-                  <div className="panel-title">
-                    <span className="panel-icon panel-icon--sand" aria-hidden="true">
-                      <StatGlyph name="refunds" />
-                    </span>
-                    <div>
-                      <h2>Demandes de remboursement</h2>
-                      <p>{pendingTotal === 0 ? 'Aucune demande en attente' : `${pendingTotal} demande${pendingTotal > 1 ? 's' : ''} en attente`}</p>
-                    </div>
-                  </div>
-                  <button type="button" className="link-btn" onClick={() => onNavigate('refunds')}>
-                    Traiter
-                  </button>
-                </div>
-                <div className="panel-body panel-body--fill">
-                  {pendingRefunds.length === 0 ? (
-                    <div className="state-box state-box--empty state-box--grow">
-                      <EmptyArt variant="refunds" />
-                      <strong>Aucune demande en attente</strong>
-                      <span>Les demandes envoyées depuis l’application mobile apparaissent ici pour validation ou refus.</span>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="side-list">
-                        {pendingRefunds.map((item) => (
-                          <div className="side-item" key={item.id}>
-                            <span className="side-avatar" aria-hidden="true">{initialsOf(item.userName)}</span>
-                            <div className="side-item-main">
-                              <div className="side-item-title">{item.userName || 'Client'}</div>
-                              <div className="side-item-sub">
-                                {item.phoneNumber} · {fmtDateTime(item.createdAt)}
-                              </div>
-                            </div>
-                            <div className="side-item-value">{fmtFcfa(item.amount)}</div>
-                          </div>
-                        ))}
+              <div className="panel-body">
+                <div className="side-list">
+                  {pendingRefunds.map((item) => (
+                    <div className="side-item" key={item.id}>
+                      <span className="side-avatar" aria-hidden="true">{initialsOf(item.userName)}</span>
+                      <div className="side-item-main">
+                        <div className="side-item-title">{item.userName || 'Client'}</div>
+                        <div className="side-item-sub">
+                          {item.phoneNumber} · {fmtDateTime(item.createdAt)}
+                        </div>
                       </div>
-                      <p className="side-note">Chaque demande est étudiée puis validée ou refusée depuis l’onglet Remboursements.</p>
-                    </>
-                  )}
+                      <div className="side-item-value">{fmtFcfa(item.amount)}</div>
+                    </div>
+                  ))}
                 </div>
-              </section>
-            ) : null}
-          </div>
+                <p className="side-note">Chaque demande est étudiée puis validée ou refusée depuis l’onglet Remboursements.</p>
+              </div>
+            </section>
+          ) : null}
 
           <section className="panel mt-16 period-panel" aria-label="Période analysée">
             <div className="panel-head">

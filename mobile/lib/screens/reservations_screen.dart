@@ -226,6 +226,23 @@ class _ReservationCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text('Réf. ${r.reference} · Retrait ${formatShortDateTime(r.pickupAt)}', style: text.bodySmall),
+                if (vehicleSummary(r.vehicleType, r.vehicleLabel).isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      const Icon(Icons.two_wheeler_outlined, size: 13, color: AppColors.sage),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          'Engin : ${vehicleSummary(r.vehicleType, r.vehicleLabel)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall?.copyWith(fontWeight: FontWeight.w600, color: AppColors.sage),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

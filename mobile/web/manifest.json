@@ -1,11 +1,11 @@
 {
-    "name": "Stations Carburant",
-    "short_name": "Stations Carburant",
+    "name": "Karbur",
+    "short_name": "Karbur",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#FFFFFF",
-    "theme_color": "#2E2E2E",
-    "description": "Stations Carburant : disponibilité, réservation et retrait du carburant.",
+    "background_color": "#1B3329",
+    "theme_color": "#2F5D4A",
+    "description": "Karbur : trouvez une station-service, réservez votre carburant et retirez-le par QR code.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

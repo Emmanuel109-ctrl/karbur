@@ -38,19 +38,71 @@ class AppLogo extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.sage, AppColors.primaryDark],
-        ),
         borderRadius: BorderRadius.circular(size * 0.28),
         boxShadow: [
-          BoxShadow(color: AppColors.primary.withValues(alpha: 0.28), blurRadius: size * 0.32, offset: Offset(0, size * 0.12)),
+          BoxShadow(color: AppColors.primary.withValues(alpha: 0.26), blurRadius: size * 0.32, offset: Offset(0, size * 0.12)),
         ],
       ),
-      child: Icon(Icons.local_gas_station_rounded, color: Colors.white, size: size * 0.52),
+      child: CustomPaint(
+        painter: _KarburLogoPainter(),
+        size: Size.square(size),
+      ),
     );
   }
+}
+
+/// Logo Karbur : pastille sauge et pin de station portant une goutte de carburant.
+class _KarburLogoPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double s = size.width;
+    final Rect box = Offset.zero & size;
+    final RRect background = RRect.fromRectAndRadius(box, Radius.circular(s * 0.28));
+    final Paint bg = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF6F9B86), AppColors.primaryDark],
+      ).createShader(box);
+    canvas.drawRRect(background, bg);
+
+    // Léger reflet en haut à gauche pour donner du relief à la pastille.
+    final Paint shine = Paint()..color = Colors.white.withValues(alpha: 0.14);
+    canvas.save();
+    canvas.clipRRect(background);
+    canvas.drawCircle(Offset(s * 0.24, s * 0.18), s * 0.34, shine);
+    canvas.restore();
+
+    final double cx = s * 0.5;
+    final double cy = s * 0.435;
+    final double r = s * 0.235;
+
+    // Épingle de localisation blanche.
+    final Path circle = Path()..addOval(Rect.fromCircle(center: Offset(cx, cy), radius: r));
+    final Path tail = Path()
+      ..moveTo(cx - r * 0.62, cy + r * 0.66)
+      ..lineTo(cx, s * 0.82)
+      ..lineTo(cx + r * 0.62, cy + r * 0.66)
+      ..close();
+    final Path pin = Path.combine(PathOperation.union, circle, tail);
+    canvas.drawPath(pin, Paint()..color = Colors.white);
+
+    // Creux de l'épingle dans la teinte de la pastille.
+    canvas.drawCircle(Offset(cx, cy), r * 0.64, Paint()..color = const Color(0xFF284F41));
+
+    // Goutte de carburant blanche au centre.
+    final double d = r * 0.34;
+    final Path drop = Path()
+      ..moveTo(cx, cy - d * 1.28)
+      ..cubicTo(cx + d * 0.55, cy - d * 0.45, cx + d, cy + d * 0.05, cx + d, cy + d * 0.36)
+      ..arcToPoint(Offset(cx - d, cy + d * 0.36), radius: Radius.circular(d), clockwise: true)
+      ..cubicTo(cx - d, cy + d * 0.05, cx - d * 0.55, cy - d * 0.45, cx, cy - d * 1.28)
+      ..close();
+    canvas.drawPath(drop, Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Illustration d'accueil : carte, station et reperes, dans des teintes douces.

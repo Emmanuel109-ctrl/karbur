@@ -63,6 +63,25 @@ export const ROLE_LABELS = {
   ADMIN: 'Super administrateur',
 };
 
+// Types d'engins proposes aux clients (inscription, profil et reservation).
+export const VEHICLE_TYPE_LABELS = {
+  MOTO: 'Moto',
+  TRICYCLE: 'Tricycle',
+  VOITURE: 'Voiture',
+  PICKUP: 'Pick-up',
+  CAMION: 'Camion',
+  JERRICAN: 'Jerricans',
+  AUTRE: 'Autre engin',
+};
+
+// Libelle lisible d'un engin : type et description facultative ("Moto - Zémidjan").
+export function vehicleSummary(type, label) {
+  const typeLabel = VEHICLE_TYPE_LABELS[type] || type || '';
+  const detail = String(label || '').trim();
+  if (typeLabel && detail) return `${typeLabel} - ${detail}`;
+  return typeLabel || detail || '—';
+}
+
 // Telechargement CSV (separateur point-virgule et BOM pour Excel).
 export function downloadCsv(filename, headers, rows) {
   const escape = (value) => {

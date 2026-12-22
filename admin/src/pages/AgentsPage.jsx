@@ -82,10 +82,10 @@ export default function AgentsPage({ user }) {
   return (
     <>
       <PageHeader
-        title="Agents"
+        title={isSuper ? 'Agents du réseau' : 'Agents de la station'}
         subtitle={
           isSuper
-            ? 'Créez les comptes des agents de station. Ils se connectent ensuite dans l’application mobile.'
+            ? 'Consultez les agents de chaque station. Les comptes agents sont créés par l’administrateur de leur station.'
             : 'Créez les comptes des agents de votre station. Ils se connectent ensuite dans l’application mobile.'
         }
       />
@@ -129,15 +129,16 @@ export default function AgentsPage({ user }) {
         </div>
       ) : null}
 
-      <div className="two-col">
-        <section className="panel">
-          <div className="panel-head">
-            <div>
-              <h2>Nouvel agent de station</h2>
-              <p>Le compte donne accès à la gestion de la station et à la validation des retraits.</p>
+      {!isSuper ? (
+        <div className="two-col">
+          <section className="panel">
+            <div className="panel-head">
+              <div>
+                <h2>Nouvel agent de station</h2>
+                <p>Le compte donne accès à la gestion de la station et à la validation des retraits.</p>
+              </div>
             </div>
-          </div>
-          <div className="panel-body">
+            <div className="panel-body">
             <form className="form-grid" onSubmit={submit} noValidate>
               <Field label="Nom complet *">
                 <input className="input" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Ex. : Jean Mbappe" disabled={busy} />
@@ -175,17 +176,23 @@ export default function AgentsPage({ user }) {
           </div>
         </section>
 
-        <div className="info-box">
-          <strong>Gestion d’une station.</strong> Depuis l’application mobile, un agent peut :
-          <ul style={{ margin: '8px 0 0', paddingLeft: 18, display: 'grid', gap: 4 }}>
-            <li>déclarer un produit disponible ou indisponible ;</li>
-            <li>modifier le prix par litre et la quantité réservable ;</li>
-            <li>consulter les réservations de sa station ;</li>
-            <li>valider un retrait en scannant le QR code du client ;</li>
-            <li>refuser une réservation et libérer la quantité.</li>
-          </ul>
+          <div className="info-box">
+            <strong>Gestion d’une station.</strong> Depuis l’application mobile, un agent peut :
+            <ul style={{ margin: '8px 0 0', paddingLeft: 18, display: 'grid', gap: 4 }}>
+              <li>déclarer un produit disponible ou indisponible ;</li>
+              <li>modifier le prix par litre et la quantité réservable ;</li>
+              <li>consulter les réservations de sa station ;</li>
+              <li>valider un retrait en scannant le QR code du client ;</li>
+              <li>refuser une réservation et libérer la quantité.</li>
+            </ul>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="info-box">
+          <strong>Création réservée à l’administrateur de station.</strong> Chaque administrateur de station crée les comptes
+          agents de sa station depuis son espace. En super administrateur, vous consultez ici l’ensemble des agents du réseau.
+        </div>
+      )}
 
       <section className="panel mt-16">
         <div className="panel-head">
@@ -203,7 +210,7 @@ export default function AgentsPage({ user }) {
         ) : agents.length === 0 ? (
           <div className="state-box">
             <strong>Aucun agent pour le moment</strong>
-            <span>Les comptes créés ici ou inscrits depuis l’application mobile apparaîtront dans cette liste.</span>
+            <span>Les comptes créés par l’administrateur de la station apparaîtront dans cette liste.</span>
           </div>
         ) : (
           <div className="table-wrap">

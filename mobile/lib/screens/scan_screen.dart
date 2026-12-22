@@ -250,6 +250,10 @@ class _SuccessCard extends StatelessWidget {
           Text('${r.productName ?? 'Produit'} · ${formatNumber(r.quantityLiters)} L', style: const TextStyle(color: AppColors.ink, fontSize: 15, fontWeight: FontWeight.w700)),
           const SizedBox(height: 3),
           Text('Station ${r.stationName ?? ''} · Montant ${fcfa(r.totalAmount)}', style: const TextStyle(color: AppColors.grey, fontSize: 12.5)),
+          if (vehicleSummary(r.vehicleType, r.vehicleLabel).isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text('Engin : ${vehicleSummary(r.vehicleType, r.vehicleLabel)}', style: const TextStyle(color: AppColors.ink, fontSize: 12.5, fontWeight: FontWeight.w700)),
+          ],
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,

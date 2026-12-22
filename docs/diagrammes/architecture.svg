@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1040" viewBox="0 0 1720 1040">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#33443c"/>
+    </marker>
+    <marker id="arrow-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c6b64"/>
+    </marker>
+  </defs>
+  <rect width="1720" height="1040" fill="#ffffff"/>
+  <text x="44" y="52" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="30" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="44" dy="0">Architecture générale de Karbur</tspan></text>
+<text x="44" y="82" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="44" dy="0">Trois interfaces, une API REST unique et une base de données relationnelle</tspan></text>
+<line x1="44" y1="98" x2="1676" y2="98" stroke="#c9d2cd" stroke-width="1"/>
+<rect x="40" y="140" width="420" height="110" rx="12" fill="#f3f6f4" stroke="#33443c" stroke-width="1.6"/>
+<text x="62" y="172" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="62" dy="0">Application mobile — Client</tspan></text>
+<text x="62" y="194" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="62" dy="0">Flutter (Android, web)</tspan></text>
+<text x="62" y="220" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="62" dy="0">Carte, disponibilités, engin du profil,</tspan><tspan x="62" dy="15.86">réservation, paiement, QR code, portefeuille</tspan></text>
+<rect x="40" y="420" width="420" height="100" rx="12" fill="#f3f6f4" stroke="#33443c" stroke-width="1.6"/>
+<text x="62" y="452" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="62" dy="0">Application mobile — Agent de station</tspan></text>
+<text x="62" y="474" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="62" dy="0">Flutter (Android)</tspan></text>
+<text x="62" y="500" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="62" dy="0">Produits, prix, stock, réservations,</tspan><tspan x="62" dy="15.86">scan du QR code, validation ou refus</tspan></text>
+<rect x="40" y="690" width="420" height="100" rx="12" fill="#f7f8f7" stroke="#33443c" stroke-width="1.6"/>
+<text x="62" y="722" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="62" dy="0">Tableau de bord — Administrateur de station</tspan></text>
+<text x="62" y="744" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="62" dy="0">React 18 · Vite 6</tspan></text>
+<text x="62" y="770" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="62" dy="0">Ma station, clients, agents, réservations,</tspan><tspan x="62" dy="15.86">transactions (activité de sa station uniquement)</tspan></text>
+<rect x="40" y="830" width="420" height="100" rx="12" fill="#f7f8f7" stroke="#33443c" stroke-width="1.6"/>
+<text x="62" y="862" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="62" dy="0">Tableau de bord — Super administrateur</tspan></text>
+<text x="62" y="884" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="62" dy="0">React 18 · Vite 6</tspan></text>
+<text x="62" y="910" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="62" dy="0">Stations, utilisateurs, agents, remboursements,</tspan><tspan x="62" dy="15.86">journal d’audit, statistiques du réseau</tspan></text>
+<rect x="40" y="960" width="420" height="46" rx="10" fill="#ffffff" stroke="#9fb0a7" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="250" y="988" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="250" dy="0">Page d’accueil publique Karbur (web + mobile)</tspan></text>
+<path d="M 250 960 L 250 932" fill="none" stroke="#5c6b64" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<line x1="460" y1="200" x2="600" y2="200" stroke="#33443c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="460" y1="470" x2="600" y2="470" stroke="#33443c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="460" y1="740" x2="600" y2="740" stroke="#33443c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="460" y1="880" x2="600" y2="880" stroke="#33443c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="482" y="185" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="482" dy="0">HTTPS JSON + JWT</tspan></text>
+<text x="482" y="455" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="482" dy="0">HTTPS JSON + JWT</tspan></text>
+<text x="482" y="725" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="482" dy="0">HTTPS JSON + JWT</tspan></text>
+<text x="482" y="865" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="482" dy="0">HTTPS JSON + JWT</tspan></text>
+<rect x="600" y="130" width="560" height="870" rx="16" fill="#ffffff" stroke="#33443c" stroke-width="2"/>
+<rect x="600" y="130" width="560" height="62" rx="16" fill="#1c2b24" stroke="#1c2b24" stroke-width="1.6"/>
+<rect x="600" y="168" width="560" height="24" rx="10" fill="#1c2b24" stroke="none" stroke-width="0"/>
+<text x="628" y="168" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="19" font-weight="800" text-anchor="start" fill="#fff"><tspan x="628" dy="0">API REST NestJS — /api/v1</tspan></text>
+<rect x="620" y="222" width="252" height="130" rx="10" fill="#f3f6f4" stroke="#d5ded9" stroke-width="1.2"/>
+<text x="636" y="250" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.6" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="636" dy="0">Auth, JWT, OTP</tspan></text>
+<text x="636" y="276" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="636" dy="0">Inscription client, connexion,</tspan><tspan x="636" dy="14.64">rafraîchissement, rôles relus en base</tspan></text>
+<rect x="888" y="222" width="252" height="130" rx="10" fill="#f7f8f7" stroke="#d5ded9" stroke-width="1.2"/>
+<text x="904" y="250" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.6" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="904" dy="0">Stations &amp; produits</tspan></text>
+<text x="904" y="276" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="904" dy="0">Recherche par zone ou par nom,</tspan><tspan x="904" dy="14.64">prix, disponibilité, stock</tspan></text>
+<rect x="620" y="372" width="252" height="130" rx="10" fill="#f3f6f4" stroke="#d5ded9" stroke-width="1.2"/>
+<text x="636" y="400" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.6" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="636" dy="0">Réservations</tspan></text>
+<text x="636" y="426" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="636" dy="0">Prix figé, engin, idempotence,</tspan><tspan x="636" dy="14.64">annulation, 2 actives maximum</tspan></text>
+<rect x="888" y="372" width="252" height="130" rx="10" fill="#f7f8f7" stroke="#d5ded9" stroke-width="1.2"/>
+<text x="904" y="400" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.6" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="904" dy="0">Paiements</tspan></text>
+<text x="904" y="426" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="904" dy="0">Mobile Money simulé, webhook</tspan><tspan x="904" dy="14.64">signé, QR code de retrait</tspan></text>
+<rect x="620" y="522" width="252" height="130" rx="10" fill="#f3f6f4" stroke="#d5ded9" stroke-width="1.2"/>
+<text x="636" y="550" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.6" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="636" dy="0">Portefeuille &amp; remboursements</tspan></text>
+<text x="636" y="576" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="636" dy="0">Crédits, pénalités, demandes traitées</tspan><tspan x="636" dy="14.64">par le super administrateur</tspan></text>
+<rect x="888" y="522" width="252" height="130" rx="10" fill="#f7f8f7" stroke="#d5ded9" stroke-width="1.2"/>
+<text x="904" y="550" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.6" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="904" dy="0">Administration &amp; audit</tspan></text>
+<text x="904" y="576" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="904" dy="0">Utilisateurs, agents, statistiques,</tspan><tspan x="904" dy="14.64">journal des actions sensibles</tspan></text>
+<rect x="620" y="672" width="252" height="130" rx="10" fill="#f3f6f4" stroke="#d5ded9" stroke-width="1.2"/>
+<text x="636" y="700" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.6" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="636" dy="0">Notifications, favoris, signalements</tspan></text>
+<text x="636" y="726" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="636" dy="0">Boîte de notifications, favoris,</tspan><tspan x="636" dy="14.64">signalements de station</tspan></text>
+<rect x="888" y="672" width="252" height="130" rx="10" fill="#f7f8f7" stroke="#d5ded9" stroke-width="1.2"/>
+<text x="904" y="700" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.6" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="904" dy="0">Planificateur (@Cron 30 s)</tspan></text>
+<text x="904" y="726" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="904" dy="0">Expiration des réservations payées</tspan><tspan x="904" dy="14.64">non retirées, pénalité 10 %</tspan></text>
+<rect x="620" y="830" width="520" height="148" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.3"/>
+<text x="640" y="858" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="640" dy="0">Règles transverses</tspan></text>
+<text x="640" y="884" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.6" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="640" dy="0">• Contrôle des rôles et du cloisonnement par station (guards JWT)</tspan><tspan x="640" dy="15.372">• Compte bloqué ou rôle modifié : effet immédiat à la requête suivante</tspan><tspan x="640" dy="15.372">• Contrat OpenAPI 3.0.3 servi sur /docs (Swagger UI) et collection Postman</tspan><tspan x="640" dy="15.372">• Format d’erreur unique, en-tête Idempotency-Key sur réservations et paiements</tspan><tspan x="640" dy="15.372">• 38 chemins, 45 opérations, 46 schémas</tspan></text>
+<line x1="1160" y1="300" x2="1280" y2="300" stroke="#33443c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="1180" y="286" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="1180" dy="0">Prisma</tspan></text>
+<rect x="1280" y="170" width="400" height="260" rx="14" fill="#e8efeb" stroke="#33443c" stroke-width="1.6"/>
+<text x="1304" y="206" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="17" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="1304" dy="0">Base de données</tspan></text>
+<text x="1304" y="230" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="11.8" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="1304" dy="0">SQLite en dev · PostgreSQL visé en production</tspan></text>
+<text x="1304" y="266" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.6" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="1304" dy="0">• 14 tables : User, Station, Product, StationProduct,</tspan><tspan x="1304" dy="15.372">  Reservation, Payment, Wallet, WalletTransaction,</tspan><tspan x="1304" dy="15.372">  RefundRequest, AuditLog, Favorite, Report, Device, OtpCode</tspan><tspan x="1304" dy="15.372">• Contraintes d’unicité (téléphone, référence, QR)</tspan><tspan x="1304" dy="15.372">• Transactions atomiques pour le stock et le portefeuille</tspan></text>
+<rect x="1280" y="480" width="400" height="130" rx="14" fill="#f3f6f4" stroke="#33443c" stroke-width="1.6"/>
+<text x="1304" y="514" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="1304" dy="0">Prestataire Mobile Money</tspan></text>
+<text x="1304" y="538" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.2" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="1304" dy="0">Simulé en v1.3 (fournisseur MOCK)</tspan></text>
+<text x="1304" y="566" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.6" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="1304" dy="0">Initiation du paiement puis webhook signé</tspan><tspan x="1304" dy="15.372">(X-Signature) qui confirme la réservation.</tspan></text>
+<path d="M 1160 545 L 1280 545" fill="none" stroke="#33443c" stroke-width="1.8" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="1182" y="532" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="1182" dy="0">webhook</tspan></text>
+<rect x="1280" y="660" width="400" height="118" rx="14" fill="#f7f8f7" stroke="#33443c" stroke-width="1.6"/>
+<text x="1304" y="692" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="1304" dy="0">SMS et notifications push</tspan></text>
+<text x="1304" y="716" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.2" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="1304" dy="0">Non branchés en v1.3</tspan></text>
+<text x="1304" y="744" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.2" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="1304" dy="0">Le code OTP est renvoyé par l’API en développement ;</tspan><tspan x="1304" dy="14.883999999999999">les notifications restent consultables dans l’appli.</tspan></text>
+<path d="M 1160 720 L 1280 720" fill="none" stroke="#5c6b64" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="1280" y="830" width="400" height="150" rx="14" fill="#ffffff" stroke="#9fb0a7" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="1304" y="864" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="1304" dy="0">Accès partenaire</tspan></text>
+<text x="1304" y="888" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.2" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="1304" dy="0">GET /public/stations · en-tête X-API-Key</tspan></text>
+<text x="1304" y="914" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.4" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="1304" dy="0">Lecture seule des stations actives et de leurs produits.</tspan><tspan x="1304" dy="15.128">Sans clé valide, la réponse est 401.</tspan></text>
+<path d="M 1160 905 L 1280 905" fill="none" stroke="#5c6b64" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="40" y="1018" width="1640" height="0" rx="10" fill="none" stroke="none" stroke-width="1.6"/>
+</svg>

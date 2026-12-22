@@ -1,23 +1,34 @@
-# Application mobile Stations Carburant
+# Application mobile Karbur
+
+**Le plein, sans attente.**
 
 Application Flutter réunissant deux modes selon le rôle du compte connecté :
 
-- **Page d'accueil publique** : carrousel de photos de stations au Bénin (défilement
-  automatique, légendes, crédit photo), présentation du service et boutons
-  « Se connecter » / « Créer un compte ». Visible avant connexion, elle réapparaît
-  après déconnexion.
+- **Page d'accueil publique Karbur** : logo goutte et repère de station, accroche
+  « Le plein, sans attente. », carrousel de trois photographies de stations du
+  Bénin (défilement automatique, légendes, aucun crédit visible), présentation du
+  service et boutons « Se connecter » / « Créer un compte ». Visible avant
+  connexion, elle réapparaît après déconnexion et au retour depuis la connexion ou
+  l'inscription.
 - **Client** : carte des stations avec zone visible et réglable (rayon ou toutes
-  stations), repli automatique si la zone est vide, recherche serveur par nom toutes
-  zones, filtres, fiche station, réservation, paiement Mobile Money simulé, QR code de
-  retrait, historique, portefeuille, alertes, favoris, signalement.
+  stations), repli automatique si la zone est vide, recherche serveur par nom
+  toutes zones, filtres, fiche station, réservation avec choix de l'engin concerné
+  (repli sur l'engin du profil), paiement Mobile Money simulé, QR code de retrait,
+  historique avec engin, portefeuille, alertes, favoris, signalement.
+- **Engins** : inscription et profil permettent de renseigner un engin principal
+  facultatif (sept types : Moto, Tricycle, Voiture, Pick-up, Camion, Jerricans,
+  Autre engin, et une description libre). L'engin est affiché dans le profil, la
+  réservation, les réservations, le paiement et l'espace agent.
 - **Agent de station** : disponibilité, prix et stock réservable des produits de la
-  station, liste des réservations, validation du retrait par scan du QR code, refus
-  d'une réservation, statistiques de la station.
-- **Inscription** : choix du type de compte (client ou agent de station) ; pour un
-  agent, sélection obligatoire de la station de rattachement dans la liste fournie par
-  l'API (`GET /auth/stations`).
+  station, liste des réservations avec l'engin, validation du retrait par scan du
+  QR code, refus d'une réservation, statistiques de la station.
+- **Inscription** : la création de compte publique crée **uniquement un compte
+  client** (engin facultatif) ; aucun choix de rôle ni de station. Les agents sont
+  créés par l'administrateur de leur station et les administrateurs par le super
+  administrateur, depuis le tableau de bord web.
 
-L'interface est sobre noir et blanc, avec un noir anthracite adouci.
+L'identité visuelle est Karbur (sauge et vert profond), avec une interface sobre
+noir et blanc et un noir anthracite adouci.
 
 Un compte administrateur (super administrateur ou administrateur de station) connecté
 sur mobile reçoit un message l'invitant à utiliser le tableau de bord web.
@@ -63,8 +74,8 @@ compte pour le pré-remplir.
 
 | Rôle | Téléphone | Mode |
 |---|---|---|
-| Client | `+22997000003` | Client |
-| Cliente — Awa Soglo | `+22997000007` | Client |
+| Client (Client Demo) | `+22997000003` | Client — engin Voiture - Toyota Corolla |
+| Cliente — Awa Soglo | `+22997000007` | Client — engin Moto - Zémidjan |
 | Agent — Station Cotonou Centre | `+22997000002` | Agent |
 | Agent — Station Porto-Novo | `+22997000004` | Agent |
 
@@ -73,7 +84,8 @@ Réservations de démonstration : `RES-DEMO-0001`, code de retrait
 Porto-Novo). La saisie manuelle du code reste possible en cas d'absence de caméra.
 
 Photos de la page d'accueil : Wikimedia Commons, auteur Alex Ahdn, licence CC BY-SA
-4.0 (voir `assets/welcome/CREDITS.txt`).
+4.0 (voir `assets/welcome/CREDITS.txt`). Les crédits ne sont pas affichés dans
+l'interface.
 
 ## Organisation du code
 

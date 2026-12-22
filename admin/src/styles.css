@@ -1495,6 +1495,7 @@ table.data td.nowrap {
 
 /* Cartes statistiques colorees en douceur */
 
+/* Cartes du tableau de bord : toutes de largeur égale, sur une seule ligne. */
 .stats-grid {
   grid-template-columns: repeat(auto-fit, minmax(158px, 1fr));
   gap: 12px;
@@ -1745,7 +1746,6 @@ table.data td.nowrap {
 
 .two-col .panel,
 .panel--stretch {
-  min-height: 448px;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -1843,4 +1843,31 @@ table.data td.nowrap {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* ------------------------------------------------------------------ Connexion : retour accueil */
+
+.login-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-back:hover {
+  border-color: var(--line-strong);
+  background: var(--soft);
+}
+
+.brand-mark svg {
+  flex: none;
+  display: block;
 }

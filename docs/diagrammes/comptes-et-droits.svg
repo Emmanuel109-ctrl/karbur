@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="880" viewBox="0 0 1720 880">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#33443c"/>
+    </marker>
+    <marker id="arrow-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c6b64"/>
+    </marker>
+  </defs>
+  <rect width="1720" height="880" fill="#ffffff"/>
+  <text x="44" y="52" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="30" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="44" dy="0">Création des comptes et droits dans Karbur</tspan></text>
+<text x="44" y="82" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="44" dy="0">Qui peut créer quel compte, et ce que chaque rôle peut faire</tspan></text>
+<line x1="44" y1="98" x2="1676" y2="98" stroke="#c9d2cd" stroke-width="1"/>
+<rect x="560" y="130" width="600" height="78" rx="14" fill="#1c2b24" stroke="#1c2b24" stroke-width="1.6"/>
+<text x="860" y="164" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="20" font-weight="800" text-anchor="middle" fill="#fff"><tspan x="860" dy="0">Comptes Karbur</tspan></text>
+<text x="860" y="190" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#dfe8e3"><tspan x="860" dy="0">un compte = un rôle · authentification par téléphone et mot de passe (ou OTP)</tspan></text>
+<path d="M 860 208 V 250 H 235 V 300" fill="none" stroke="#33443c" stroke-width="1.7"/>
+<rect x="40" y="300" width="390" height="500" rx="14" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<rect x="40" y="300" width="390" height="58" rx="14" fill="#f3f6f4" stroke="#33443c" stroke-width="1.6"/>
+<rect x="40" y="340" width="390" height="18" rx="10" fill="#f3f6f4" stroke="none" stroke-width="0"/>
+<line x1="40" y1="358" x2="430" y2="358" stroke="#33443c" stroke-width="1.2"/>
+<text x="235" y="338" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="18" font-weight="800" text-anchor="middle" fill="#1c2b24" letter-spacing="0.8"><tspan x="235" dy="0">CLIENT</tspan></text>
+<text x="60" y="388" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="11.5" font-weight="800" text-anchor="start" fill="#5c6b64" letter-spacing="1"><tspan x="60" dy="0">CRÉATION</tspan></text>
+<text x="60" y="414" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="600" text-anchor="start" fill="#1c2b24"><tspan x="60" dy="0">Auto-inscription publique (mobile ou API)</tspan></text>
+<text x="60" y="435" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="600" text-anchor="start" fill="#1c2b24"><tspan x="60" dy="0">avec engin facultatif, ou création par</tspan></text>
+<text x="60" y="456" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="600" text-anchor="start" fill="#1c2b24"><tspan x="60" dy="0">le super administrateur.</tspan></text>
+<line x1="60" y1="482" x2="410" y2="482" stroke="#d5ded9" stroke-width="1"/>
+<text x="60" y="512" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="11.5" font-weight="800" text-anchor="start" fill="#5c6b64" letter-spacing="1"><tspan x="60" dy="0">DROITS</tspan></text>
+<circle cx="66" cy="541" r="3.5" fill="#1c2b24"/>
+<text x="80" y="546" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="80" dy="0">Consulter les stations, prix et disponibilités</tspan></text>
+<circle cx="66" cy="579" r="3.5" fill="#1c2b24"/>
+<text x="80" y="584" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="80" dy="0">Renseigner son engin dans son profil</tspan></text>
+<circle cx="66" cy="617" r="3.5" fill="#1c2b24"/>
+<text x="80" y="622" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="80" dy="0">Réserver, payer, présenter son QR code</tspan></text>
+<circle cx="66" cy="655" r="3.5" fill="#1c2b24"/>
+<text x="80" y="660" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="80" dy="0">Gérer son portefeuille, demander un remboursement</tspan></text>
+<circle cx="66" cy="693" r="3.5" fill="#1c2b24"/>
+<text x="80" y="698" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="80" dy="0">Suivre ses réservations, favoris et notifications</tspan></text>
+<path d="M 860 208 V 250 H 650 V 300" fill="none" stroke="#33443c" stroke-width="1.7"/>
+<rect x="455" y="300" width="390" height="500" rx="14" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<rect x="455" y="300" width="390" height="58" rx="14" fill="#e8efeb" stroke="#33443c" stroke-width="1.6"/>
+<rect x="455" y="340" width="390" height="18" rx="10" fill="#e8efeb" stroke="none" stroke-width="0"/>
+<line x1="455" y1="358" x2="845" y2="358" stroke="#33443c" stroke-width="1.2"/>
+<text x="650" y="338" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="18" font-weight="800" text-anchor="middle" fill="#1c2b24" letter-spacing="0.8"><tspan x="650" dy="0">AGENT</tspan></text>
+<text x="475" y="388" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="11.5" font-weight="800" text-anchor="start" fill="#5c6b64" letter-spacing="1"><tspan x="475" dy="0">CRÉATION</tspan></text>
+<text x="475" y="414" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="600" text-anchor="start" fill="#1c2b24"><tspan x="475" dy="0">Créé uniquement par l’administrateur</tspan></text>
+<text x="475" y="435" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="600" text-anchor="start" fill="#1c2b24"><tspan x="475" dy="0">de sa station (application mobile,</tspan></text>
+<text x="475" y="456" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="600" text-anchor="start" fill="#1c2b24"><tspan x="475" dy="0">mode agent).</tspan></text>
+<line x1="475" y1="482" x2="825" y2="482" stroke="#d5ded9" stroke-width="1"/>
+<text x="475" y="512" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="11.5" font-weight="800" text-anchor="start" fill="#5c6b64" letter-spacing="1"><tspan x="475" dy="0">DROITS</tspan></text>
+<circle cx="481" cy="541" r="3.5" fill="#1c2b24"/>
+<text x="495" y="546" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="495" dy="0">Mettre à jour disponibilité, prix et stock</tspan></text>
+<text x="495" y="566" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="495" dy="0">de sa station</tspan></text>
+<circle cx="481" cy="599" r="3.5" fill="#1c2b24"/>
+<text x="495" y="604" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="495" dy="0">Consulter les réservations de sa station</tspan></text>
+<circle cx="481" cy="637" r="3.5" fill="#1c2b24"/>
+<text x="495" y="642" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="495" dy="0">Valider un retrait par scan du QR code</tspan></text>
+<circle cx="481" cy="675" r="3.5" fill="#1c2b24"/>
+<text x="495" y="680" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="495" dy="0">Refuser une réservation et libérer la quantité</tspan></text>
+<path d="M 860 208 V 250 H 1065 V 300" fill="none" stroke="#33443c" stroke-width="1.7"/>
+<rect x="870" y="300" width="390" height="500" rx="14" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<rect x="870" y="300" width="390" height="58" rx="14" fill="#f3f6f4" stroke="#33443c" stroke-width="1.6"/>
+<rect x="870" y="340" width="390" height="18" rx="10" fill="#f3f6f4" stroke="none" stroke-width="0"/>
+<line x1="870" y1="358" x2="1260" y2="358" stroke="#33443c" stroke-width="1.2"/>
+<text x="1065" y="338" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="18" font-weight="800" text-anchor="middle" fill="#1c2b24" letter-spacing="0.8"><tspan x="1065" dy="0">STATION_ADMIN</tspan></text>
+<text x="890" y="388" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="11.5" font-weight="800" text-anchor="start" fill="#5c6b64" letter-spacing="1"><tspan x="890" dy="0">CRÉATION</tspan></text>
+<text x="890" y="414" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="600" text-anchor="start" fill="#1c2b24"><tspan x="890" dy="0">Créé uniquement par le super administrateur</tspan></text>
+<text x="890" y="435" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="600" text-anchor="start" fill="#1c2b24"><tspan x="890" dy="0">(tableau de bord web), avec une station</tspan></text>
+<text x="890" y="456" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="600" text-anchor="start" fill="#1c2b24"><tspan x="890" dy="0">de rattachement obligatoire.</tspan></text>
+<line x1="890" y1="482" x2="1240" y2="482" stroke="#d5ded9" stroke-width="1"/>
+<text x="890" y="512" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="11.5" font-weight="800" text-anchor="start" fill="#5c6b64" letter-spacing="1"><tspan x="890" dy="0">DROITS</tspan></text>
+<circle cx="896" cy="541" r="3.5" fill="#1c2b24"/>
+<text x="910" y="546" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="910" dy="0">Gérer les produits de sa station</tspan></text>
+<circle cx="896" cy="579" r="3.5" fill="#1c2b24"/>
+<text x="910" y="584" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="910" dy="0">Créer les agents de sa station</tspan></text>
+<circle cx="896" cy="617" r="3.5" fill="#1c2b24"/>
+<text x="910" y="622" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="910" dy="0">Bloquer ou réactiver un client de sa station</tspan></text>
+<circle cx="896" cy="655" r="3.5" fill="#1c2b24"/>
+<text x="910" y="660" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="910" dy="0">Consulter l’activité de sa station uniquement</tspan></text>
+<text x="910" y="680" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="910" dy="0">(filtrage côté serveur)</tspan></text>
+<path d="M 860 208 V 250 H 1482.5 V 300" fill="none" stroke="#33443c" stroke-width="1.7"/>
+<rect x="1285" y="300" width="395" height="500" rx="14" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<rect x="1285" y="300" width="395" height="58" rx="14" fill="#e8efeb" stroke="#33443c" stroke-width="1.6"/>
+<rect x="1285" y="340" width="395" height="18" rx="10" fill="#e8efeb" stroke="none" stroke-width="0"/>
+<line x1="1285" y1="358" x2="1680" y2="358" stroke="#33443c" stroke-width="1.2"/>
+<text x="1482.5" y="338" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="18" font-weight="800" text-anchor="middle" fill="#1c2b24" letter-spacing="0.8"><tspan x="1482.5" dy="0">ADMIN</tspan></text>
+<text x="1305" y="388" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="11.5" font-weight="800" text-anchor="start" fill="#5c6b64" letter-spacing="1"><tspan x="1305" dy="0">CRÉATION</tspan></text>
+<text x="1305" y="414" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="600" text-anchor="start" fill="#1c2b24"><tspan x="1305" dy="0">Compte initial du réseau</tspan></text>
+<text x="1305" y="435" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="600" text-anchor="start" fill="#1c2b24"><tspan x="1305" dy="0">(super administrateur).</tspan></text>
+<line x1="1305" y1="461" x2="1660" y2="461" stroke="#d5ded9" stroke-width="1"/>
+<text x="1305" y="491" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="11.5" font-weight="800" text-anchor="start" fill="#5c6b64" letter-spacing="1"><tspan x="1305" dy="0">DROITS</tspan></text>
+<circle cx="1311" cy="520" r="3.5" fill="#1c2b24"/>
+<text x="1325" y="525" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="1325" dy="0">Gérer toutes les stations du réseau</tspan></text>
+<circle cx="1311" cy="558" r="3.5" fill="#1c2b24"/>
+<text x="1325" y="563" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="1325" dy="0">Créer les administrateurs de station</tspan></text>
+<text x="1325" y="583" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="1325" dy="0">et les comptes clients</tspan></text>
+<circle cx="1311" cy="616" r="3.5" fill="#1c2b24"/>
+<text x="1325" y="621" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="1325" dy="0">Gérer tous les comptes, réinitialiser un mot de passe</tspan></text>
+<circle cx="1311" cy="654" r="3.5" fill="#1c2b24"/>
+<text x="1325" y="659" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="1325" dy="0">Traiter les remboursements, consulter l’audit</tspan></text>
+<text x="1325" y="679" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="1325" dy="0">et les statistiques du réseau</tspan></text>
+<circle cx="1311" cy="712" r="3.5" fill="#1c2b24"/>
+<text x="1325" y="717" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.2" font-weight="400" text-anchor="start" fill="#1c2b24"><tspan x="1325" dy="0">Ne crée pas d’agent (rôle réservé à l’admin de station)</tspan></text>
+<rect x="40" y="818" width="1640" height="44" rx="10" fill="#f3f6f4" stroke="none" stroke-width="0"/>
+<text x="860" y="846" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.6" font-weight="600" text-anchor="middle" fill="#5c6b64"><tspan x="860" dy="0">Règle de sécurité : toute inscription publique avec un rôle autre que CLIENT est refusée (403 AGENT_SELF_REGISTRATION_DISABLED) ; chaque administrateur de station est cloisonné à sa station côté serveur.</tspan></text>
+</svg>

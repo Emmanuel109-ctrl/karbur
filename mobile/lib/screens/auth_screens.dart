@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../api/api_client.dart';
+import '../models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../utils.dart';
@@ -141,8 +142,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Stations Carburant', style: text.headlineSmall?.copyWith(fontSize: 21)),
-                            Text('Carburant disponible, réservation et retrait simplifiés.', style: text.bodySmall),
+                            Text('Karbur', style: text.headlineSmall?.copyWith(fontSize: 24, letterSpacing: -0.4)),
+                            Text('Le carburant, réservé et retiré sans attente.', style: text.bodySmall),
                           ],
                         ),
                       ),
@@ -370,41 +371,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _phone = TextEditingController();
   final TextEditingController _password = TextEditingController();
-  late Future<List<Map<String, dynamic>>> _stationsFuture;
-  String _role = 'CLIENT';
-  String? _stationId;
+  final TextEditingController _vehicleLabel = TextEditingController();
+  String? _vehicleType;
   bool _loading = false;
   bool _obscure = true;
   String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _stationsFuture = context.read<AppState>().api.signupStations();
-  }
 
   @override
   void dispose() {
     _name.dispose();
     _phone.dispose();
     _password.dispose();
+    _vehicleLabel.dispose();
     super.dispose();
-  }
-
-  void _retryStations() {
-    setState(() {
-      _stationsFuture = context.read<AppState>().api.signupStations();
-    });
   }
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     final String name = _name.text.trim();
     final String phone = normalizePhone(_phone.text);
-    if (_role == 'AGENT' && (_stationId == null || _stationId!.isEmpty)) {
-      setState(() => _error = 'Choisissez la station à laquelle vous êtes rattaché.');
-      return;
-    }
     if (name.length < 2) {
       setState(() => _error = 'Indiquez votre nom complet.');
       return;
@@ -426,8 +411,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             phone,
             name,
             _password.text,
-            role: _role,
-            stationId: _role == 'AGENT' ? _stationId : null,
+            vehicleType: _vehicleType,
+            vehicleLabel: _vehicleLabel.text.trim(),
           );
       if (!mounted) return;
       Navigator.of(context).popUntil((route) => route.isFirst);
@@ -440,77 +425,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  Widget _stationSelector(BuildContext context) {
-    return FutureBuilder<List<Map<String, dynamic>>>(
-      future: _stationsFuture,
-      builder: (BuildContext context, AsyncSnapshot<List<Map<String, dynamic>>> snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              children: [
-                SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.grey)),
-                SizedBox(width: 10),
-                Text('Chargement des stations…', style: TextStyle(fontSize: 13, color: AppColors.grey)),
-              ],
-            ),
-          );
-        }
-        if (snapshot.hasError) {
-          return Container(
-            padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text('Impossible de charger la liste des stations pour le moment.', style: TextStyle(fontSize: 12.5, color: AppColors.ink)),
-                ),
-                TextButton(onPressed: _retryStations, child: const Text('Réessayer')),
-              ],
-            ),
-          );
-        }
-        final List<Map<String, dynamic>> stations = snapshot.data ?? const [];
-        if (stations.isEmpty) {
-          return const InfoBanner(
-            icon: Icons.info_outline_rounded,
-            text: 'Aucune station active n’est disponible pour le moment. Vous pouvez créer un compte client.',
-          );
-        }
-        return DropdownButtonFormField<String>(
-          initialValue: _stationId,
-          isExpanded: true,
-          decoration: const InputDecoration(
-            labelText: 'Station de rattachement',
-            prefixIcon: Icon(Icons.local_gas_station_outlined, size: 20, color: AppColors.grey),
-          ),
-          hint: const Text('Sélectionnez votre station'),
-          items: [
-            for (final Map<String, dynamic> station in stations)
-              DropdownMenuItem<String>(
-                value: station['id'].toString(),
-                child: Text(
-                  _stationLabel(station),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-          ],
-          onChanged: _loading ? null : (String? value) => setState(() => _stationId = value),
-        );
-      },
-    );
-  }
-
-  String _stationLabel(Map<String, dynamic> station) {
-    final String name = station['name']?.toString() ?? 'Station';
-    final String details = [station['city'], station['district']]
-        .where((dynamic value) => value != null && value.toString().trim().isNotEmpty)
-        .map((dynamic value) => value.toString().trim())
-        .join(', ');
-    return details.isEmpty ? name : '$name — $details';
-  }
-
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
@@ -519,56 +433,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Bienvenue', style: text.headlineSmall),
-                  const SizedBox(height: 6),
-                  Text('Créez votre compte client, ou votre compte agent rattaché à une station.', style: text.bodySmall),
-                  const SizedBox(height: 14),
-                  const AppIllustration(height: 112),
-                  const SizedBox(height: 18),
-                  Text('TYPE DE COMPTE', style: text.labelSmall),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                  Row(
                     children: [
-                      AppChoiceChip(
-                        label: 'Client',
-                        selected: _role == 'CLIENT',
-                        onTap: _loading
-                            ? () {}
-                            : () => setState(() {
-                                  _role = 'CLIENT';
-                                  _error = null;
-                                }),
-                      ),
-                      AppChoiceChip(
-                        label: 'Agent de station',
-                        selected: _role == 'AGENT',
-                        onTap: _loading
-                            ? () {}
-                            : () => setState(() {
-                                  _role = 'AGENT';
-                                  _error = null;
-                                }),
+                      const AppLogo(size: 50),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Rejoignez Karbur', style: text.headlineSmall?.copyWith(fontSize: 22)),
+                            const SizedBox(height: 2),
+                            Text('Créez votre compte client en quelques instants.', style: text.bodySmall),
+                          ],
+                        ),
                       ),
                     ],
                   ),
-                  if (_role == 'AGENT') ...[
-                    const SizedBox(height: 14),
-                    _stationSelector(context),
-                    const SizedBox(height: 10),
-                    const InfoBanner(
-                      icon: Icons.storefront_outlined,
-                      text: 'Votre compte agent sera rattaché à cette station : vous pourrez y gérer les prix, les disponibilités et valider les retraits des clients.',
-                    ),
-                  ],
                   const SizedBox(height: 16),
+                  const AppIllustration(height: 118),
+                  const SizedBox(height: 20),
+                  Text('VOS INFORMATIONS', style: text.labelSmall),
+                  const SizedBox(height: 8),
                   TextField(
                     controller: _name,
                     textCapitalization: TextCapitalization.words,
@@ -586,7 +477,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextField(
                     controller: _password,
                     obscureText: _obscure,
-                    onSubmitted: (_) => _submit(),
+                    textInputAction: TextInputAction.next,
                     decoration: InputDecoration(
                       labelText: 'Mot de passe',
                       helperText: '6 caractères minimum',
@@ -597,13 +488,45 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                   ),
-                  if (_error != null) ...[const SizedBox(height: 14), _ErrorBox(message: _error!)],
                   const SizedBox(height: 20),
-                  AppButton(
-                    label: _role == 'AGENT' ? 'Créer mon compte agent' : 'Créer mon compte',
-                    onPressed: _loading ? null : _submit,
-                    loading: _loading,
+                  Text('VOTRE ENGIN PRINCIPAL', style: text.labelSmall),
+                  const SizedBox(height: 4),
+                  Text('Facultatif, mais utile pour préparer votre retrait à la station.', style: text.bodySmall),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    initialValue: _vehicleType,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: "Type d'engin",
+                      prefixIcon: Icon(Icons.two_wheeler_outlined, size: 20, color: AppColors.grey),
+                    ),
+                    hint: const Text('Choisir votre engin'),
+                    items: [
+                      for (final MapEntry<String, String> entry in kVehicleTypeLabels.entries)
+                        DropdownMenuItem<String>(value: entry.key, child: Text(entry.value)),
+                    ],
+                    onChanged: _loading ? null : (String? value) => setState(() => _vehicleType = value),
                   ),
+                  if (_vehicleType != null) ...[
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _vehicleLabel,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: const InputDecoration(
+                        labelText: 'Marque, modèle ou plaque (facultatif)',
+                        hintText: 'Ex. : Toyota Corolla grise - AB 1234',
+                        prefixIcon: Icon(Icons.badge_outlined, size: 20, color: AppColors.grey),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 14),
+                  const InfoBanner(
+                    icon: Icons.storefront_outlined,
+                    text: "Vous créez un compte client. Les comptes agents et administrateurs sont créés par l'administration de leur station.",
+                  ),
+                  if (_error != null) ...[const SizedBox(height: 14), _ErrorBox(message: _error!)],
+                  const SizedBox(height: 18),
+                  AppButton(label: 'Créer mon compte', onPressed: _loading ? null : _submit, loading: _loading),
                 ],
               ),
             ),

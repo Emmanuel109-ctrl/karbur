@@ -151,17 +151,24 @@ class ApiClient {
     return _map(await _request('POST', '/auth/login', body: {'phone': phone, 'password': password}, auth: false));
   }
 
-  Future<Map<String, dynamic>> register(String phone, String fullName, String password, {String role = 'CLIENT', String? stationId}) async {
-    final Map<String, dynamic> body = {'phone': phone, 'fullName': fullName, 'password': password, 'role': role};
-    if (role == 'AGENT' && stationId != null) body['stationId'] = stationId;
+  /// Inscription publique : cree uniquement un compte client, avec son engin
+  /// principal facultatif. Les comptes agents sont crees par l'administration.
+  Future<Map<String, dynamic>> register(
+    String phone,
+    String fullName,
+    String password, {
+    String? vehicleType,
+    String? vehicleLabel,
+  }) async {
+    final Map<String, dynamic> body = {
+      'phone': phone,
+      'fullName': fullName,
+      'password': password,
+      'role': 'CLIENT',
+    };
+    if (vehicleType != null && vehicleType.isNotEmpty) body['vehicleType'] = vehicleType;
+    if (vehicleLabel != null && vehicleLabel.trim().isNotEmpty) body['vehicleLabel'] = vehicleLabel.trim();
     return _map(await _request('POST', '/auth/register', body: body, auth: false));
-  }
-
-  /// Stations actives proposees a l'agent qui cree son compte.
-  Future<List<Map<String, dynamic>>> signupStations() async {
-    final dynamic data = await _request('GET', '/auth/stations', auth: false);
-    final List<dynamic> items = (data is Map ? data['data'] : data) as List? ?? const [];
-    return items.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
   }
 
   Future<Map<String, dynamic>> requestOtp(String phone) async {
@@ -174,11 +181,17 @@ class ApiClient {
 
   Future<Map<String, dynamic>> me() async => _map(await _request('GET', '/me'));
 
-  Future<Map<String, dynamic>> updateMe({String? fullName, String? email, String? vehicle}) async {
+  Future<Map<String, dynamic>> updateMe({String? fullName, String? email, String? vehicleType, String? vehicleLabel, bool clearVehicle = false}) async {
     final Map<String, dynamic> body = {};
     if (fullName != null) body['fullName'] = fullName;
     if (email != null) body['email'] = email;
-    if (vehicle != null) body['vehicle'] = vehicle;
+    if (clearVehicle) {
+      body['vehicleType'] = null;
+      body['vehicleLabel'] = null;
+    } else {
+      if (vehicleType != null) body['vehicleType'] = vehicleType;
+      if (vehicleLabel != null) body['vehicleLabel'] = vehicleLabel;
+    }
     return _map(await _request('PATCH', '/me', body: body));
   }
 
@@ -229,17 +242,22 @@ class ApiClient {
     required String productId,
     required double quantityLiters,
     required DateTime pickupAt,
+    String? vehicleType,
+    String? vehicleLabel,
     String? idempotencyKey,
   }) async {
+    final Map<String, dynamic> body = {
+      'stationId': stationId,
+      'productId': productId,
+      'quantityLiters': quantityLiters,
+      'pickupAt': pickupAt.toUtc().toIso8601String(),
+    };
+    if (vehicleType != null && vehicleType.isNotEmpty) body['vehicleType'] = vehicleType;
+    if (vehicleLabel != null && vehicleLabel.trim().isNotEmpty) body['vehicleLabel'] = vehicleLabel.trim();
     final dynamic data = await _request(
       'POST',
       '/reservations',
-      body: {
-        'stationId': stationId,
-        'productId': productId,
-        'quantityLiters': quantityLiters,
-        'pickupAt': pickupAt.toUtc().toIso8601String(),
-      },
+      body: body,
       headers: {if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey},
     );
     final Reservation reservation = Reservation.fromJson(_map(data));

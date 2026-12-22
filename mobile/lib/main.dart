@@ -35,7 +35,7 @@ class _StationsAppState extends State<StationsApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Stations Carburant',
+      title: 'Karbur',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       home: const RootGate(),

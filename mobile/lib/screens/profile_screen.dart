@@ -93,13 +93,14 @@ class ProfileScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if ((user.email ?? '').isNotEmpty || (user.vehicle ?? '').isNotEmpty) ...[
+                  if ((user.email ?? '').isNotEmpty || vehicleSummary(user.vehicleType, user.vehicleLabel).isNotEmpty) ...[
                     const SizedBox(height: 12),
                     AppCard(
                       child: Column(
                         children: [
                           if ((user.email ?? '').isNotEmpty) DetailRow(label: 'E-mail', value: user.email!),
-                          if ((user.vehicle ?? '').isNotEmpty) DetailRow(label: 'Véhicule', value: user.vehicle!),
+                          if (vehicleSummary(user.vehicleType, user.vehicleLabel).isNotEmpty)
+                            DetailRow(label: 'Engin', value: vehicleSummary(user.vehicleType, user.vehicleLabel)),
                         ],
                       ),
                     ),
@@ -121,7 +122,7 @@ class ProfileScreen extends StatelessWidget {
                         _MenuTile(
                           icon: Icons.edit_outlined,
                           title: 'Modifier mes informations',
-                          subtitle: 'Nom, e-mail, véhicule',
+                          subtitle: 'Nom, e-mail, engin',
                           onTap: () => _editProfile(context),
                         ),
                       ],
@@ -130,7 +131,7 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(height: 22),
                   const InfoBanner(
                     icon: Icons.local_gas_station_outlined,
-                    text: 'Stations Carburant — version 1.0.0. Disponibilité en temps réel, réservation au prix affiché et retrait par QR code.',
+                    text: 'Karbur — version 1.3.0. Disponibilité en temps réel, réservation au prix affiché et retrait par QR code.',
                   ),
                   const SizedBox(height: 22),
                   AppButton(
@@ -200,7 +201,8 @@ class _EditProfileSheet extends StatefulWidget {
 class _EditProfileSheetState extends State<_EditProfileSheet> {
   late final TextEditingController _name;
   late final TextEditingController _email;
-  late final TextEditingController _vehicle;
+  late final TextEditingController _vehicleLabel;
+  String? _vehicleType;
   bool _loading = false;
   String? _error;
 
@@ -209,27 +211,32 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
     super.initState();
     _name = TextEditingController(text: widget.user.fullName);
     _email = TextEditingController(text: widget.user.email ?? '');
-    _vehicle = TextEditingController(text: widget.user.vehicle ?? '');
+    _vehicleLabel = TextEditingController(text: widget.user.vehicleLabel ?? widget.user.vehicle ?? '');
+    _vehicleType = widget.user.vehicleType;
   }
 
   @override
   void dispose() {
     _name.dispose();
     _email.dispose();
-    _vehicle.dispose();
+    _vehicleLabel.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     final String name = _name.text.trim();
     final String email = _email.text.trim();
-    final String vehicle = _vehicle.text.trim();
+    final String vehicleLabel = _vehicleLabel.text.trim();
     if (name.length < 2) {
       setState(() => _error = 'Le nom doit contenir au moins 2 caractères.');
       return;
     }
     if (email.isNotEmpty && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       setState(() => _error = 'Adresse e-mail invalide.');
+      return;
+    }
+    if (_vehicleType == null && vehicleLabel.isNotEmpty) {
+      setState(() => _error = 'Choisissez le type d’engin correspondant à votre véhicule.');
       return;
     }
     setState(() {
@@ -240,7 +247,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
       await context.read<AppState>().updateProfile(
             fullName: name,
             email: email.isEmpty ? null : email,
-            vehicle: vehicle.isEmpty ? null : vehicle,
+            vehicleType: _vehicleType,
+            vehicleLabel: vehicleLabel,
+            clearVehicle: _vehicleType == null,
           );
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -266,8 +275,31 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
           TextField(controller: _name, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Nom complet')),
           const SizedBox(height: 12),
           TextField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'E-mail (facultatif)')),
-          const SizedBox(height: 12),
-          TextField(controller: _vehicle, decoration: const InputDecoration(labelText: 'Véhicule (facultatif)', hintText: 'Ex. : Toyota Corolla — 1234 AB')),
+          const SizedBox(height: 16),
+          const Text('VOTRE ENGIN', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.7, color: AppColors.grey)),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            initialValue: _vehicleType,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: "Type d'engin", prefixIcon: Icon(Icons.two_wheeler_outlined, size: 20, color: AppColors.grey)),
+            hint: const Text('Choisir votre engin'),
+            items: [
+              for (final MapEntry<String, String> entry in kVehicleTypeLabels.entries)
+                DropdownMenuItem<String>(value: entry.key, child: Text(entry.value)),
+            ],
+            onChanged: _loading ? null : (String? value) => setState(() => _vehicleType = value),
+          ),
+          if (_vehicleType != null) ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: _vehicleLabel,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(labelText: 'Modèle ou description (facultatif)', hintText: 'Ex. : Toyota Corolla — 1234 AB'),
+            ),
+          ] else ...[
+            const SizedBox(height: 6),
+            const Text('Facultatif : utile pour identifier votre engin lors du retrait.', style: TextStyle(fontSize: 12, color: AppColors.grey)),
+          ],
           if (_error != null) ...[const SizedBox(height: 12), InfoBanner(text: _error!, icon: Icons.error_outline_rounded)],
           const SizedBox(height: 18),
           AppButton(label: 'Enregistrer', onPressed: _loading ? null : _save, loading: _loading),

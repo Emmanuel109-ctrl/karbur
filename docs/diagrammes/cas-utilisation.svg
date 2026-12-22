@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1480" viewBox="0 0 1720 1480">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#33443c"/>
+    </marker>
+    <marker id="arrow-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c6b64"/>
+    </marker>
+  </defs>
+  <rect width="1720" height="1480" fill="#ffffff"/>
+  <text x="44" y="52" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="30" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="44" dy="0">Karbur — Diagramme de cas d’utilisation</tspan></text>
+<text x="44" y="82" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="44" dy="0">Groupe 7 · version 1.3 · les acteurs humains et leurs actions dans la plateforme</tspan></text>
+<line x1="44" y1="98" x2="1676" y2="98" stroke="#c9d2cd" stroke-width="1"/>
+<rect x="300" y="128" width="1090" height="1288" rx="18" fill="#fbfcfb" stroke="#33443c" stroke-width="1.8"/>
+<text x="845" y="160" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#1c2b24"><tspan x="845" dy="0">Système Karbur — application mobile, tableau de bord web et API</tspan></text>
+<circle cx="132" cy="428" r="15" fill="#fff" stroke="#33443c" stroke-width="2"/>
+<line x1="132" y1="443" x2="132" y2="478" stroke="#33443c" stroke-width="2"/>
+<line x1="106" y1="455" x2="158" y2="455" stroke="#33443c" stroke-width="2"/>
+<line x1="132" y1="478" x2="112" y2="510" stroke="#33443c" stroke-width="2"/>
+<line x1="132" y1="478" x2="152" y2="510" stroke="#33443c" stroke-width="2"/>
+<text x="132" y="536" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#1c2b24"><tspan x="132" dy="0">Client</tspan></text>
+<text x="132" y="556" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#5c6b64"><tspan x="132" dy="0">Application mobile</tspan></text>
+<circle cx="1590" cy="198" r="15" fill="#fff" stroke="#33443c" stroke-width="2"/>
+<line x1="1590" y1="213" x2="1590" y2="248" stroke="#33443c" stroke-width="2"/>
+<line x1="1564" y1="225" x2="1616" y2="225" stroke="#33443c" stroke-width="2"/>
+<line x1="1590" y1="248" x2="1570" y2="280" stroke="#33443c" stroke-width="2"/>
+<line x1="1590" y1="248" x2="1610" y2="280" stroke="#33443c" stroke-width="2"/>
+<text x="1590" y="306" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#1c2b24"><tspan x="1590" dy="0">Agent de station</tspan></text>
+<text x="1590" y="326" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#5c6b64"><tspan x="1590" dy="0">Application mobile</tspan></text>
+<circle cx="1590" cy="608" r="15" fill="#fff" stroke="#33443c" stroke-width="2"/>
+<line x1="1590" y1="623" x2="1590" y2="658" stroke="#33443c" stroke-width="2"/>
+<line x1="1564" y1="635" x2="1616" y2="635" stroke="#33443c" stroke-width="2"/>
+<line x1="1590" y1="658" x2="1570" y2="690" stroke="#33443c" stroke-width="2"/>
+<line x1="1590" y1="658" x2="1610" y2="690" stroke="#33443c" stroke-width="2"/>
+<text x="1590" y="716" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#1c2b24"><tspan x="1590" dy="0">Administrateur</tspan></text>
+<text x="1590" y="736" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#5c6b64"><tspan x="1590" dy="0">de station · web</tspan></text>
+<circle cx="1590" cy="1068" r="15" fill="#fff" stroke="#33443c" stroke-width="2"/>
+<line x1="1590" y1="1083" x2="1590" y2="1118" stroke="#33443c" stroke-width="2"/>
+<line x1="1564" y1="1095" x2="1616" y2="1095" stroke="#33443c" stroke-width="2"/>
+<line x1="1590" y1="1118" x2="1570" y2="1150" stroke="#33443c" stroke-width="2"/>
+<line x1="1590" y1="1118" x2="1610" y2="1150" stroke="#33443c" stroke-width="2"/>
+<text x="1590" y="1176" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#1c2b24"><tspan x="1590" dy="0">Super</tspan></text>
+<text x="1590" y="1196" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#5c6b64"><tspan x="1590" dy="0">administrateur · web</tspan></text>
+<line x1="170" y1="470" x2="374" y2="196" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="612" cy="196" rx="238" ry="31" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="612" y="201.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="612" dy="0">S’inscrire (compte client uniquement)</tspan></text>
+<line x1="170" y1="470" x2="374" y2="278" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="612" cy="278" rx="238" ry="31" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="612" y="283.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="612" dy="0">Se connecter</tspan></text>
+<line x1="170" y1="470" x2="374" y2="360" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="612" cy="360" rx="238" ry="31" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="612" y="365.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="612" dy="0">Renseigner son engin (profil)</tspan></text>
+<line x1="170" y1="470" x2="374" y2="442" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="612" cy="442" rx="238" ry="31" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="612" y="447.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="612" dy="0">Consulter les stations et disponibilités</tspan></text>
+<line x1="170" y1="470" x2="374" y2="524" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="612" cy="524" rx="238" ry="31" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="612" y="529.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="612" dy="0">Réserver un carburant</tspan></text>
+<line x1="170" y1="470" x2="374" y2="606" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="612" cy="606" rx="238" ry="31" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="612" y="611.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="612" dy="0">Payer par Mobile Money</tspan></text>
+<line x1="170" y1="470" x2="374" y2="688" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="612" cy="688" rx="238" ry="31" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="612" y="693.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="612" dy="0">Présenter son QR code de retrait</tspan></text>
+<line x1="170" y1="470" x2="374" y2="770" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="612" cy="770" rx="238" ry="31" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="612" y="775.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="612" dy="0">Demander un remboursement</tspan></text>
+<rect x="838" y="178" width="508" height="272" rx="14" fill="#e8efeb" stroke="#b9c8c0" stroke-width="1.2"/>
+<text x="858" y="200" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#5c6b64" letter-spacing="1"><tspan x="858" dy="0">Agent de station</tspan></text>
+<line x1="1556" y1="250" x2="1332" y2="236" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="236" rx="240" ry="27" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="241.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Mettre à jour disponibilité, prix et stock</tspan></text>
+<line x1="1556" y1="250" x2="1332" y2="304" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="304" rx="240" ry="27" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="309.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Consulter les réservations de la station</tspan></text>
+<line x1="1556" y1="250" x2="1332" y2="372" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="372" rx="240" ry="27" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="377.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Valider un retrait (scan du QR code)</tspan></text>
+<line x1="1556" y1="250" x2="1332" y2="432" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="432" rx="240" ry="27" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="437.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Refuser une réservation</tspan></text>
+<rect x="838" y="492" width="508" height="330" rx="14" fill="#f3f6f4" stroke="#b9c8c0" stroke-width="1.2"/>
+<text x="858" y="514" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#5c6b64" letter-spacing="1"><tspan x="858" dy="0">Administrateur de station</tspan></text>
+<line x1="1556" y1="660" x2="1332" y2="552" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="552" rx="240" ry="27" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="557.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Consulter l’activité de sa station</tspan></text>
+<line x1="1556" y1="660" x2="1332" y2="620" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="620" rx="240" ry="27" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="625.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Gérer les produits de sa station</tspan></text>
+<line x1="1556" y1="660" x2="1332" y2="688" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="688" rx="240" ry="27" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="693.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Créer les agents de sa station</tspan></text>
+<line x1="1556" y1="660" x2="1332" y2="756" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="756" rx="240" ry="27" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="761.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Bloquer ou réactiver un client</tspan></text>
+<rect x="838" y="858" width="508" height="530" rx="14" fill="#ffffff" stroke="#b9c8c0" stroke-width="1.2"/>
+<text x="858" y="880" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#5c6b64" letter-spacing="1"><tspan x="858" dy="0">Super administrateur (réseau)</tspan></text>
+<line x1="1556" y1="1118" x2="1332" y2="910" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="910" rx="240" ry="26" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="915.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Gérer les stations du réseau</tspan></text>
+<line x1="1556" y1="1118" x2="1332" y2="976" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="976" rx="240" ry="26" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="981.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Créer les administrateurs de station</tspan></text>
+<line x1="1556" y1="1118" x2="1332" y2="1042" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="1042" rx="240" ry="26" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="1047.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Créer et gérer tous les comptes</tspan></text>
+<line x1="1556" y1="1118" x2="1332" y2="1108" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="1108" rx="240" ry="26" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="1113.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Réinitialiser un mot de passe</tspan></text>
+<line x1="1556" y1="1118" x2="1332" y2="1174" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="1174" rx="240" ry="26" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="1179.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Traiter les remboursements</tspan></text>
+<line x1="1556" y1="1118" x2="1332" y2="1240" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="1240" rx="240" ry="26" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="1245.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Consulter le journal d’audit</tspan></text>
+<line x1="1556" y1="1118" x2="1332" y2="1306" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="1306" rx="240" ry="26" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="1311.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Consulter les statistiques du réseau</tspan></text>
+<line x1="1556" y1="1118" x2="1332" y2="1372" stroke="#5c6b64" stroke-width="1.4"/>
+<ellipse cx="1092" cy="1372" rx="240" ry="26" fill="#ffffff" stroke="#33443c" stroke-width="1.6"/>
+<text x="1092" y="1377.5" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle" fill="#1c2b24"><tspan x="1092" dy="0">Consulter les agents du réseau</tspan></text>
+<rect x="398" y="880" width="430" height="240" rx="12" fill="#ffffff" stroke="#9fb0a7" stroke-width="1.3" stroke-dasharray="6 5"/>
+<text x="420" y="914" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="420" dy="0">Acteurs secondaires (systèmes)</tspan></text>
+<text x="420" y="948" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13.5" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="420" dy="0">• Prestataire Mobile Money (simulé en v1.3) :</tspan><tspan x="420" dy="16.47">   appelé lors du paiement et du remboursement.</tspan><tspan x="420" dy="16.47"></tspan><tspan x="420" dy="16.47">• Partenaires : API publique en lecture seule</tspan><tspan x="420" dy="16.47">   (GET /public/stations) avec la clé X-API-Key.</tspan><tspan x="420" dy="16.47"></tspan><tspan x="420" dy="16.47">• Planificateur interne : expiration des</tspan><tspan x="420" dy="16.47">   réservations toutes les 30 secondes.</tspan></text>
+<rect x="300" y="1430" width="1090" height="36" rx="8" fill="#f3f6f4" stroke="none" stroke-width="0"/>
+<text x="845" y="1454" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14" font-weight="600" text-anchor="middle" fill="#5c6b64"><tspan x="845" dy="0">Un compte = un rôle. Les comptes agents et administrateurs ne se créent jamais par auto-inscription publique.</tspan></text>
+</svg>

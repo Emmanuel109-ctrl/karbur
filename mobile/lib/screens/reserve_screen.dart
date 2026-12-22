@@ -22,9 +22,11 @@ class ReserveScreen extends StatefulWidget {
 
 class _ReserveScreenState extends State<ReserveScreen> {
   late final TextEditingController _quantity;
+  late final TextEditingController _vehicleLabel;
   final String _idempotencyKey = genIdempotencyKey();
   int _presetMinutes = 30;
   DateTime? _customPickup;
+  String? _vehicleType;
   bool _loading = false;
   String? _error;
 
@@ -38,11 +40,15 @@ class _ReserveScreenState extends State<ReserveScreen> {
     super.initState();
     final double initial = _maxQuantity >= 10 ? 10 : (_maxQuantity >= 1 ? _maxQuantity : 1);
     _quantity = TextEditingController(text: initial.round().toString());
+    final User? user = context.read<AppState>().user;
+    _vehicleType = user?.vehicleType;
+    _vehicleLabel = TextEditingController(text: user?.vehicleLabel ?? user?.vehicle ?? '');
   }
 
   @override
   void dispose() {
     _quantity.dispose();
+    _vehicleLabel.dispose();
     super.dispose();
   }
 
@@ -116,6 +122,10 @@ class _ReserveScreenState extends State<ReserveScreen> {
       setState(() => _error = 'L’heure de retrait choisie est déjà passée.');
       return;
     }
+    if (_vehicleType == null) {
+      setState(() => _error = 'Précisez le type d’engin concerné par le retrait.');
+      return;
+    }
 
     setState(() {
       _loading = true;
@@ -128,6 +138,8 @@ class _ReserveScreenState extends State<ReserveScreen> {
             quantityLiters: qty,
             pickupAt: pickupAt,
             idempotencyKey: _idempotencyKey,
+            vehicleType: _vehicleType,
+            vehicleLabel: _vehicleLabel.text.trim(),
           );
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
@@ -211,6 +223,32 @@ class _ReserveScreenState extends State<ReserveScreen> {
               ],
             ),
             const SizedBox(height: 22),
+            SectionHeader(title: 'Engin concerné', subtitle: 'Quel engin serez-vous venu ravitailler ?'),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: _vehicleType,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: "Type d'engin", prefixIcon: Icon(Icons.two_wheeler_outlined, size: 20, color: AppColors.grey)),
+              hint: const Text('Choisir le type d’engin'),
+              items: [
+                for (final MapEntry<String, String> entry in kVehicleTypeLabels.entries)
+                  DropdownMenuItem<String>(value: entry.key, child: Text(entry.value)),
+              ],
+              onChanged: _loading ? null : (String? value) => setState(() {
+                _vehicleType = value;
+                _error = null;
+              }),
+            ),
+            if (_vehicleType != null) ...[
+              const SizedBox(height: 10),
+              TextField(
+                controller: _vehicleLabel,
+                enabled: !_loading,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(labelText: 'Modèle, plaque ou description (facultatif)', hintText: 'Ex. : Toyota Corolla — 1234 AB'),
+              ),
+            ],
+            const SizedBox(height: 22),
             SectionHeader(title: 'Créneau de retrait', subtitle: 'Quand passerez-vous à la station ?'),
             const SizedBox(height: 10),
             Wrap(
@@ -243,6 +281,10 @@ class _ReserveScreenState extends State<ReserveScreen> {
                 children: [
                   DetailRow(label: 'Prix unitaire', value: '${formatNumber(product.price)} FCFA / ${product.unit}'),
                   DetailRow(label: 'Quantité', value: '${qty == null ? '—' : formatNumber(qty)} ${product.unit}'),
+                  DetailRow(
+                    label: 'Engin',
+                    value: _vehicleType == null ? 'À préciser' : vehicleSummary(_vehicleType, _vehicleLabel.text),
+                  ),
                   const Divider(),
                   DetailRow(label: 'Total à payer', value: fcfa(_total), emphasize: true),
                   const SizedBox(height: 4),

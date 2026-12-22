@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1260" viewBox="0 0 1720 1260">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#33443c"/>
+    </marker>
+    <marker id="arrow-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5c6b64"/>
+    </marker>
+  </defs>
+  <rect width="1720" height="1260" fill="#ffffff"/>
+  <text x="44" y="52" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="30" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="44" dy="0">Parcours d’une réservation Karbur</tspan></text>
+<text x="44" y="82" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="15.5" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="44" dy="0">De la recherche de la station au retrait par QR code, avec les branches d’annulation et de non-présentation</tspan></text>
+<line x1="44" y1="98" x2="1676" y2="98" stroke="#c9d2cd" stroke-width="1"/>
+<rect x="40" y="122" width="500" height="1100" rx="14" fill="#fafbfa" stroke="#c5d0ca" stroke-width="1.4"/>
+<rect x="40" y="122" width="500" height="44" rx="14" fill="#e8efeb" stroke="#c5d0ca" stroke-width="1.4"/>
+<rect x="40" y="150" width="500" height="16" rx="10" fill="#e8efeb" stroke="none" stroke-width="0"/>
+<text x="60" y="151" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="60" dy="0">Client (application mobile)</tspan></text>
+<rect x="590" y="122" width="540" height="1100" rx="14" fill="#fafbfa" stroke="#c5d0ca" stroke-width="1.4"/>
+<rect x="590" y="122" width="540" height="44" rx="14" fill="#e8efeb" stroke="#c5d0ca" stroke-width="1.4"/>
+<rect x="590" y="150" width="540" height="16" rx="10" fill="#e8efeb" stroke="none" stroke-width="0"/>
+<text x="610" y="151" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="610" dy="0">API Karbur (règles métier côté serveur)</tspan></text>
+<rect x="1180" y="122" width="500" height="1100" rx="14" fill="#fafbfa" stroke="#c5d0ca" stroke-width="1.4"/>
+<rect x="1180" y="122" width="500" height="44" rx="14" fill="#e8efeb" stroke="#c5d0ca" stroke-width="1.4"/>
+<rect x="1180" y="150" width="500" height="16" rx="10" fill="#e8efeb" stroke="none" stroke-width="0"/>
+<text x="1200" y="151" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="16.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="1200" dy="0">Agent de station (application mobile)</tspan></text>
+<text x="60" y="202" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#5c6b64"><tspan x="60" dy="0">1</tspan></text>
+<rect x="70" y="212" width="440" height="98" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.5"/>
+<text x="86" y="239" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="86" dy="0">Choisit la station et le produit</tspan></text>
+<text x="86" y="263" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="86" dy="0">Quantité en litres, créneau de retrait et type d’engin</tspan><tspan x="86" dy="15.86">(Moto, Tricycle, Voiture, Pick-up, Camion, Jerricans, Autre).</tspan><tspan x="86" dy="15.86">L’engin du profil est proposé par défaut ; la description est facultative.</tspan></text>
+<line x1="510" y1="250" x2="620" y2="250" stroke="#33443c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="504" y="236" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="504" dy="0">POST /reservations</tspan></text>
+<text x="504" y="272" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="504" dy="0">+ Idempotency-Key</tspan></text>
+<rect x="620" y="212" width="480" height="118" rx="10" fill="#f3f6f4" stroke="#33443c" stroke-width="1.5"/>
+<text x="636" y="239" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="636" dy="0">Vérifie et fige la réservation</tspan></text>
+<text x="636" y="263" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="636" dy="0">Disponibilité, stock réservable, 2 réservations actives max.</tspan><tspan x="636" dy="15.86">Prix unitaire figé, montant = quantité × prix.</tspan><tspan x="636" dy="15.86">Engin : celui envoyé, sinon celui du profil.</tspan><tspan x="636" dy="15.86">→ Réservation PENDING_PAYMENT.</tspan></text>
+<path d="M 690 556 V 590 H 300 V 634" fill="none" stroke="#33443c" stroke-width="1.6"/>
+<text x="702" y="580" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="702" dy="0">QR code + confirmation</tspan></text>
+<text x="60" y="406" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#5c6b64"><tspan x="60" dy="0">2</tspan></text>
+<rect x="70" y="420" width="440" height="92" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.5"/>
+<text x="86" y="447" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="86" dy="0">Paie par Mobile Money</tspan></text>
+<text x="86" y="471" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="86" dy="0">Depuis l’application ; le montant est imposé par le serveur.</tspan><tspan x="86" dy="15.86">Le paiement est simulé en version 1.3 (fournisseur MOCK).</tspan></text>
+<line x1="510" y1="458" x2="620" y2="458" stroke="#33443c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="504" y="444" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="504" dy="0">POST /payments</tspan></text>
+<rect x="620" y="420" width="480" height="136" rx="10" fill="#f3f6f4" stroke="#33443c" stroke-width="1.5"/>
+<text x="636" y="447" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="636" dy="0">Encaisse et confirme</tspan></text>
+<text x="636" y="471" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="636" dy="0">Initie le paiement chez le prestataire, puis reçoit le</tspan><tspan x="636" dy="15.86">webhook signé (X-Signature).</tspan><tspan x="636" dy="15.86">Réservation CONFIRMED, quantité décrémentée,</tspan><tspan x="636" dy="15.86">QR code de retrait généré et transmis au client.</tspan><tspan x="636" dy="15.86">Une réservation confirmée non retirée expire 30 min</tspan><tspan x="636" dy="15.86">après l’heure de retrait prévue.</tspan></text>
+<text x="60" y="626" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="800" text-anchor="start" fill="#5c6b64"><tspan x="60" dy="0">3</tspan></text>
+<rect x="70" y="640" width="440" height="84" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.5"/>
+<text x="86" y="667" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="86" dy="0">Présente son QR code à l’agent</tspan></text>
+<text x="86" y="691" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="86" dy="0">Le code peut être affiché hors ligne depuis la réservation.</tspan><tspan x="86" dy="15.86">L’agent peut aussi saisir le code manuellement.</tspan></text>
+<path d="M 510 690 H 560 V 612 H 1260 V 636" fill="none" stroke="#33443c" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="760" y="603" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="760" dy="0">QR code présenté à l’agent</tspan></text>
+<rect x="1210" y="640" width="440" height="112" rx="10" fill="#f3f6f4" stroke="#33443c" stroke-width="1.5"/>
+<text x="1226" y="667" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="1226" dy="0">Scanne le QR code et valide</tspan></text>
+<text x="1226" y="691" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="1226" dy="0">POST /reservations/{id}/validate avec le jeton QR.</tspan><tspan x="1226" dy="15.86">L’agent peut aussi refuser une réservation avant retrait</tspan><tspan x="1226" dy="15.86">(elle est annulée et le client est crédité).</tspan></text>
+<text x="1118" y="629" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="11.5" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="1118" dy="0">POST …/validate (QR)</tspan></text>
+<line x1="1210" y1="690" x2="1108" y2="690" stroke="#33443c" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="620" y="640" width="480" height="112" rx="10" fill="#f3f6f4" stroke="#33443c" stroke-width="1.5"/>
+<text x="636" y="667" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="636" dy="0">Contrôle le retrait</tspan></text>
+<text x="636" y="691" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="636" dy="0">Montant payé, quantité, date limite et station de l’agent.</tspan><tspan x="636" dy="15.86">QR inconnu, déjà utilisé ou expiré → refus explicite.</tspan><tspan x="636" dy="15.86">Si tout est valide : réservation COMPLETED, retrait validé</tspan><tspan x="636" dy="15.86">et inscrit au journal d’audit.</tspan></text>
+<rect x="70" y="770" width="440" height="122" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.5"/>
+<text x="86" y="797" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="86" dy="0">Portefeuille Karbur</tspan></text>
+<text x="86" y="821" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="86" dy="0">Crédité en cas d’annulation, de refus ou de non-retrait.</tspan><tspan x="86" dy="15.86">Remboursement vers Mobile Money : demande manuelle</tspan><tspan x="86" dy="15.86">traitée par le super administrateur (onglet Remboursements).</tspan></text>
+<rect x="70" y="950" width="440" height="130" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.5"/>
+<text x="86" y="977" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="86" dy="0">Annulation avant retrait</tspan></text>
+<text x="86" y="1001" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="86" dy="0">Client : POST /reservations/{id}/cancel, ou refus de l’agent</tspan><tspan x="86" dy="15.86">avant le retrait.</tspan><tspan x="86" dy="15.86">Réservation CANCELLED, quantité libérée et montant</tspan><tspan x="86" dy="15.86">intégralement crédité sur le portefeuille du client.</tspan></text>
+<path d="M 260 950 V 896" fill="none" stroke="#33443c" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="274" y="926" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="274" dy="0">crédit du portefeuille</tspan></text>
+<rect x="620" y="880" width="480" height="116" rx="10" fill="#ffffff" stroke="#33443c" stroke-width="1.5"/>
+<text x="636" y="907" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="636" dy="0">Non-présentation (planificateur, toutes les 30 s)</tspan></text>
+<text x="636" y="931" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="636" dy="0">Heure de retrait + 30 minutes dépassée sans validation :</tspan><tspan x="636" dy="15.86">EXPIRED. Pénalité de 10 % retenue (minimum 500 FCFA,</tspan><tspan x="636" dy="15.86">maximum 3 000 FCFA) ; le reste du montant est crédité</tspan><tspan x="636" dy="15.86">sur le portefeuille du client.</tspan></text>
+<path d="M 865 752 V 876" fill="none" stroke="#33443c" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<text x="880" y="814" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#5c6b64"><tspan x="880" dy="0">délai de retrait dépassé</tspan></text>
+<rect x="1210" y="880" width="440" height="150" rx="10" fill="#ffffff" stroke="#9fb0a7" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="1230" y="912" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="start" fill="#1c2b24"><tspan x="1230" dy="0">Côté agent</tspan></text>
+<text x="1230" y="940" font-family="'Segoe UI', 'Calibri', Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#5c6b64"><tspan x="1230" dy="0">• Le scan du QR code (ou la saisie du code) ouvre</tspan><tspan x="1230" dy="15.86">  la fiche de retrait de la réservation.</tspan><tspan x="1230" dy="15.86">• En cas de refus avant retrait : réservation annulée,</tspan><tspan x="1230" dy="15.86">  quantité libérée et client crédité.</tspan><tspan x="1230" dy="15.86">• Toute validation est horodatée et auditée.</tspan></text>
+</svg>

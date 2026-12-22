@@ -671,6 +671,23 @@ class _AgentReservationsScreenState extends State<AgentReservationsScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text('${r.productName ?? 'Produit'} · ${formatNumber(r.quantityLiters)} L · ${fcfa(r.totalAmount)}', style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                      if (vehicleSummary(r.vehicleType, r.vehicleLabel).isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            const Icon(Icons.two_wheeler_outlined, size: 13, color: AppColors.sage),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                'Engin : ${vehicleSummary(r.vehicleType, r.vehicleLabel)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600, color: AppColors.sage),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 3),
                       Text('Retrait prévu ${formatShortDateTime(r.pickupAt)} · valable jusqu’à ${formatTime(r.expiresAt)}', style: Theme.of(context).textTheme.bodySmall),
                     ],
@@ -811,6 +828,8 @@ class _AgentReservationDetailScreenState extends State<AgentReservationDetailScr
                     child: Column(
                       children: [
                         DetailRow(label: 'Produit', value: '${r.productName ?? '—'} · ${formatNumber(r.quantityLiters)} L'),
+                        if (vehicleSummary(r.vehicleType, r.vehicleLabel).isNotEmpty)
+                          DetailRow(label: 'Engin', value: vehicleSummary(r.vehicleType, r.vehicleLabel)),
                         DetailRow(label: 'Prix unitaire', value: '${formatNumber(r.unitPrice)} FCFA/L'),
                         DetailRow(label: 'Montant total', value: fcfa(r.totalAmount), emphasize: true),
                         const Divider(),

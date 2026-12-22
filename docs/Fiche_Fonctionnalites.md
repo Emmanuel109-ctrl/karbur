@@ -1,116 +1,221 @@
-# Plateforme mobile de gestion des disponibilités et des réservations de produits pétroliers
+# Karbur — fiche fonctionnelle
 
-**Fiche fonctionnelle — version 1.2** — 21 décembre 2026 — document de travail du groupe
+**Version 1.3 — 22 décembre 2026 — groupe 7**
+
+> Le plein, sans attente.
 
 ## 1. Le projet
 
-Permettre à un automobiliste de trouver une station proche, de connaître la disponibilité réelle des produits, de réserver et payer une quantité de carburant à un prix bloqué, puis de la retirer sur place sans rien payer de plus.
+**Karbur** permet à un automobiliste de trouver une station-service proche, de
+connaître la disponibilité réelle des produits, de réserver et payer une quantité
+de carburant à un prix bloqué, puis de retirer sa commande sur place avec un QR
+code. Un agent de station tient à jour la disponibilité, le prix et le stock
+réservable ; un administrateur de station pilote l'activité de sa station et crée
+ses agents ; un super administrateur gère tout le réseau depuis le tableau de bord
+web.
 
-Trois interfaces, une seule API : application mobile client, application mobile agent de station, tableau de bord web administrateur.
+Trois interfaces reposent sur une seule API :
+
+| Interface | Technologie | Public |
+|---|---|---|
+| Application mobile | Flutter (Android, web) | Client, agent de station |
+| Tableau de bord web | React 18, Vite 6 | Super administrateur, administrateur de station |
+| API REST | NestJS 11, Prisma 6, SQLite en développement (PostgreSQL visé en production) | Les interfaces et les partenaires |
 
 ## 2. Les acteurs
 
 | Acteur | Support | Rôle |
 |---|---|---|
-| Client | Mobile | Cherche une station, réserve, paie, retire |
-| Agent de station | Mobile | Met à jour la disponibilité, valide les retraits |
-| Super administrateur | Web | Gère tout le réseau : stations, comptes, remboursements, audit |
-| Administrateur de station | Web | Gère sa station, ses agents, ses clients, ses réservations |
-| Système | Tâche planifiée | Expire les réservations, libère les quantités, notifie |
+| Client | Mobile, web public | S'inscrire, renseigner son engin, chercher une station, réserver, payer, retirer |
+| Agent de station | Mobile | Mettre à jour la disponibilité, le prix et le stock, valider ou refuser un retrait |
+| Administrateur de station | Tableau de bord web | Gérer sa station, ses produits, ses clients et **créer ses agents** |
+| Super administrateur | Tableau de bord web | Gérer tout le réseau : stations, comptes, remboursements, audit |
+| Système | Tâche planifiée | Expirer les réservations, libérer les quantités, appliquer la pénalité |
 
-## 3. Application mobile — Client
+## 3. Identité et page d'accueil publique
 
-**Page d'accueil.** Avant toute connexion, une page d'accueil présente le service : des photos de stations-service du Bénin défilent automatiquement en arrière-plan (trois images, légendes, crédit photo), accompagnées de trois arguments et de deux boutons, « Se connecter » et « Créer un compte ». La déconnexion ramène à cette page.
+La plateforme porte le nom **Karbur**, un logo « goutte et repère de station » et
+une palette sauge et vert profond (`#284F41`, `#6F9B86`, fond sombre `#1B3329`).
+Le logo et le nom sont présents sur le mobile, le tableau de bord, la page
+d'accueil publique, les icônes Android et web, les documents et le rapport.
 
-**Compte.** Connexion par téléphone et mot de passe, ou par code OTP ; création d'un compte **client** ou **agent de station**. L'agent choisit dès l'inscription la station à laquelle il est rattaché ; ce lien est ensuite rappelé dans son espace et dans le tableau de bord administrateur.
+La **page d'accueil publique** est commune à tous les espaces (mobile et web). Elle
+présente le service avec trois photographies de stations-service du Bénin, l'accroche
+« Le plein, sans attente. » et trois arguments : stations proches et disponibilités
+à jour, prix affichés à l'avance et paiement Mobile Money, retrait rapide avec un
+QR code. Deux boutons sont proposés : **Se connecter** et **Créer un compte**.
+Aucun crédit photo n'est affiché dans l'interface.
 
-**Carte et zone.** Position du client, stations en marqueurs, liste triée par distance. La zone de recherche est visible sur la carte (cercle) et modifiable : 10, 30, 60 ou 100 km autour de la position, ou toutes les stations. Si la position est indisponible (géolocalisation refusée ou hors couverture), toutes les stations sont affichées avec leur distance, sans position par défaut arbitraire ; si la zone choisie ne contient aucune station, l'application affiche automatiquement toutes les stations avec leur distance et recadre la carte, sans blocage.
+- **Mobile** : carrousel automatique de trois photos avec légendes, dégradé vert
+  profond pour la lisibilité et indicateurs cliquables. La déconnexion et le
+  retour depuis la connexion ou l'inscription ramènent à cette page.
+- **Web** : landing soignée avec navigation collante, héros photographique, carte du
+  parcours client en trois étapes, présentation du service, section « Chaque engin
+  a sa place sur Karbur » et présentation des espaces client, agent et
+  administrateur. Le bouton « Se connecter » ouvre l'écran de connexion, qui
+  permet de revenir à l'accueil.
 
-**Recherche par nom.** La barre de recherche interroge le serveur par nom de station (ou ville, quartier, marque, adresse), toutes zones confondues, et recentre la carte sur les résultats. Un client pressé peut ainsi trouver une station même éloignée de sa position immédiate, puis réserver, payer et se présenter sur place.
+## 4. Application mobile — Client
 
-**Filtres.** Produit, disponibilité effective (carburant réservable), appliqués sur les résultats de la zone ou de la recherche ; états vides distincts selon que la recherche ne renvoie rien ou que les filtres sont trop restrictifs.
+**Compte.** Connexion par téléphone et mot de passe, ou par code OTP reçu par SMS
+(simulé). L'inscription publique crée uniquement un compte **client** : elle ne
+propose ni rôle agent ni station. Un message précise que les comptes agents et
+administrateurs sont créés par l'administration de leur station.
 
-**Fiche station.** Produits et prix au litre, disponibilité par produit avec heure de mise à jour, horaires, services, favori, signalement d'une information erronée.
+**Engin principal.** Dès l'inscription, un bloc facultatif « Votre engin
+principal » permet de choisir un type d'engin et une description libre (marque,
+modèle, plaque). Le profil affiche l'engin et permet de le modifier ou de le
+retirer. Les sept types reconnus sont : `MOTO` (Moto), `TRICYCLE` (Tricycle),
+`VOITURE` (Voiture), `PICKUP` (Pick-up), `CAMION` (Camion), `JERRICAN`
+(Jerricans) et `AUTRE` (Autre engin). L'affichage composé est de la forme
+« Voiture - Toyota Corolla » ou « Moto - Zémidjan ».
 
-**Itinéraire.** Tracé sur la carte, distance et durée, ouverture dans Google Maps ou Waze.
+**Carte et zone.** La carte affiche la position du client, les stations en
+marqueurs et la liste triée par distance, avec le cercle de la zone de recherche.
+La pastille de zone indique le rayon actif (« Zone : 60 km autour de vous » par
+défaut) et ouvre le choix : 10, 30, 60 ou 100 km autour de la position, ou
+« Toutes les stations ». Si la position est indisponible ou si la zone choisie ne
+contient aucune station, l'application bascule sur toutes les stations avec leur
+distance et recadre la carte.
 
-**Réservation.** Choix du produit et de la quantité, prix figé, montant calculé, créneau d'arrivée, contrôle de la quantité disponible, récapitulatif, acceptation des conditions, QR code de retrait, annulation avant la date limite.
+**Recherche et filtres.** La barre de recherche interroge le serveur par nom de
+station (ou ville, quartier, marque, adresse), toutes zones confondues, et recentre
+la carte sur les résultats. Les filtres (produit, disponibilité, prix, horaires)
+s'appliquent aux résultats ; les états vides distinguent une recherche sans
+résultat d'un filtre trop restrictif.
 
-**Paiement.** Mobile Money (simulé en version 1, architecture prête pour un prestataire réel), montant strictement égal à la réservation, reçu dans l'application.
+**Fiche station.** Adresse, horaires, services, prix au litre, disponibilité et
+heure de mise à jour par produit. Elle donne accès à l'itinéraire (Google Maps ou
+Waze), à l'appel de la station, aux favoris et au signalement d'une information
+erronée.
 
-**Après-vente.** Mes réservations, notifications de confirmation, d'expiration et de retrait, historique, wallet (crédit), favoris avec alerte de rupture, assistance. Le profil permet de renseigner un nom, un e-mail et un véhicule (facultatif).
+**Réservation.** Choix du produit, de la quantité et du créneau de retrait. Le
+bloc **« Engin concerné »** reprend par défaut l'engin du profil ; le type d'engin
+est obligatoire pour valider et la description reste facultative. Le client peut
+changer d'engin pour cette réservation (autre véhicule, jerricans, etc.). Le
+récapitulatif, le paiement, la liste et le détail des réservations, le QR code de
+retrait et l'écran agent affichent l'engin retenu.
 
-## 4. Application mobile — Agent de station
+**Paiement et retrait.** Mobile Money simulé en version 1.3, montant strictement
+égal à la réservation, QR code de retrait, annulation avant l'échéance.
+L'expiration applique la pénalité de non-présentation et crédite le reste sur le
+portefeuille. Le portefeuille permet de demander un remboursement manuel.
 
-- Connexion liée à une station : le rattachement est acquis dès l'inscription, avant toute connexion.
-- Mise à jour de la disponibilité, du prix et de la quantité réservable, horodatée.
-- Validation du retrait par scan du QR code, avec contrôle du montant et de la quantité.
-- Refus motivé d'une réservation, historique des opérations, statistiques simples.
+**Portefeuille, alertes, profil.** Solde et mouvements, activité récente,
+informations du compte, engin, favoris, déconnexion avec confirmation.
 
-## 5. Tableau de bord web — Administrateur
+## 5. Application mobile — Agent de station
 
-Le tableau de bord web s'adapte au rôle du compte connecté :
+Le compte agent est créé par l'administrateur de sa station, qui choisit la
+station de rattachement. L'agent ne voit que sa station :
 
-- **Super administrateur** : il pilote tout le réseau. Il gère les stations, les utilisateurs et clients, les agents, les produits et les prix ; lui seul crée les administrateurs de station, réinitialise un mot de passe, change un compte de station, traite les remboursements et consulte le journal d'audit.
-- **Administrateur de station** : rattaché à une station, il ne voit que l'activité de sa station (indicateurs, clients ayant réservé chez lui, agents, réservations, transactions, produits et disponibilité). Il peut bloquer ou réactiver un client de sa station, sans pouvoir le créer ni réinitialiser son mot de passe.
+- activité (à retirer, à payer, retirées, expirées, montant des retraits validés) ;
+- disponibilité, prix au litre et stock réservable de chaque produit, chaque
+  modification étant horodatée ;
+- réservations de la station, avec l'engin concerné ;
+- validation d'un retrait par scan du QR code ou saisie manuelle du code ;
+- refus motivé d'une réservation, qui libère la quantité et crédite le client.
 
-Fonctions communes ou propres au super administrateur :
+## 6. Tableau de bord web — Administration
 
-- Page **Utilisateurs & clients** : recherche, filtres par rôle et par statut, export CSV, fiche détaillée (portefeuille, réservations, total retiré, dernière activité, réservations récentes), création d'administrateurs de station et de clients, blocage et réactivation d'un compte.
-- Liste des agents avec la station à laquelle chacun est rattaché, en complément du formulaire de création.
-- Suivi des réservations, des transactions, du wallet et des demandes de remboursement (super administrateur).
-- Traitement des signalements, journal d'audit, export CSV (super administrateur pour le journal d'audit).
-- Tableau de bord : cartes d'indicateurs (réservations, retraits validés, non-présentations, pénalités, clients, stations actives) et panneau **« Période analysée »** en bas de page, accompagné d'un texte expliquant à quoi servent les dates : elles ne filtrent que les chiffres du tableau de bord.
-- Interface claire et compacte : teintes anthracite douces (le noir pur est réservé aux petites touches), textes plus petits, barre latérale et connexion sur fond clair.
+**Connexion.** L'accès au tableau de bord se fait par l'écran de connexion Karbur,
+accessible depuis la page d'accueil publique ; un bouton permet de revenir à
+l'accueil.
 
-## 6. L'API
+**Super administrateur (`ADMIN`).** Il pilote tout le réseau : stations, produits,
+administrateurs de station, clients, agents (lecture seule), réservations,
+transactions, remboursements et journal d'audit. Il crée les administrateurs de
+station (station obligatoire) et les clients (avec engin facultatif), réinitialise
+un mot de passe, change la station d'un agent ou d'un administrateur, bloque ou
+réactive un compte. Il ne crée pas d'agent : cette action est réservée à
+l'administrateur de station.
 
-L'API est le socle du projet : elle contient les règles et alimente les trois interfaces. Elle se démontre seule, avec Swagger et Postman, sans passer par l'application.
+**Administrateur de station (`STATION_ADMIN`).** Rattaché à une station, il ne voit
+que l'activité de sa station : tableau de bord, fiche de sa station et produits,
+clients ayant réservé chez lui (avec engin), agents de sa station et création d'un
+agent, réservations et transactions. Toutes les lectures et écritures sont filtrées
+côté serveur ; les remboursements, le journal d'audit et la création de station ne
+lui sont pas accessibles.
+
+**Tableau de bord réorganisé.**
+
+- Cinq cartes de même taille sur une seule ligne : retraits validés, réservations,
+  clients, non-présentations, pénalités perçues.
+- La carte « Stations actives » est retirée : l'information figure dans le bandeau
+  de bienvenue (« Réseau Karbur · N stations actives »).
+- Le panneau **« Demandes de remboursement »** n'est affiché que s'il existe des
+  demandes en attente ; un panneau vide n'apparaît plus.
+- Les dernières réservations comportent la colonne **Engin**.
+- Le panneau **« Période analysée »**, en bas de page, explique que les dates ne
+  filtrent que les chiffres du tableau de bord ; sans date, les indicateurs
+  couvrent toute l'activité.
+
+**Pages principales.**
+
+| Page | Super administrateur | Administrateur de station |
+|---|---|---|
+| Tableau de bord | Cinq cartes, bandeau « Réseau Karbur · N stations actives », réservations récentes avec engin, remboursements conditionnels, période analysée | Cinq cartes de la station, réservations récentes avec engin, période analysée |
+| Stations / Ma station | Liste, recherche, création, modification, activation, produits | Fiche de sa station (lecture seule), produits (prix, disponibilité, stock) |
+| Utilisateurs / Clients | Tous les comptes : recherche, filtres rôle et statut, export CSV, fiche avec engin, création (administrateur de station ou client avec engin), blocage, réinitialisation, changement de station | Clients ayant réservé dans la station : recherche, fiche, réservations récentes, blocage et réactivation |
+| Agents | Tous les agents avec leur station, en lecture seule | Agents de la station ; formulaire de création d'un agent rattaché à la station |
+| Réservations | Tout le réseau, filtres statut et station, colonne Engin, fiche, export CSV | Réservations de la station, avec la colonne Engin |
+| Transactions | Paiements sur une période, export CSV | Transactions de la station uniquement |
+| Remboursements | Demandes en attente, traitement manuel (traiter ou refuser) | Non accessible |
+| Journal d'audit | Actions sensibles, export CSV | Non accessible |
+
+**Apparence.** Interface sobre noir et blanc, sans noir pur dans les widgets
+d'administration (anthracite adouci), textes compacts et barre latérale portant le
+logo Karbur et le rôle du compte.
+
+## 7. L'API
+
+L'API REST est le socle du projet : elle porte toutes les règles métier et alimente
+les trois interfaces. Elle se démontre seule avec Swagger UI (`/docs`) et la
+collection Postman.
 
 | Domaine | Contenu |
 |---|---|
-| Authentification | Comptes, OTP, jetons, rôles |
-| Stations | Recherche, fiche, produits |
-| Disponibilité | Mise à jour par l'agent |
-| Réservations | Création, annulation, retrait |
-| Paiements | Initiation, webhook, reçu |
-| Wallet | Solde, crédit, demande de remboursement |
-| Administration | Gestion, statistiques, audit |
+| Authentification | Inscription client, connexion, OTP, jetons, profil et engin |
+| Stations | Recherche, fiche, produits, disponibilité |
+| Réservations | Création avec engin, annulation, retrait, QR code |
+| Paiements | Initiation Mobile Money simulée, webhook signé |
+| Portefeuille | Solde, mouvements, demandes de remboursement |
+| Administration | Stations, agents, utilisateurs et clients, réservations, transactions, remboursements, statistiques, audit |
+| Public | Stations partenaires en lecture seule |
 
-## 7. Règles clés
+Contrat OpenAPI 3.0.3 : **38 chemins, 45 opérations, 46 schémas**. Collection
+Postman : 12 dossiers, **45 requêtes**.
+
+## 8. Règles clés
 
 | Règle | Application |
 |---|---|
-| Montant bloqué | Produit, quantité, prix et montant sont figés à la réservation. Aucun autre montant n'est accepté. |
-| Paiement | Effectué à la réservation, avant le retrait. |
-| Disponibilité | Déclarée par l'agent de station, horodatée à chaque mise à jour. |
-| Expiration | Réservation non retirée à l'heure d'arrivée plus 30 minutes : expirée, quantité libérée. |
-| Non-présentation | Pénalité de 10 % du montant (minimum 500, maximum 3 000 FCFA) versée à la station ; le reste est crédité au wallet. |
-| Wallet | Crédit utilisable pour réserver, valable 30 jours. Pas de retrait automatique ; remboursement manuel par l'administrateur. |
-| Anti-abus | Deux réservations actives au maximum par client, suivi des non-présentations. |
-| Recherche et zone | Zone en rayon autour de la position (10 à 100 km) ou sans limite ; recherche par nom toutes zones ; repli automatique sur toutes les stations si la zone est vide. |
-| Compte agent | Rôle `AGENT` et station active obligatoires à l'inscription ; le même rattachement s'applique aux agents créés par l'administrateur. |
-| Cloisonnement des stations | Chaque administrateur de station ne lit et ne modifie que les données de sa station ; toute action hors de son périmètre est refusée. Le super administrateur couvre tout le réseau. |
-| Compte bloqué | Un compte désactivé par un administrateur ne peut plus se connecter, et ses jetons en cours sont refusés dès la requête suivante. |
-| Lisibilité | Interface sobre noir et blanc, noir adouci en anthracite ; aucun jargon technique ni règle métier affiché côté client. |
+| Montant bloqué | Produit, quantité, prix et montant sont figés à la réservation ; le paiement reprend le montant de la réservation |
+| Paiement | Effectué à la réservation, avant le retrait (Mobile Money simulé en version 1.3) |
+| Disponibilité | Déclarée par l'agent de station, horodatée à chaque mise à jour |
+| Expiration | Réservation non retirée à l'heure d'arrivée plus 30 minutes : expirée, quantité libérée |
+| Non-présentation | Pénalité de 10 % du montant (minimum 500, maximum 3 000 FCFA) versée à la station ; le reste est crédité au portefeuille |
+| Portefeuille | Jamais négatif, crédit utilisable pour réserver ; remboursement manuel par le super administrateur |
+| Anti-abus | Deux réservations actives au maximum par client |
+| Recherche et zone | Rayon de 10 à 100 km ou toutes les stations ; recherche par nom toutes zones ; repli automatique sur toutes les stations |
+| Inscription publique | Comptes `CLIENT` uniquement ; tout autre rôle refusé avec `403 AGENT_SELF_REGISTRATION_DISABLED` |
+| Création des agents | Réservée à l'administrateur de station (`POST /admin/agents`) ; le super administrateur reçoit `403` |
+| Engins | Types fermés (`MOTO`, `TRICYCLE`, `VOITURE`, `PICKUP`, `CAMION`, `JERRICAN`, `AUTRE`), description libre, copie sur la réservation, repli sur l'engin du profil |
+| Cloisonnement des stations | L'administrateur de station ne lit et ne modifie que les données de sa station ; toute action hors périmètre renvoie `403` |
+| Compte bloqué | Un compte désactivé perd l'accès dès la requête suivante, même avec un jeton encore valide |
+| Lisibilité | Interface sobre noir et blanc, noir adouci en anthracite ; pas de jargon technique inutile dans l'interface |
 
-## 8. Hors périmètre de la version 1
+## 9. Hors périmètre de la version 1.3
 
-Paiement réel en production, retrait automatique vers Mobile Money, capteurs de cuve, navigation vocale, version iOS si le temps manque, multi-pays.
+Paiement Mobile Money réel, envoi réel des SMS et notifications push, retrait
+automatique des remboursements, capteurs de cuve, navigation vocale, version iOS,
+multi-devises, multi-pays.
 
-## 9. Découpage en lots
+## 10. Vérifications
 
-| Lot | Contenu |
-|---|---|
-| 1 | Socle : API, base de données, authentification, rôles, jeu de données |
-| 2 | Carte, stations, disponibilité, mode agent |
-| 3 | Réservation, paiement simulé, QR code, expiration, wallet |
-| 4 | Tableau de bord web, notifications, tests, documentation |
-
-## 10. À valider par le groupe
-
-- Taux et plafonds de la pénalité.
-- Délai de grâce après l'heure d'arrivée (30 minutes proposées).
-- Nom du projet et identité visuelle.
-- Android uniquement ou Android et iOS.
-- Répartition des lots entre les membres.
+- Compilation de l'API, analyse statique Flutter et builds web réussis.
+- Tests API : `scripts/smoke.mjs`, `scripts/vehicules-test.mjs` (18 contrôles),
+  `scripts/test-expiry.mjs`.
+- Contrôles de bout en bout du tableau de bord et de l'application mobile dans un
+  navigateur headless (parcours client, agent, super administrateur et
+  administrateur de station).

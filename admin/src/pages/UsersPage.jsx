@@ -14,7 +14,17 @@ import {
   StatusBadge,
   toneForReservation,
 } from '../components.jsx';
-import { RESERVATION_STATUS, ROLE_LABELS, downloadCsv, fmtDate, fmtDateTime, fmtFcfa, fmtNumber } from '../format.js';
+import {
+  RESERVATION_STATUS,
+  ROLE_LABELS,
+  VEHICLE_TYPE_LABELS,
+  downloadCsv,
+  fmtDate,
+  fmtDateTime,
+  fmtFcfa,
+  fmtNumber,
+  vehicleSummary,
+} from '../format.js';
 
 const ROLE_OPTIONS = [
   ['', 'Tous les rôles'],
@@ -94,6 +104,8 @@ export default function UsersPage({ user }) {
     email: '',
     stationId: '',
     password: '',
+    vehicleType: '',
+    vehicleLabel: '',
   });
 
   const [confirm, setConfirm] = useState(null); // { target, nextActive }
@@ -231,6 +243,8 @@ export default function UsersPage({ user }) {
         email: form.email.trim() || undefined,
         stationId: form.role === 'STATION_ADMIN' ? form.stationId : undefined,
         password: form.password || undefined,
+        vehicleType: form.role === 'CLIENT' && form.vehicleType ? form.vehicleType : undefined,
+        vehicleLabel: form.role === 'CLIENT' && form.vehicleLabel.trim() ? form.vehicleLabel.trim() : undefined,
       });
       setCreateOpen(false);
       setCreatedInfo({
@@ -238,7 +252,7 @@ export default function UsersPage({ user }) {
         password: form.password || 'Passer123',
         role: form.role,
       });
-      setForm((prev) => ({ ...prev, fullName: '', phone: '+229', email: '', password: '' }));
+      setForm((prev) => ({ ...prev, fullName: '', phone: '+229', email: '', password: '', vehicleType: '', vehicleLabel: '' }));
       setPage(1);
       load();
     } catch (err) {
@@ -262,6 +276,8 @@ export default function UsersPage({ user }) {
         { key: 'phone', label: 'Téléphone' },
         { key: 'email', label: 'E-mail' },
         { key: 'roleLabel', label: 'Rôle' },
+        { key: 'vehicleTypeLabel', label: "Type d'engin" },
+        { key: 'vehicleLabel', label: "Engin (description)" },
         { key: 'stationName', label: 'Station' },
         { key: 'walletBalance', label: 'Portefeuille (FCFA)' },
         { key: 'reservationsCount', label: 'Réservations' },
@@ -274,6 +290,8 @@ export default function UsersPage({ user }) {
         rows.map((item) => ({
           ...item,
           roleLabel: ROLE_LABELS[item.role] || item.role,
+          vehicleTypeLabel: item.vehicleType ? VEHICLE_TYPE_LABELS[item.vehicleType] || item.vehicleType : '',
+          vehicleLabel: item.role === 'CLIENT' ? item.vehicleLabel || '' : '',
           statusLabel: item.isActive ? 'Actif' : 'Bloqué',
           createdLabel: fmtDateTime(item.createdAt),
         })),
@@ -441,6 +459,7 @@ export default function UsersPage({ user }) {
                     <th>Utilisateur</th>
                     <th>Téléphone</th>
                     <th>Rôle</th>
+                    <th>Engin</th>
                     <th>Station</th>
                     <th className="num">Portefeuille</th>
                     <th className="num">Réservations</th>
@@ -467,7 +486,12 @@ export default function UsersPage({ user }) {
                       <td>
                         <StatusBadge label={ROLE_LABELS[item.role] || item.role} tone={roleTone(item.role)} />
                       </td>
-                      <td>{item.stationName || <span className="muted">—</span>}</td>
+                      <td className="nowrap">
+                        {item.role === 'CLIENT' && (item.vehicleType || item.vehicleLabel)
+                          ? vehicleSummary(item.vehicleType, item.vehicleLabel)
+                          : <span className="muted">—</span>}
+                      </td>
+                      <td>{item.stationName || <span className="muted">-</span>}</td>
                       <td className="num nowrap">{fmtFcfa(item.walletBalance)}</td>
                       <td className="num">{item.reservationsCount}</td>
                       <td>
@@ -567,6 +591,34 @@ export default function UsersPage({ user }) {
                 disabled={createBusy}
               />
             </Field>
+            {form.role === 'CLIENT' ? (
+              <>
+                <Field label="Engin du client (facultatif)" hint="Le client pourra le modifier depuis son profil mobile.">
+                  <select
+                    className="select"
+                    value={form.vehicleType}
+                    onChange={(event) => setForm((prev) => ({ ...prev, vehicleType: event.target.value, vehicleLabel: event.target.value ? prev.vehicleLabel : '' }))}
+                    disabled={createBusy}
+                  >
+                    <option value="">Non renseigné</option>
+                    {Object.entries(VEHICLE_TYPE_LABELS).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Modèle ou description (facultatif)">
+                  <input
+                    className="input"
+                    value={form.vehicleLabel}
+                    onChange={(event) => setForm((prev) => ({ ...prev, vehicleLabel: event.target.value }))}
+                    placeholder="Ex. : Toyota Corolla — 1234 AB"
+                    disabled={createBusy || !form.vehicleType}
+                  />
+                </Field>
+              </>
+            ) : null}
             {form.role === 'STATION_ADMIN' ? (
               <Field label="Station gérée *" wide hint="Cet administrateur ne verra que l’activité de cette station.">
                 <select
@@ -631,6 +683,13 @@ export default function UsersPage({ user }) {
                   <StatusBadge label={detail.isActive ? 'Actif' : 'Bloqué'} tone={detail.isActive ? 'success' : 'dashed'} />
                 </Detail>
                 <Detail label="Compte créé le">{fmtDateTime(detail.createdAt)}</Detail>
+                {detail.role === 'CLIENT' ? (
+                  <Detail label="Engin">
+                    {detail.vehicleType || detail.vehicleLabel
+                      ? vehicleSummary(detail.vehicleType, detail.vehicleLabel)
+                      : 'Non renseigné'}
+                  </Detail>
+                ) : null}
                 {detail.stationName ? <Detail label="Station">{detail.stationName}{detail.stationCity ? ` · ${detail.stationCity}` : ''}</Detail> : null}
               </div>
 

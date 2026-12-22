@@ -1,10 +1,11 @@
-# Rapport de projet — Plateforme Stations Carburant
+# Rapport de projet — Karbur
 
-**Version 1.2 — 22 décembre 2026 — document de travail du groupe**
+**Version 1.3 — 22 décembre 2026 — document de travail du groupe 7**
 
-Ce rapport présente le contexte du projet, le fonctionnement des applications,
-l'architecture technique, les vérifications réalisées et le test de sécurité mené
-avec l'outil Strix sur une copie jetable. Il est versionné dans le dépôt.
+Ce rapport présente le contexte du projet, l'organisation de l'équipe, le
+fonctionnement des applications, l'architecture technique, les évolutions de la
+version 1.3, les vérifications réalisées et le test de sécurité mené avec l'outil
+Strix sur une copie jetable. Il est versionné dans le dépôt unique du projet.
 
 ## Sommaire
 
@@ -23,63 +24,78 @@ avec l'outil Strix sur une copie jetable. Il est versionné dans le dépôt.
 
 ## 1. Contexte et objectif
 
-Le projet consiste à concevoir et réaliser une plateforme mobile de gestion des
-disponibilités et des réservations de produits pétroliers. Un automobiliste doit
-pouvoir trouver une station, connaître la disponibilité réelle des produits,
-réserver une quantité à un prix bloqué, payer par Mobile Money (simulé en version 1)
-et retirer sa commande sur place avec un QR code. L'agent de station tient à jour la
-disponibilité et valide les retraits. Un super administrateur pilote l'ensemble du
-réseau depuis un tableau de bord web, et chaque station peut avoir son propre
-administrateur, qui ne voit que l'activité de sa station.
+**Karbur** est une plateforme mobile de gestion des disponibilités et des
+réservations de produits pétroliers, dont la promesse tient en une phrase :
+« Le plein, sans attente. » Un automobiliste trouve une station-service proche,
+connaît la disponibilité réelle des produits, réserve une quantité à un prix
+bloqué, paie par Mobile Money (simulé en version 1.3) et retire sa commande sur
+place avec un QR code. L'agent de station tient à jour la disponibilité, le prix
+et le stock réservable, puis valide les retraits. Un super administrateur pilote
+l'ensemble du réseau depuis un tableau de bord web, et chaque station peut avoir
+son propre administrateur, qui ne voit que l'activité de sa station.
+
+La version 1.3 apporte l'identité **Karbur** (logo goutte et repère de station,
+palette sauge et vert profond), une page d'accueil publique soignée commune au
+mobile et au web, les **engins du client** (de l'inscription au retrait), la
+création des agents réservée à l'administrateur de station et un tableau de bord
+réorganisé. Le dépôt est désormais **unique** : API, application mobile,
+tableau de bord et documentation vivent dans le même dépôt Git.
 
 Le jeu de démonstration couvre le Bénin : six stations (Cotonou Centre, Akpakpa,
 Fidjrossè, Calavi, Porto-Novo, Bohicon), trois produits (Essence, Gasoil, Gaz
-domestique), sept comptes et deux réservations.
+domestique), sept comptes et deux réservations. Les deux clients de démonstration
+portent un engin : **Voiture - Toyota Corolla** pour Client Demo et
+**Moto - Zémidjan** pour Awa Soglo.
 
 Trois interfaces reposent sur une API unique :
 
 | Interface | Technologie | Public |
 |---|---|---|
-| Application mobile | Flutter (Android, web) | Client, agent de station (et renvoi des administrateurs vers le web) |
+| Application mobile | Flutter (Android, web) | Client, agent de station (les administrateurs sont renvoyés vers le web) |
 | Tableau de bord web | React 18, Vite 6, CSS sobre | Super administrateur et administrateur de station |
 | API REST | NestJS 11, Prisma 6, SQLite en développement (PostgreSQL visé en production) | Les trois interfaces et les partenaires |
 
 ## 2. Organisation du groupe
 
-Les noms et prénoms seront complétés dès leur transmission par le groupe.
+Le projet a été mené par le **groupe 7**, réparti en deux groupes de travail
+complémentaires. Chaque membre a contribué au code, aux tests et à la
+documentation de son périmètre.
 
 ### Groupe Frontend (application mobile et tableau de bord)
 
 | Nom et prénom | Rôle | Périmètre |
 |---|---|---|
-| À compléter | Développement mobile | Écrans client et agent, page d'accueil, carte, réservation, QR code |
-| À compléter | Développement web | Tableau de bord administrateur, gestion des utilisateurs |
-| À compléter | Design et documentation | Thème sobre noir et blanc, guides, fiches et rapport |
+| HOUNNOU Déo-Gratias | Front-end administration | Tableau de bord React : tableau de bord à cinq cartes, pages Utilisateurs, Agents et Réservations avec la colonne Engin, landing publique web Karbur |
+| NACHIROU Rayane | Front-end session usager | Application Flutter : page d'accueil publique Karbur, carte et réservation, engins du profil et de la réservation, espace agent |
 
-### Groupe Backend (API et base de données)
+### Groupe Backend, données et pilotage (API et base de données)
 
 | Nom et prénom | Rôle | Périmètre |
 |---|---|---|
-| À compléter | Développement API | Modules NestJS, règles métier, contrat OpenAPI |
-| À compléter | Données et sécurité | Schéma Prisma, cloisonnement par station, jeu de démonstration, contrôles des rôles |
+| ADOUNSI Emmanuel | Coordination et back-end des rôles | Pilotage du projet, modèle multi-tenant et rôles, cloisonnement par station, revue des livrables |
+| MAHUGBE Obèdine | Base de données et cycle de vie du compte | Schéma Prisma, champs et types d'engins, jeu de démonstration, inscription et gestion des comptes |
+| NOUHOEFLIN Franck | Back-end utilisateurs et authentification | API NestJS : authentification, jetons, comptes et engins, contrat OpenAPI, scripts de vérification |
 
 ## 3. Architecture générale
 
-Le dépôt est séparé en deux livrables Git : le dépôt **frontend** (application
-mobile, tableau de bord, documentation, captures et présent rapport) et le dépôt
-**backend** (API et base de données).
+Le projet tient dans **un dépôt Git unique** (`TP_Stations_Carburant/`) qui
+regroupe l'API, l'application mobile, le tableau de bord, la documentation et le
+présent rapport. L'historique de l'API a été conservé et fusionné dans le dépôt
+racine (fusion de type *subtree*), afin que le professeur reçoive un seul dépôt
+et un seul historique de commits.
 
-```mermaid
-flowchart LR
-    C[Client<br/>mobile Flutter] -->|HTTPS JSON<br/>/api/v1| API[API REST NestJS]
-    A[Agent de station<br/>mobile Flutter] -->|HTTPS JSON<br/>/api/v1| API
-    W[Super administrateur<br/>tableau de bord React] -->|HTTPS JSON<br/>/api/v1| API
-    W2[Administrateur de station<br/>tableau de bord React] -->|HTTPS JSON<br/>/api/v1| API
-    P[Partenaire<br/>clé X-API-Key] -->|GET /public/stations| API
-    API --> DB[(Base de données<br/>SQLite en dev<br/>PostgreSQL en prod)]
-    API --> T[Planificateur<br/>expiration toutes les 30 s]
-    API --> PAY[Prestataire Mobile Money<br/>simulé en version 1]
+```text
+TP_Stations_Carburant/
+├── api/        API REST NestJS, schéma Prisma, seed, contrat OpenAPI, Postman, tests
+├── mobile/     Application Flutter (client, agent, page d'accueil publique, engins)
+├── admin/      Tableau de bord React (landing publique, connexion, espace admin)
+├── docs/       Fiche, spécification API, guide, diagrammes et captures
+├── Livraison/  Rapport final PDF et DOCX, lettre d'envoi et archives
+├── README.md   Installation, comptes de démonstration, parcours conseillé
+└── RAPPORT.md  Présent rapport (décliné en .docx et .pdf)
 ```
+
+![Architecture générale de Karbur : interfaces, API REST, base de données et acteurs externes](docs/diagrammes/architecture.png)
 
 ### 3.1 Stack technique
 
@@ -88,145 +104,175 @@ flowchart LR
 | API | NestJS 11, Prisma 6, SQLite (PostgreSQL visé en production), Swagger UI | `api/` |
 | Mobile | Flutter, Provider, `http`, `shared_preferences`, `flutter_map`, `latlong2`, `geolocator`, `url_launcher`, `qr_flutter`, `mobile_scanner`, `intl` | `mobile/` |
 | Administration | React 18, Vite 6, CSS monochrome sans bibliothèque de composants | `admin/` |
-| Documentation | Markdown, génération DOCX (python-docx) et PDF | `docs/`, `RAPPORT.md` |
+| Identité visuelle | Logo goutte et repère de station, icônes Android et web générées (Python/PIL) | `docs/tools/generer_identite.py`, `docs/logo-karbur.png` |
+| Documentation | Markdown, génération DOCX (python-docx) et PDF, diagrammes SVG/PNG | `docs/`, `RAPPORT.md` |
 
 ### 3.2 Principes
 
 - **API unique** : toutes les règles métier (montants, quantités, expiration,
-  pénalités, portée des administrateurs) sont calculées côté serveur ; les clients
-  n'en portent aucune.
+  pénalités, portée des administrateurs, validation des engins) sont calculées
+  côté serveur ; les clients n'en portent aucune.
 - **Contrat d'abord** : le contrat `api/openapi.yaml` (OpenAPI 3.0.3) décrit
-  39 chemins, 46 opérations et 46 schémas. Il est servi avec Swagger UI sur `/docs` ;
-  la collection Postman `api/postman_collection.json` est générée depuis ce contrat
-  (46 requêtes).
-- **Authentification** : jeton d'accès JWT d'une heure et jeton de renouvellement de
-  trente jours ; contrôle des rôles (`CLIENT`, `AGENT`, `STATION_ADMIN`, `ADMIN`) et
-  des ressources propres à chaque utilisateur. Le serveur relit le compte en base à
-  chaque requête : un compte bloqué perd immédiatement l'accès, même avec un jeton
-  encore valide, et un changement de rôle ou de station s'applique aussitôt.
-- **Cloisonnement par station** : chaque administrateur de station est rattaché à une
-  seule station ; toutes ses lectures et écritures sont filtrées côté serveur sur
-  cette station. Toute action hors périmètre est refusée.
-- **Traçabilité** : les actions sensibles (création de station, d'agent, de compte,
-  blocage, remboursement, réservation, paiement) sont inscrites au journal d'audit
-  avec leur auteur.
+  **38 chemins, 45 opérations et 46 schémas**. Il est servi avec Swagger UI sur
+  `/docs` ; la collection Postman `api/postman_collection.json` est générée depuis
+  ce contrat (12 dossiers, **45 requêtes**).
+- **Authentification** : jeton d'accès JWT d'une heure et jeton de renouvellement
+  de trente jours ; contrôle des rôles (`CLIENT`, `AGENT`, `STATION_ADMIN`,
+  `ADMIN`) et des ressources propres à chaque utilisateur. Le serveur relit le
+  compte en base à chaque requête : un compte bloqué perd immédiatement l'accès,
+  même avec un jeton encore valide, et un changement de rôle ou de station
+  s'applique aussitôt.
+- **Cloisonnement par station** : chaque administrateur de station est rattaché à
+  une seule station ; toutes ses lectures et écritures sont filtrées côté serveur
+  sur cette station. Toute action hors périmètre est refusée (`403`).
+- **Création des comptes maîtrisée** : l'inscription publique (mobile ou API) ne
+  crée que des comptes `CLIENT` ; un rôle autre que `CLIENT` est refusé avec
+  l'erreur `403 AGENT_SELF_REGISTRATION_DISABLED`. L'ancienne route
+  `GET /auth/stations`, qui servait à choisir sa station à l'inscription d'un
+  agent, a été retirée (réponse `404`). Seul l'administrateur de station crée les
+  agents de sa station (`POST /admin/agents`), le super administrateur créant les
+  administrateurs de station et les clients.
+- **Traçabilité** : les actions sensibles (création de station, d'agent, de
+  compte, blocage, remboursement, réservation, paiement) sont inscrites au journal
+  d'audit avec leur auteur.
 
 ### 3.3 Modèle de données
 
 | Entité | Rôle |
 |---|---|
-| `User` | Compte : rôle, téléphone, station de rattachement éventuelle, véhicule (facultatif), état actif, portefeuille |
+| `User` | Compte : rôle, téléphone, station de rattachement éventuelle, **engin (vehicleType, vehicleLabel)**, état actif, portefeuille |
 | `Station` | Station-service : nom, marque, adresse, ville, quartier, coordonnées, horaires, services, état |
 | `Product` | Produit vendu : code, nom, unité, prix courant |
 | `StationProduct` | Prix, disponibilité et stock réservable d'un produit dans une station |
-| `Reservation` | Réservation : référence, quantité, prix unitaire figé, montant, statut, créneau, échéance, QR, pénalité |
+| `Reservation` | Réservation : référence, quantité, prix unitaire figé, montant, statut, créneau, échéance, QR, pénalité, **copie de l'engin (vehicleType, vehicleLabel)** |
 | `Payment` | Paiement Mobile Money d'une réservation, avec clé d'idempotence |
 | `Wallet`, `WalletTransaction` | Portefeuille du client et mouvements (crédits, débits) |
 | `RefundRequest` | Demande de remboursement manuel examinée par le super administrateur |
 | `Favorite`, `Report`, `Device`, `OtpCode` | Favoris, signalements, appareils de notification, codes à usage unique |
 | `AuditLog` | Journal des actions sensibles avec auteur et détails |
 
+Les champs d'engin sont portés par le compte (`User`) et copiés sur la
+réservation au moment de sa création (*snapshot*). Si le client ne précise pas
+d'engin lors de la réservation, le serveur reprend celui de son profil.
+
+![Modèle de données Karbur : entités Prisma, champs d'engin et relations](docs/diagrammes/modele-donnees.png)
+
+### 3.4 Diagramme de cas d'utilisation
+
+![Diagramme de cas d'utilisation de Karbur](docs/diagrammes/cas-utilisation.png)
+
+Le diagramme ci-dessus présente les acteurs humains (client, agent de station,
+administrateur de station, super administrateur) et leurs actions dans le
+système Karbur, ainsi que les acteurs secondaires (prestataire Mobile Money,
+partenaires, planificateur interne).
+
+Lecture des cas principaux :
+
+- **Client** : s'inscrire (compte client uniquement, avec engin facultatif), se
+  connecter, renseigner son engin dans son profil, consulter les stations et
+  disponibilités, réserver un carburant, payer par Mobile Money, présenter son
+  QR code de retrait, demander un remboursement.
+- **Agent de station** : mettre à jour la disponibilité, le prix et le stock,
+  consulter les réservations de sa station, valider un retrait par scan du QR
+  code, refuser une réservation.
+- **Administrateur de station** : consulter l'activité de sa station, gérer les
+  produits de sa station, **créer les agents de sa station**, bloquer ou réactiver
+  un client de sa station.
+- **Super administrateur** : gérer les stations du réseau, créer les
+  administrateurs de station, créer et gérer tous les comptes, réinitialiser un
+  mot de passe, traiter les remboursements, consulter le journal d'audit, les
+  statistiques et les agents du réseau.
+
+### 3.5 Comptes et droits
+
+Un compte porte un rôle unique. Les comptes agents et administrateurs ne se
+créent jamais par auto-inscription publique.
+
+![Création des comptes et droits dans Karbur](docs/diagrammes/comptes-et-droits.png)
+
+| Rôle | Création | Droits principaux |
+|---|---|---|
+| Client (`CLIENT`) | Auto-inscription publique (mobile ou API) avec engin facultatif, ou création par le super administrateur | Réserver, payer, présenter son QR code, gérer son portefeuille, renseigner son engin |
+| Agent (`AGENT`) | **Uniquement par l'administrateur de sa station** (application mobile, mode agent) | Mettre à jour disponibilité, prix et stock de sa station, valider ou refuser un retrait |
+| Administrateur de station (`STATION_ADMIN`) | **Uniquement par le super administrateur** (tableau de bord web), avec station obligatoire | Gérer les produits et les agents de sa station, bloquer ou réactiver ses clients, consulter l'activité de sa station uniquement |
+| Super administrateur (`ADMIN`) | Compte initial du réseau | Gérer tout le réseau, créer les administrateurs de station et les clients, traiter les remboursements, consulter l'audit et les statistiques ; ne crée pas d'agent |
+
 ## 4. Fonctionnement de l'application mobile
 
-### 4.1 Page d'accueil, connexion et inscription
+### 4.1 Page d'accueil publique Karbur
 
-Au lancement, l'application affiche une **page d'accueil publique** : trois photos
-réelles de stations-service du Bénin défilent automatiquement en arrière-plan
-(changement toutes les six secondes, effet de zoom lent, dégradé de lisibilité,
-indicateurs cliquables, légende et crédit photo). Elle présente le service en trois
-points et propose deux boutons : « Se connecter » et « Créer un compte ». Un retour
-ramène à cette page, et la déconnexion y revient également.
+Au lancement, l'application affiche une **page d'accueil publique** entièrement
+repensée pour Karbur : logo goutte et repère de station, badge « Bénin »,
+accroche « Le plein, sans attente. », présentation en trois points (stations
+proches et disponibilités à jour, prix affichés à l'avance, retrait par QR code)
+et deux boutons, **« Se connecter »** et **« Créer un compte »**. Trois photos
+réelles de stations-service du Bénin défilent en arrière-plan (changement toutes
+les six secondes, effet de zoom lent, dégradé vert profond pour la lisibilité,
+indicateurs cliquables et légende). Aucun crédit photo n'est affiché dans
+l'interface ; les crédits restent consignés dans
+`mobile/assets/welcome/CREDITS.txt`. Un retour depuis la connexion ou
+l'inscription, comme la déconnexion, ramène à cette page.
 
-Photos : Wikimedia Commons, auteur Alex Ahdn, licence CC BY-SA 4.0 (crédit affiché
-sur la page et repris dans `mobile/assets/welcome/CREDITS.txt`).
+![Page d'accueil publique Karbur sur mobile](docs/captures/accueil-mobile.png)
 
-L'écran de connexion accepte le téléphone et le mot de passe, ou un code OTP reçu
-par SMS. La création de compte propose deux types : **Client** ou **Agent de
-station**. Pour un agent, le choix de la station de rattachement est obligatoire ;
-la liste des stations actives est fournie par l'API (`GET /auth/stations`) et le
-compte créé est lié à la station choisie (`role=AGENT`, `stationId`). L'agent
-retrouve ensuite cet espace dès la connexion. Un compte administrateur (super
-administrateur ou administrateur de station) qui se connecte sur mobile reçoit un
-message l'invitant à utiliser le tableau de bord web.
+### 4.2 Connexion et inscription
 
-Les comptes administrateur de station ne se créent pas depuis le mobile : ils sont
-créés par le super administrateur depuis le tableau de bord web (voir 5.2).
+L'écran de connexion reprend le logo et le nom Karbur, avec la promesse « Le
+carburant, réservé et retiré sans attente ». Il accepte le téléphone et le mot
+de passe, ou un code OTP reçu par SMS. La création de compte est désormais
+réservée aux **clients** : le formulaire « Rejoignez Karbur » ne propose plus de
+choix de rôle ni de station. Il comporte le nom complet, le téléphone, le mot de
+passe, puis un bloc facultatif **« Votre engin principal »** (type d'engin et
+description libre). Un message explique que les comptes agents et administrateurs
+sont créés par l'administration de leur station. Un compte administrateur qui se
+connecte sur mobile reçoit un message l'invitant à utiliser le tableau de bord
+web.
 
-```mermaid
-sequenceDiagram
-    participant U as Utilisateur mobile
-    participant M as Application Flutter
-    participant A as API NestJS
-    U->>M: Créer un compte
-    M->>A: GET /auth/stations
-    A-->>M: Stations actives
-    U->>M: Type « Agent de station » et station choisie
-    M->>A: POST /auth/register (role=AGENT, stationId)
-    A->>A: Vérifie la station active
-    A-->>M: Compte créé (role=AGENT, stationId)
-    M-->>U: Espace agent — Ma station
-```
+![Inscription d'un client Karbur avec engin facultatif](docs/captures/inscription-mobile.png)
 
-### 4.2 Carte, zone et recherche par nom
+Un compte agent est créé par l'administrateur de sa station, depuis l'espace
+« Agents » du tableau de bord ou de l'application en mode agent : le nouvel agent
+reçoit ses identifiants et se connecte ensuite sur l'application mobile.
 
-- La carte affiche les stations autour de la position du client, la liste triée par
-  distance et le cercle de la zone de recherche.
-- Une pastille indique la zone active (« Zone : 60 km autour de vous » par défaut).
-  Le choix du rayon propose 10, 30, 60 ou 100 km autour de la position, ou
-  « Toutes les stations » sans limite.
+### 4.3 Carte, zone et recherche par nom
+
+- La carte affiche les stations autour de la position du client, la liste triée
+  par distance et le cercle de la zone de recherche.
+- Une pastille indique la zone active (« Zone : 60 km autour de vous » par
+  défaut). Le choix du rayon propose 10, 30, 60 ou 100 km autour de la position,
+  ou « Toutes les stations » sans limite.
 - Si la position est indisponible ou hors couverture, toutes les stations sont
-  affichées avec leur distance (aucune position par défaut arbitraire). Si la zone
-  choisie ne contient aucune station, l'application bascule automatiquement sur
-  toutes les stations, affiche leurs distances et recadre la carte.
-- La barre de recherche interroge le serveur par nom de station (ou ville, quartier,
-  marque, adresse), toutes zones confondues, puis recentre la carte sur les
-  résultats.
-- Les filtres (produit, disponibilité, prix, horaires) s'appliquent aux résultats et
-  les états vides distinguent une recherche sans résultat d'un filtre trop
+  affichées avec leur distance. Si la zone choisie ne contient aucune station,
+  l'application bascule automatiquement sur toutes les stations, affiche leurs
+  distances et recadre la carte.
+- La barre de recherche interroge le serveur par nom de station (ou ville,
+  quartier, marque, adresse), toutes zones confondues, puis recentre la carte sur
+  les résultats.
+- Les filtres (produit, disponibilité, prix, horaires) s'appliquent aux résultats
+  et les états vides distinguent une recherche sans résultat d'un filtre trop
   restrictif.
 
-```mermaid
-flowchart TD
-    D[Ouverture de la carte] --> G{Position disponible ?}
-    G -->|Oui| Z[Zone autour de la position<br/>60 km par défaut]
-    G -->|Non| F[Toutes les stations<br/>aucune position requise]
-    Z --> R{Résultats dans la zone ?}
-    F --> R
-    R -->|Oui| L[Stations triées par distance<br/>cercle visible sur la carte]
-    R -->|Non| T[Toutes les stations<br/>message explicite et recentrage]
-    L --> Q[Recherche par nom toutes zones]
-    T --> Q
-    Q -->|Résultats| S[Résultats de la recherche<br/>carte recentrée]
-    Q -->|Aucun| V[Message « aucun résultat »<br/>bouton effacer]
-```
+![Carte client Karbur : zone de 60 km, stations et disponibilités](docs/captures/carte-client.png)
 
-### 4.3 Fiche station, réservation, paiement et retrait
+### 4.4 Fiche station, réservation, paiement et retrait
 
 La fiche d'une station présente l'adresse, les horaires, les services et, pour
-chaque produit, le prix au litre, la disponibilité et l'heure de mise à jour. Elle
-donne accès à l'itinéraire, à l'appel de la station, aux favoris et au signalement
-d'une information erronée. Le client choisit ensuite la quantité et le créneau de
-retrait, vérifie le récapitulatif puis paie par Mobile Money (simulé en version 1).
+chaque produit, le prix au litre, la disponibilité et l'heure de mise à jour.
+Elle donne accès à l'itinéraire, à l'appel de la station, aux favoris et au
+signalement d'une information erronée.
 
-```mermaid
-sequenceDiagram
-    participant C as Client (mobile)
-    participant A as API NestJS
-    participant P as Paiement Mobile Money (simulé)
-    participant G as Agent (mobile)
-    C->>A: POST /reservations (Idempotency-Key)
-    A->>A: Fige le prix, calcule le montant, vérifie la quantité
-    A-->>C: Réservation PENDING_PAYMENT
-    C->>A: POST /payments (Idempotency-Key)
-    A->>P: Initiation du paiement
-    P->>A: POST /payments/webhook (signé)
-    A->>A: Réservation CONFIRMED, quantité décrémentée
-    A-->>C: QR code de retrait
-    G->>A: POST /reservations/{id}/validate (jeton QR)
-    A->>A: Contrôle montant, quantité et date limite
-    A-->>G: Réservation COMPLETED
-    Note over A: Toutes les 30 s : une réservation payée non retirée<br/>après l'heure d'arrivée + 30 min passe en EXPIRED ;<br/>pénalité de 10 % (500 à 3 000 FCFA) à la station,<br/>le reste est crédité au portefeuille du client.
-```
+Lors d'une réservation, le client choisit la quantité et le créneau de retrait,
+puis précise le bloc **« Engin concerné »** : le type est obligatoire pour
+valider (le libellé reste facultatif) et le type du profil est proposé par
+défaut. Le récapitulatif affiche l'engin retenu sous la forme
+« Voiture - Toyota Corolla ». Le client paie ensuite par Mobile Money (simulé en
+version 1.3) et présente son QR code à l'agent.
+
+![Réservation Karbur : engin du profil repris par défaut](docs/captures/reservation-engin.png)
+
+![Détail d'une réservation Karbur : QR code de retrait et engin concerné](docs/captures/reservation-detail.png)
+
+![Parcours d'une réservation Karbur, de la recherche de la station au retrait](docs/diagrammes/parcours-reservation.png)
 
 Règles principales appliquées par le serveur :
 
@@ -234,204 +280,251 @@ Règles principales appliquées par le serveur :
 - paiement du montant exact de la réservation, sans montant transmis par le client ;
 - quantité décrémentée de façon atomique ;
 - deux réservations actives au maximum par client ;
-- portefeuille jamais négatif, crédité en cas d'annulation ou de refus par l'agent,
-  et alimenté par le reste du montant en cas de non-présentation ; les demandes de
-  remboursement vers Mobile Money sont traitées manuellement par le super
-  administrateur (en cas de refus, le montant est restitué au portefeuille) ;
+- portefeuille jamais négatif, crédité en cas d'annulation ou de refus par
+  l'agent, et alimenté par le reste du montant en cas de non-présentation ; les
+  demandes de remboursement vers Mobile Money sont traitées manuellement par le
+  super administrateur (en cas de refus, le montant est restitué au portefeuille) ;
 - chaque réservation suit la trajectoire `PENDING_PAYMENT` → `CONFIRMED` →
   `COMPLETED`, avec les branches `CANCELLED`, `EXPIRED` et `FAILED`.
 
-Le profil du client permet de renseigner un véhicule (champ facultatif, texte
-libre) en plus du nom et de l'e-mail. Le type d'engin n'est pas encore demandé à
-l'inscription ni lors de la réservation : cette piste est étudiée en perspective
-(voir section 11).
+### 4.5 Les engins du client
 
-### 4.4 Mode agent de station
+Le client décrit son engin avec deux champs : le **type d'engin** (liste fermée)
+et une **description libre** (marque, modèle, couleur, plaque). Les sept types
+reconnus par la plateforme sont les suivants :
+
+| Code API | Libellé affiché | Exemple d'usage |
+|---|---|---|
+| `MOTO` | Moto | Zémidjan, deux-roues |
+| `TRICYCLE` | Tricycle | Tricycle motorisé |
+| `VOITURE` | Voiture | Citadine, berline |
+| `PICKUP` | Pick-up | Pick-up, 4x4 |
+| `CAMION` | Camion | Camion, poids lourd |
+| `JERRICAN` | Jerricans | Jerricans et bidons |
+| `AUTRE` | Autre engin | Autre cas |
+
+Le libellé composé est construit par une fonction commune aux deux clients :
+« Type - description » (par exemple « Moto - Zémidjan » ou « Voiture - Toyota
+Corolla »), ou « Non renseigné » si le type manque.
+
+- **Inscription** : l'engin principal est facultatif mais proposé dès la création
+  du compte (type et description).
+- **Profil** : la fiche affiche l'engin (« Engin : Voiture - Toyota Corolla ») et
+  le bouton « Modifier mes informations » ouvre le formulaire « Votre engin »
+  pour changer le type, la description ou retirer l'engin. L'ancien champ texte
+  libre « véhicule » est remplacé par ces deux champs.
+- **Réservation** : le formulaire reprend l'engin du profil par défaut ; le client
+  peut le changer pour cette réservation (autre véhicule, jerricans, etc.) avec
+  une description libre. Le serveur enregistre une copie de l'engin sur la
+  réservation ; si aucun engin n'est envoyé, il reprend celui du profil.
+- **Affichages** : mobile (récapitulatif de paiement, liste et détail des
+  réservations, écran de succès agent, bon de scan) ; web (tableau de bord,
+  réservations, fiche utilisateur, export CSV des utilisateurs et des
+  réservations).
+
+![Engin du client dans son profil Karbur](docs/captures/profil-engin.png)
+
+![Inscription d'un client et utilisation de son engin dans Karbur](docs/diagrammes/inscription-client-engin.png)
+
+### 4.6 Mode agent de station
 
 L'agent rattaché à une station consulte l'activité de sa station (à retirer, à
 payer, retirées, expirées, montant des retraits validés), met à jour la
 disponibilité, le prix et le stock réservable de chaque produit, retrouve les
-réservations de sa station, valide un retrait par scan du QR code (ou saisie
-manuelle du code) et peut refuser une réservation, ce qui la libère et crédite le
-client sur son portefeuille. Chaque modification est horodatée ; les réservations
-déjà payées conservent le prix figé à leur création.
+réservations de sa station (avec la mention « Engin : ... »), valide un retrait
+par scan du QR code (ou saisie manuelle du code) et peut refuser une réservation,
+ce qui la libère et crédite le client sur son portefeuille. Chaque modification
+est horodatée ; les réservations déjà payées conservent le prix figé à leur
+création.
 
-### 4.5 Gestion des comptes et des accès
-
-| Rôle | Création | Qui peut créer ou modifier |
-|---|---|---|
-| Client | Inscription mobile (auto-inscription) ou création par le super administrateur | Super administrateur pour la création, la réinitialisation du mot de passe et le blocage ; l'administrateur de station peut bloquer ou réactiver les clients ayant réservé chez lui |
-| Agent de station | Inscription mobile avec station obligatoire, ou création par un administrateur | Super administrateur sur tout le réseau ; administrateur de station pour sa propre station |
-| Administrateur de station | **Création par le super administrateur uniquement**, depuis le tableau de bord web, avec station obligatoire | Super administrateur (changement de station, blocage, réinitialisation du mot de passe) |
-| Super administrateur | Compte initial du jeu de démonstration | Ne peut pas se désactiver lui-même ; le dernier super administrateur actif ne peut pas être désactivé |
-
-Un compte bloqué (`isActive=false`) est refusé dès la requête suivante, quelle que
-soit la validité de son jeton : il ne peut plus se connecter, demander un code OTP
-ni renouveler sa session. La réactivation rétablit immédiatement l'accès.
-
-```mermaid
-sequenceDiagram
-    participant SA as Super administrateur (web)
-    participant W as Tableau de bord React
-    participant A as API NestJS
-    participant DB as Base de données
-    participant AN as Administrateur de station (web)
-    SA->>W: Utilisateurs → Nouvel utilisateur
-    SA->>W: Rôle « Administrateur de station », station, nom, téléphone
-    W->>A: POST /admin/users (role=STATION_ADMIN, stationId)
-    A->>A: Contrôle du rôle ADMIN et de la station
-    A->>DB: Création du compte (mot de passe par défaut Passer123)
-    A->>DB: Journal d'audit STATION_ADMIN_CREATE
-    A-->>W: Compte créé
-    W-->>SA: Identifiants à transmettre
-    AN->>A: POST /auth/login (téléphone, mot de passe)
-    A-->>AN: Jeton avec stationId ; l'API limite ensuite /admin/* à cette station
-```
+![Espace agent de station Karbur : activité, produits et disponibilité](docs/captures/agent-station.png)
 
 ## 5. Fonctionnement du tableau de bord administrateur
 
-Le tableau de bord web est réservé aux comptes administrateur et s'adapte au rôle.
-Le rôle et la station éventuelle sont rappelés en bas de la barre latérale.
+### 5.1 Page d'accueil publique web et connexion
 
-### 5.1 Deux profils
+Le tableau de bord s'ouvre désormais sur la **page d'accueil publique Karbur**,
+commune à tous les espaces : navigation collante avec le logo Karbur, héros avec
+photos de stations du Bénin (sans crédit visible), accroche « Le plein, sans
+attente. », carte du parcours client en trois étapes, présentation du service,
+section « Comment ça marche », section « Chaque engin a sa place sur Karbur »
+(illustrations des engins), présentation des espaces client, agent et
+administrateur, appel à l'action et pied de page « Karbur — version 1.3.0 ». Le
+bouton **« Se connecter »** mène à l'écran de connexion Karbur, qui propose un
+retour vers l'accueil ; après connexion, l'administrateur retrouve son espace.
 
-- **Super administrateur** (`ADMIN`) : il voit tout le réseau. Navigation : Tableau de
-  bord, Stations, Utilisateurs, Agents, Réservations, Transactions, Remboursements et
-  Journal d'audit. Lui seul crée les stations, les administrateurs de station, les
-  agents et les clients, réinitialise un mot de passe, change le compte de station
-  d'un agent ou d'un administrateur, traite les remboursements et consulte le
-  journal d'audit.
-- **Administrateur de station** (`STATION_ADMIN`) : rattaché à une station, il ne voit
-  que son activité. Navigation : Tableau de bord, Ma station, Clients, Agents,
-  Réservations et Transactions. Toutes les lectures et écritures sont filtrées côté
-  serveur sur sa station (y compris les statistiques et les listes) ; il peut bloquer
-  ou réactiver un client ayant réservé chez lui, sans pouvoir le créer ni
-  réinitialiser son mot de passe. Les remboursements et le journal d'audit ne lui
-  sont pas accessibles.
+![Page d'accueil publique Karbur sur le web](docs/captures/accueil-web-hero.png)
+
+![Page d'accueil publique Karbur sur mobile web](docs/captures/accueil-web-mobile.png)
+
+![Écran de connexion Karbur du tableau de bord](docs/captures/connexion-admin.png)
+
+### 5.2 Deux profils
+
+- **Super administrateur** (`ADMIN`) : il voit tout le réseau. Navigation :
+  Tableau de bord, Stations, Utilisateurs, Agents, Réservations, Transactions,
+  Remboursements et Journal d'audit. Il crée les stations, les administrateurs de
+  station et les clients, réinitialise un mot de passe, change le compte de
+  station d'un agent ou d'un administrateur, traite les remboursements et
+  consulte le journal d'audit. Sur la page **Agents**, il consulte la liste de
+  tous les agents avec leur station, sans formulaire de création : cette
+  création est réservée aux administrateurs de station.
+- **Administrateur de station** (`STATION_ADMIN`) : rattaché à une station, il ne
+  voit que son activité. Navigation : Tableau de bord, Ma station, Clients,
+  Agents, Réservations et Transactions. Toutes les lectures et écritures sont
+  filtrées côté serveur sur sa station (y compris les statistiques et les
+  listes). Il peut bloquer ou réactiver un client ayant réservé chez lui, sans
+  pouvoir le créer ni réinitialiser son mot de passe. Les remboursements et le
+  journal d'audit ne lui sont pas accessibles. Il est le seul, avec les
+  administrateurs de station, à pouvoir créer les agents de sa station.
 
 | Page | Super administrateur | Administrateur de station |
 |---|---|---|
-| Tableau de bord | 6 cartes : retraits validés, réservations, clients, non-présentations, pénalités perçues, stations actives ; dernières réservations ; demandes de remboursement ; période analysée | 5 cartes : retraits validés, réservations, clients de la station, non-présentations, pénalités perçues ; dernières réservations de la station ; période analysée |
+| Tableau de bord | 5 cartes sur une ligne : retraits validés, réservations, clients, non-présentations, pénalités perçues ; bandeau « Réseau Karbur · N stations actives » ; dernières réservations avec la colonne Engin ; panneau Remboursements affiché seulement s'il y a des demandes en attente ; période analysée en bas | 5 cartes sur une ligne : retraits validés, réservations, clients de la station, non-présentations, pénalités perçues ; dernières réservations de la station avec la colonne Engin ; période analysée en bas |
 | Stations / Ma station | Liste et recherche, création, modification, activation ; produits de chaque station | Fiche de sa station (lecture seule) et gestion des produits (prix, disponibilité, stock réservable) |
-| Utilisateurs / Clients | Tous les comptes : recherche, filtres rôle et statut, export CSV, fiche détaillée, création, blocage/réactivation, réinitialisation du mot de passe, changement de station | Clients ayant réservé dans la station : recherche, fiche, réservations récentes, blocage/réactivation |
-| Agents | Tous les agents avec leur station ; création d'un agent sur tout le réseau | Agents de la station ; création d'un agent rattaché à la station |
-| Réservations | Tout le réseau, filtres statut et station, fiche détaillée, export CSV | Réservations de la station uniquement |
+| Utilisateurs / Clients | Tous les comptes : recherche, filtres rôle et statut, export CSV, fiche détaillée, création (administrateur de station ou client avec engin), blocage/réactivation, réinitialisation du mot de passe, changement de station ; colonne Engin | Clients ayant réservé dans la station : recherche, fiche, réservations récentes avec engin, blocage/réactivation |
+| Agents | Tous les agents avec leur station, avec engin ; lecture seule (pas de création) | Agents de la station ; création d'un agent rattaché à la station (formulaire et encadré explicatif) |
+| Réservations | Tout le réseau, filtres statut et station, colonne Engin, fiche détaillée, export CSV | Réservations de la station uniquement, avec la colonne Engin |
 | Transactions | Paiements sur une période, export CSV | Transactions de la station uniquement |
 | Remboursements | Demandes en attente, traitement manuel (traiter ou refuser) | Non accessible |
 | Journal d'audit | Historique des actions sensibles, export CSV | Non accessible |
 
-### 5.2 Création d'un administrateur de station
+### 5.3 Tableau de bord réorganisé
 
-Le super administrateur ouvre **Utilisateurs**, clique sur **Nouvel utilisateur**,
-choisit le rôle **Administrateur de station**, sélectionne la station de
-rattachement (obligatoire), saisit le nom complet, le téléphone et éventuellement un
-mot de passe (par défaut `Passer123`). Le téléphone doit être unique. La fiche créée
-affiche les identifiants à transmettre à l'administrateur, qui se connecte ensuite
-sur le tableau de bord web avec son téléphone et ce mot de passe. Dans le jeu de
-démonstration, deux administrateurs de station sont déjà fournis :
-`+22997000005` (Station Cotonou Centre) et `+22997000006` (Station Porto-Novo).
+Le tableau de bord a été repris pour être lisible d'un coup d'œil :
 
-### 5.3 Période analysée et tableau de bord
+- **cinq cartes de même taille sur une même ligne** : retraits validés,
+  réservations, clients, non-présentations, pénalités perçues ;
+- la carte « Stations actives » a été retirée ; l'information est rappelée dans
+  le bandeau de bienvenue, sous la forme « Réseau Karbur · N stations actives » ;
+- le panneau **« Demandes de remboursement »** n'est plus affiché lorsqu'il est
+  vide : il n'apparaît que si des demandes sont en attente (`pendingTotal > 0`) ;
+- la hauteur minimale forcée des panneaux a été supprimée, ce qui élimine le
+  grand vide en bas de page ;
+- la colonne **Engin** figure dans les dernières réservations, et le panneau
+  « Période analysée » reste placé en bas de page avec son texte explicatif.
+
+![Tableau de bord du super administrateur Karbur : cinq cartes sur une ligne](docs/captures/admin-tableau-de-bord.png)
+
+![Tableau de bord de l'administrateur de station Karbur](docs/captures/admin-station.png)
+
+### 5.4 Création des comptes
+
+Le super administrateur ouvre **Utilisateurs**, clique sur **Nouvel
+utilisateur** et choisit le rôle **Administrateur de station** (station de
+rattachement obligatoire) ou **Client** (avec engin facultatif). Le téléphone
+doit être unique ; à défaut de mot de passe, `Passer123` est appliqué. La fiche
+créée affiche les identifiants à transmettre. Chaque compte peut ensuite être
+bloqué, réactivé ou modifié ; un client peut être créé avec son engin.
+
+![Page Utilisateurs Karbur : recherche, filtres, rôles et colonne Engin](docs/captures/admin-utilisateurs.png)
+
+![Fiche d'un client Karbur avec son engin](docs/captures/admin-utilisateur-engin.png)
+
+![Page Agents Karbur pour le super administrateur : lecture seule](docs/captures/admin-agents.png)
+
+![Page Agents Karbur pour l'administrateur de station : création d'un agent](docs/captures/admin-agents-station.png)
+
+![Réservations Karbur : colonne Engin et filtres par statut](docs/captures/admin-reservations.png)
+
+![Clients de la station Karbur](docs/captures/admin-clients-station.png)
+
+La page **Agents** s'adapte au rôle : pour le super administrateur, elle est en
+lecture seule (liste des agents du réseau et de leur station) ; pour
+l'administrateur de station, elle affiche le formulaire de création d'un agent
+de sa station, avec un encadré rappelant que seuls les administrateurs de
+station créent leurs agents. Côté API, `POST /admin/agents` renvoie `403` si
+l'acteur n'est pas `STATION_ADMIN`.
+
+### 5.5 Période analysée
 
 Les indicateurs (réservations, retraits validés, non-présentations, pénalités,
-clients, stations actives) sont présentés en cartes. Le filtre de dates a été déplacé
-en bas de page dans un panneau **« Période analysée »** accompagné d'un texte qui
-explique son rôle : il ne filtre que les chiffres du tableau de bord ; sans date
-choisie, les indicateurs couvrent toute l'activité depuis la création de la
-plateforme ; les listes de réservations restent les plus récentes quelle que soit la
-période.
+clients) sont présentés en cartes. Le filtre de dates se trouve en bas de page
+dans un panneau **« Période analysée »** accompagné d'un texte qui explique son
+rôle : il ne filtre que les chiffres du tableau de bord ; sans date choisie, les
+indicateurs couvrent toute l'activité depuis la création de la plateforme ; les
+listes de réservations restent les plus récentes quelle que soit la période.
 
-### 5.4 Apparence
+### 5.6 Apparence et identité Karbur
 
-L'interface a été rendue plus compacte et plus claire : palette anthracite douce
-(`#2e2e2e` et `#3a3a3a`) en remplacement du noir pur, barre latérale et écran de
-connexion sur fond clair, textes et boutons réduits (corps 13 px, titres 20 px,
-valeurs d'indicateurs 21 px). Le même principe d'adoucissement du noir est appliqué
-à l'application mobile.
-
-```mermaid
-flowchart LR
-    L[Connexion administrateur] --> R{Rôle du compte}
-    R -->|Super administrateur| D[Tableau de bord réseau]
-    R -->|Administrateur de station| D2[Tableau de bord de la station]
-    D --> S[Stations]
-    D --> U[Utilisateurs]
-    D --> AG[Agents]
-    D --> R2[Réservations]
-    D --> T[Transactions]
-    D --> RB[Remboursements]
-    D --> AU[Journal d'audit]
-    D2 --> S2[Ma station]
-    D2 --> U2[Clients de la station]
-    D2 --> AG2[Agents de la station]
-    D2 --> R3[Réservations de la station]
-    D2 --> T2[Transactions de la station]
-    U --> C1[Créer un client<br/>ou un administrateur de station]
-    U --> C2[Bloquer / réactiver<br/>rétablir un mot de passe]
-    U2 --> C3[Bloquer / réactiver<br/>un client de la station]
-    RB --> M1[Marquer traitée]
-    RB --> M2[Refuser : montant restitué<br/>au portefeuille du client]
-```
+L'interface reprend l'identité Karbur (vert profond `#284F41`, sauge `#6F9B86`,
+fond sombre `#1B3329`) avec un noir adouci en anthracite pour les widgets
+d'administration : **aucun noir pur** dans les cartes, panneaux et tableaux. Les
+textes et boutons restent compacts, la barre latérale porte le logo Karbur et le
+rôle du compte, et l'écran de connexion est sur fond clair avec le logo.
 
 ## 6. Évolutions par version
 
-### 6.1 Version 1.2 (22 décembre 2026)
+### 6.1 Version 1.3 (22 décembre 2026)
 
 | Demande | Mise en œuvre |
 |---|---|
-| Un administrateur par station | Rôle `STATION_ADMIN` rattaché à une station ; toutes les routes d'administration sont filtrées côté serveur sur la station du compte. Un super administrateur (`ADMIN`) gère tout le réseau et crée les administrateurs de station |
-| Gestion des utilisateurs et clients | Page « Utilisateurs & clients » (recherche, filtres, export CSV, fiche détaillée, création, blocage/réactivation, réinitialisation de mot de passe réservée au super administrateur) ; routes `GET/POST /admin/users` et `GET/PATCH /admin/users/{userId}` ; comptes inactifs bloqués dès la requête suivante |
-| Page d'accueil mobile | `WelcomeScreen` : carrousel de photos réelles de stations au Bénin (Wikimedia Commons, CC BY-SA 4.0), défilement automatique, légendes, crédit photo, boutons « Se connecter » et « Créer un compte » ; retour à l'accueil après déconnexion |
-| Tableau de bord réorganisé | Filtre de dates déplacé en bas dans le panneau « Période analysée » avec texte explicatif ; tiret devant le sur-titre retiré ; cartes et panneaux adaptés au rôle |
-| Jeu de démonstration | Six stations au Bénin (Cotonou Centre, Akpakpa, Fidjrossè, Calavi, Porto-Novo, Bohicon), trois produits, deux réservations de démonstration, sept comptes |
-| Documentation | Rapport, README, fiches et guides mis à jour (versions 1.2), captures d'écran ajoutées, contrat OpenAPI et collection Postman complétés |
+| Identité Karbur | Nouveau nom et logo « Karbur » (goutte et repère de station, palette sauge et vert profond), accroche « Le plein, sans attente. » ; logo dans l'administration, le mobile, la landing, les documents, les icônes Android et web générées |
+| Page d'accueil publique soignée, commune à tous les espaces | Landing web `admin/src/pages/LandingPage.jsx` et page d'accueil mobile Flutter : belles images de stations du Bénin, sections de présentation, engins, espaces, bouton « Se connecter » puis poursuite du parcours (connexion puis tableau de bord ou application) ; aucun crédit photo visible |
+| Engins du client | Sept types (`MOTO`, `TRICYCLE`, `VOITURE`, `PICKUP`, `CAMION`, `JERRICAN`, `AUTRE`) et description libre ; renseignés à l'inscription ou dans le profil ; type précisé à la réservation ; repli sur l'engin du profil ; copie sur la réservation ; affichage mobile et web, export CSV |
+| Agents créés par l'administrateur de station | Inscription publique limitée aux clients (`403 AGENT_SELF_REGISTRATION_DISABLED` sinon) ; `POST /admin/agents` réservé aux `STATION_ADMIN` ; route `/auth/stations` retirée ; page Agents en lecture seule pour le super administrateur, formulaire de création pour l'administrateur de station |
+| Tableau de bord admin | Cinq cartes de même taille sur une ligne ; « Stations actives » déplacée dans le bandeau (« Réseau Karbur · N stations actives ») ; panneau Remboursements masqué s'il est vide ; colonne Engin ; suppression de la hauteur minimale et du grand vide en bas |
+| Dépôt unique | Fusion du dépôt de l'API dans le dépôt racine (subtree), historique conservé, `.gitignore` nettoyé ; un seul dépôt Git, des commits pour chaque lot |
+| Documentation et rapport | Rapport v1.3 avec noms réels des membres, diagrammes de cas d'utilisation et autres schémas, captures v1.3 ; fiche, guide, spécification API et README mis à jour ; livraison PDF/DOCX |
 
-### 6.2 Version 1.1 (20 décembre 2026)
+### 6.2 Version 1.2 (22 décembre 2026)
 
 | Demande | Mise en œuvre |
 |---|---|
-| Noir atténué | Palette anthracite douce dans le mobile et le tableau de bord ; le noir pur reste réservé aux petites touches (boutons primaires, badges, bandeau d'erreur) |
+| Un administrateur par station | Rôle `STATION_ADMIN` rattaché à une station ; routes d'administration filtrées côté serveur ; super administrateur (`ADMIN`) sur tout le réseau |
+| Gestion des utilisateurs et clients | Page « Utilisateurs & clients » (recherche, filtres, export CSV, fiche détaillée, création, blocage/réactivation, réinitialisation de mot de passe), routes `/admin/users` ; comptes inactifs bloqués dès la requête suivante |
+| Page d'accueil mobile | Première version : carrousel de photos de stations au Bénin, présentation et boutons de connexion ou de création de compte |
+| Tableau de bord réorganisé | Filtre de dates déplacé en bas dans « Période analysée » avec texte explicatif ; cartes et panneaux adaptés au rôle |
+| Jeu de démonstration | Six stations, trois produits, deux réservations, sept comptes |
+| Documentation | Rapport, README, fiches et guides en version 1.2 |
+
+### 6.3 Version 1.1 (20 décembre 2026)
+
+| Demande | Mise en œuvre |
+|---|---|
+| Noir atténué | Palette anthracite douce dans le mobile et le tableau de bord |
 | Carte et zone | Cercle de zone visible, pastille de zone, rayon 10/30/60/100 km ou toutes les stations, repli automatique si la zone est vide |
 | Recherche par nom | Recherche serveur toutes zones (`GET /stations?q=...&radius=0`) avec recentrage de la carte |
-| Inscription agent | Choix du type de compte et de la station obligatoire (`GET /auth/stations`, `POST /auth/register` avec `role` et `stationId`) |
+| Inscription agent | Première version avec choix du type de compte et de la station (remplacée en 1.3 par la création par l'administrateur de station) |
 | Espace admin plus simple et compact | Interface allégée, textes réduits, panneau « Agents et stations » |
-| Test de sécurité | Installation et tentative d'exécution de Strix sur une copie jetable du projet (voir section 8) |
+| Test de sécurité | Installation et tentative d'exécution de Strix sur une copie jetable (voir section 8) |
 
-### 6.3 Version 1.0 (socle initial)
+### 6.4 Version 1.0 (socle initial)
 
 API REST NestJS et base Prisma (authentification, stations, disponibilité,
 réservations, paiement simulé, portefeuille, favoris, signalements, notification,
-administration, audit), application Flutter client et agent, tableau de bord React,
-contrat OpenAPI, collection Postman et documentation de départ.
+administration, audit), application Flutter client et agent, tableau de bord
+React, contrat OpenAPI, collection Postman et documentation de départ.
 
 ## 7. Captures d'écran
 
-Les captures ci-dessous proviennent des parcours de vérification de la version 1.2
-(application mobile au format 430 × 900 et tableau de bord en 1440 × 960).
+Les captures de la version 1.3 sont regroupées dans `docs/captures/` et
+illustrent les sections précédentes. Elles ont été prises sur l'application
+mobile au format 430 × 900, sur la landing web en 1440 × 920 (et 390 × 844 pour
+la version mobile) et sur le tableau de bord en 1440 × 920.
 
-![Page d'accueil mobile](docs/captures/accueil-mobile.png)
-
-*Page d'accueil : carrousel de photos, présentation et boutons de connexion.*
-
-![Carte client](docs/captures/carte-client.png)
-
-*Carte client : zone de 60 km autour de la position, distances et disponibilités.*
-
-![Espace agent](docs/captures/agent-station.png)
-
-*Espace agent : activité de la station et produits avec prix, disponibilité et stock.*
-
-![Tableau de bord super administrateur](docs/captures/admin-tableau-de-bord.png)
-
-*Tableau de bord du super administrateur : cartes, dernières réservations, période analysée en bas.*
-
-![Gestion des utilisateurs](docs/captures/admin-utilisateurs.png)
-
-*Page Utilisateurs & clients : recherche, filtres, rôles, statut et actions par compte.*
-
-![Tableau de bord administrateur de station](docs/captures/admin-station.png)
-
-*Administrateur de station : mêmes principes, limités à l'activité de la station.*
+| Capture | Section | Contenu |
+|---|---|---|
+| `accueil-mobile.png` | 4.1 | Page d'accueil publique Karbur (mobile) |
+| `inscription-mobile.png` | 4.2 | Inscription client avec engin facultatif |
+| `carte-client.png` | 4.3 | Carte client : zone de 60 km, stations et disponibilités |
+| `reservation-engin.png` | 4.4 | Réservation : engin du profil repris par défaut |
+| `reservation-detail.png` | 4.4 | Détail d'une réservation : QR code et engin |
+| `profil-engin.png` | 4.5 | Profil : modification de l'engin |
+| `agent-station.png` | 4.6 | Espace agent : activité et produits de la station |
+| `accueil-web-hero.png` | 5.1 | Landing web Karbur (héros) |
+| `accueil-web-mobile.png` | 5.1 | Landing web Karbur sur mobile |
+| `accueil-web.png` | 5.1 | Landing web Karbur en pleine page |
+| `accueil-web-mobile.png` (mobile) | 5.1 | landing sur mobile |
+| `connexion-admin.png` | 5.1 | Écran de connexion Karbur |
+| `admin-tableau-de-bord.png` | 5.3 | Tableau de bord super administrateur (5 cartes) |
+| `admin-station.png` | 5.3 | Tableau de bord administrateur de station |
+| `admin-utilisateurs.png` | 5.4 | Utilisateurs et clients (colonne Engin) |
+| `admin-utilisateur-engin.png` | 5.4 | Fiche client avec engin |
+| `admin-agents.png` | 5.4 | Agents du réseau (super administrateur, lecture seule) |
+| `admin-agents-station.png` | 5.4 | Agents de la station (formulaire de création) |
+| `admin-reservations.png` | 5.4 | Réservations du réseau (colonne Engin) |
+| `admin-clients-station.png` | 5.4 | Clients de la station |
 
 ## 8. Test de sécurité avec Strix
 
@@ -440,11 +533,11 @@ Les captures ci-dessous proviennent des parcours de vérification de la version 
 Strix est un outil d'analyse de sécurité multi-agents. La démarche suivie a été la
 suivante :
 
-1. Installation de l'outil dans un environnement Python virtuel temporaire, hors du
-   dossier de travail : `python -m venv strix-venv` puis
-   `pip install strix-agent` (version 1.8.0 installée).
+1. Installation de l'outil dans un environnement Python virtuel temporaire, hors
+   du dossier de travail : `python -m venv strix-venv` puis
+   `pip install strix-agent`.
 2. Copie complète du projet dans un dossier jetable hors du dossier de travail
-   (182 fichiers, 1,7 Mo, sans les dossiers de dépendances ni les bases locales).
+   (sans les dossiers de dépendances ni les bases locales).
 3. Lancement de l'outil uniquement sur cette copie :
 
    ```bash
@@ -484,6 +577,11 @@ bout en bout :
   des ressources (client, station de l'agent, station de l'administrateur de
   station) ; relecture du compte en base à chaque requête pour appliquer
   immédiatement un blocage ;
+- refus de toute auto-inscription avec un rôle autre que `CLIENT`
+  (`403 AGENT_SELF_REGISTRATION_DISABLED`) et création des agents réservée à
+  l'administrateur de station (`403` pour les autres rôles) ;
+- validation stricte des types d'engins (liste fermée, refus `400` d'un type
+  inconnu) et nettoyage des libellés ;
 - en-tête `Idempotency-Key` obligatoire pour les réservations et paiements ;
 - webhook de paiement signé (`X-Signature`) ;
 - accès partenaire en lecture seule via `X-API-Key` ;
@@ -494,96 +592,104 @@ bout en bout :
 Pour réaliser l'analyse Strix complète : installer Docker, définir les variables
 `STRIX_LLM` et `LLM_API_KEY`, recopier le projet dans un dossier jetable et lancer
 `strix --target <copie>` (éventuellement avec `--scope-mode full`). Les résultats
-devront être consignés à part sans jamais exécuter l'outil sur le dossier de travail.
+devront être consignés à part sans jamais exécuter l'outil sur le dossier de
+travail.
 
 ## 9. Vérifications réalisées
 
-Toutes les vérifications ci-dessous ont été passées sur la version 1.2 :
+Toutes les vérifications ci-dessous ont été passées sur la version 1.3 :
 
 | Vérification | Résultat |
 |---|---|
 | Compilation de l'API (`npm run build`) | Réussie |
-| Contrat OpenAPI et collection Postman | 39 chemins, 46 opérations, 46 schémas, 46 requêtes |
-| Analyse statique Flutter (`dart analyze lib`) | Aucune erreur ni avertissement (9 remarques de style de niveau information) |
+| Contrat OpenAPI et collection Postman | 38 chemins, 45 opérations, 46 schémas ; 12 dossiers, 45 requêtes |
+| Analyse statique Flutter (`dart analyze lib`) | Aucune erreur ni avertissement |
 | Build web mobile (`flutter build web --release`) | Réussi |
+| Build du tableau de bord (`npm run build`) | Réussi, aucune erreur console |
 | Tests API `scripts/smoke.mjs` | Tous les tests passent |
+| Tests API `scripts/vehicules-test.mjs` | 18 contrôles réussis : inscription client avec engin, refus d'auto-inscription agent ou administrateur (`403 AGENT_SELF_REGISTRATION_DISABLED`), type d'engin invalide refusé (`400`), ancienne route `/auth/stations` absente (`404`), repli sur l'engin du profil, copie de l'engin sur la réservation, engin dans `/admin/users`, création et modification d'utilisateurs avec engin, refus `403` du super administrateur sur `POST /admin/agents`, création d'un agent par l'administrateur de station, engin dans `/admin/reservations` |
 | Tests API `scripts/test-expiry.mjs` (expiration, pénalité, crédit) | Tous les tests passent |
-| Page d'accueil mobile (présentation, carrousel automatique, boutons, inscription, retour) | Réussie, aucune erreur console |
-| Parcours mobile client (carte, zone, réservation, paiement, fiche, favoris, notifications, profil) | Réussi, aucune erreur console |
-| Parcours mobile agent (station, modification produit, réservations, refus, crédit client) | Réussi, aucune erreur console |
-| Inscription agent avec sélecteur de station | Réussie, compte `AGENT` lié à la station choisie |
-| Cloisonnement multi-tenant (portée des administrateurs de station, refus `403` hors périmètre) | Réussi (41 contrôles automatisés sur l'API) |
-| Gestion des utilisateurs (création d'administrateur de station et de client, doublon refusé, blocage, jeton refusé, réactivation) | Réussie |
-| Tableau de bord (connexion des deux profils, navigation, cartes, période analysée, pages Utilisateurs et Agents) | Réussi, aucune erreur console (23 contrôles) |
-| Build et aperçu de production du tableau de bord (`npm run build`) | Réussi, aucune erreur console |
+| Contrôle de bout en bout de la landing et du tableau de bord (navigateur headless) | Réussi : accueil public desktop et mobile sans débordement, titre, accroche, logo et bouton « Se connecter », photos chargées sans crédit visible, section des engins, carrousel cliquable, écran de connexion Karbur avec retour à l'accueil, cinq cartes sur une ligne, aucun panneau de remboursement vide, colonne Engin, fiche de Awa Soglo avec « Moto - Zémidjan », formulaire de création (rôles Administrateur de station et Client, champs d'engin), page Agents en lecture seule pour le super administrateur, formulaire de création pour l'administrateur de station, pages de la station ; aucune erreur console |
+| Contrôle de bout en bout de l'application mobile (navigateur headless, 29 contrôles) | Réussi : accueil Karbur (marque, accroche, trois arguments, absence de crédit visible, carrousel automatique), inscription client avec engin facultatif et les sept types d'engins, absence de choix de rôle, connexion, carte et zone, profil avec engin et formulaire de modification, liste et détail des réservations avec QR code et engin, réservation avec engin du profil repris par défaut, déconnexion avec confirmation et retour à l'accueil, espace agent et réservation avec engin ; aucune erreur applicative en console (seules les tuiles OpenStreetMap échouent hors ligne) |
+| Cloisonnement multi-tenant (portée des administrateurs de station, refus `403` hors périmètre) | Réussi (contrôles automatisés sur l'API) |
 | Tentative Strix sur copie jetable | Non exécutée : Docker absent (voir section 8) |
 
 ## 10. Livrables
 
-- **Dépôt frontend** (`TP_Stations_Carburant`) :
-  - `mobile/` : application Flutter (client, agent, page d'accueil avec photos,
-    thème sobre), `pubspec.yaml` en version `1.2.0+2` ;
-  - `admin/` : tableau de bord React (super administrateur et administrateur de
-    station), en version `1.2.0` ;
-  - `docs/` : fiche fonctionnelle, spécification de l'API, guide d'utilisation (en
-    `.md`, `.docx` et `.pdf`), script de génération `md2docx.py` et captures
-    d'écran (`docs/captures/`) ;
-  - `RAPPORT.md` (présent rapport) et `README.md` (installation, comptes de
-    démonstration, parcours conseillé).
-- **Dépôt backend** (`api/`) :
-  - code source NestJS (`src/`), schéma Prisma (`prisma/schema.prisma`), jeu de
-    données de démonstration (`prisma/seed.ts`), scripts de vérification
-    (`scripts/smoke.mjs`, `scripts/test-expiry.mjs`) ;
-  - contrat OpenAPI `openapi.yaml`, collection Postman `postman_collection.json`,
-    générateur `generate_postman.py`, `README.md` ; version `1.2.0`.
-- **Comptes de démonstration** (mot de passe `Passer123`) :
+- **Dépôt Git unique** `TP_Stations_Carburant/` (branche `main`, version 1.3.0) :
+  - `mobile/` : application Flutter (client, agent, page d'accueil publique
+    Karbur, engins), `pubspec.yaml` en version `1.3.0+3`, icônes et écran de
+    démarrage Karbur ;
+  - `admin/` : tableau de bord React (landing publique, connexion, super
+    administrateur et administrateur de station), en version `1.3.0` ;
+  - `api/` : API NestJS, schéma Prisma, jeu de démonstration, contrat OpenAPI,
+    collection Postman, scripts de vérification, en version `1.3.0` ;
+  - `docs/` : fiche fonctionnelle, spécification de l'API, guide d'utilisation
+    (en `.md`, `.docx` et `.pdf`), diagrammes (`docs/diagrammes/`), captures
+    (`docs/captures/`), générateur `md2docx.py`, logo et scripts d'identité ;
+  - `RAPPORT.md`, `RAPPORT.docx`, `RAPPORT.pdf` (présent rapport) et `README.md`
+    (installation, comptes de démonstration, parcours conseillé).
+- **Dossier `Livraison/`** : rapport final PDF et DOCX, lettre d'envoi
+  (`Lettre_Envoi.eml`, prête à compléter avec l'adresse du destinataire) et
+  archive propre du dépôt (sans dépendances, fichiers générés ni base locale).
 
-  | Rôle | Téléphone | Usage |
-  |---|---|---|
-  | Super administrateur | `+22997000001` | Tableau de bord web, tout le réseau |
-  | Administrateur — Station Cotonou Centre | `+22997000005` | Tableau de bord web, sa station |
-  | Administrateur — Station Porto-Novo | `+22997000006` | Tableau de bord web, sa station |
-  | Agent — Station Cotonou Centre | `+22997000002` | Application mobile, mode agent |
-  | Agent — Station Porto-Novo | `+22997000004` | Application mobile, mode agent |
-  | Client | `+22997000003` | Application mobile, mode client |
-  | Cliente — Awa Soglo | `+22997000007` | Application mobile, mode client |
+### Comptes de démonstration
 
-- **Réservations de démonstration** : `RES-DEMO-0001` (Station Cotonou Centre,
-  Essence 10 L, 7 300 FCFA, jeton QR `demo-qr-token-0001`) et `RES-DEMO-0002`
-  (Station Porto-Novo, Gasoil 15 L, 10 650 FCFA, déjà retirée). La commande
-  `npm run seed` dans `api/` régénère la base et rafraîchit les créneaux.
-- **Lancement local** : API sur `http://localhost:3000/api/v1` (Swagger sur
-  `/docs`), tableau de bord sur `http://localhost:5173`, application mobile sur
-  `http://localhost:8080` après `flutter build web --release`.
+Mot de passe commun : `Passer123`.
+
+| Rôle | Téléphone | Engin / station | Usage |
+|---|---|---|---|
+| Super administrateur | `+22997000001` | Réseau | Tableau de bord web, tout le réseau |
+| Administrateur de station | `+22997000005` | Station Cotonou Centre | Tableau de bord web, sa station et ses agents |
+| Administrateur de station | `+22997000006` | Station Porto-Novo | Tableau de bord web, sa station et ses agents |
+| Agent | `+22997000002` | Station Cotonou Centre | Application mobile, mode agent |
+| Agent | `+22997000004` | Station Porto-Novo | Application mobile, mode agent |
+| Client | `+22997000003` | Voiture - Toyota Corolla | Application mobile, mode client |
+| Cliente — Awa Soglo | `+22997000007` | Moto - Zémidjan | Application mobile, mode client |
+
+### Réservations de démonstration
+
+- `RES-DEMO-0001` : Client Demo, Station Cotonou Centre, Essence 10 L,
+  7 300 FCFA, engin Voiture - Toyota Corolla, jeton QR `demo-qr-token-0001` ;
+- `RES-DEMO-0002` : Awa Soglo, Station Porto-Novo, Gasoil 15 L, 10 650 FCFA,
+  engin Moto - Zémidjan, déjà retirée.
+
+La commande `npm run seed` dans `api/` régénère la base et les créneaux. Les
+réservations de démonstration restent valables deux heures après
+l'initialisation.
+
+### Lancement local
+
+- API : `http://localhost:3000/api/v1` (Swagger UI sur `http://localhost:3000/docs`) ;
+- tableau de bord : `http://localhost:5173` ;
+- application mobile : `http://localhost:8080` après `flutter build web --release`.
 
 ## 11. Limites et perspectives
 
-Limites de la version 1.2 :
+Limites de la version 1.3 :
 
 - paiement Mobile Money simulé (fournisseur `MOCK` validé immédiatement) ;
   l'architecture est prête pour un prestataire réel via le webhook signé ;
 - envoi de SMS non branché : en développement, le code OTP est renvoyé dans la
-  réponse de l'API pour permettre les tests ; les notifications sont consultables
-  dans l'application, l'envoi push n'est pas activé ;
+  réponse de l'API pour permettre les tests ; les notifications restent
+  consultables dans l'application, l'envoi push n'est pas activé ;
 - base SQLite en développement ; le passage à PostgreSQL est documenté ;
-- analyse Strix à rejouer dans un environnement disposant de Docker et d'une clé de
-  modèle de langage ;
+- analyse Strix à rejouer dans un environnement disposant de Docker et d'une clé
+  de modèle de langage ;
 - un administrateur de station ne voit que les clients ayant déjà réservé chez lui
   (un client n'étant pas rattaché à une station à l'inscription) ;
-- liste des membres des groupes à compléter avant le rendu.
+- l'engin est décrit par un type et une description libre ; un client ne
+  mémorise qu'un seul engin principal (il peut le changer pour chaque
+  réservation) ;
+- les tuiles de carte OpenStreetMap nécessitent une connexion Internet ; hors
+  ligne, la carte affiche la grille et conserve les marqueurs et la liste.
 
 Pistes envisagées pour la suite :
 
-- **Engins et véhicules du client** : demander dès l'inscription ou dans le profil
-  le ou les engins du client (moto, tricycle, voiture, pick-up, camion, jerricans)
-  et, lors de la réservation, préciser l'engin concerné. L'information serait
-  enregistrée sur la réservation, puis affichée à l'agent (préparation des
-  contenants, contrôle de cohérence avec la quantité) et dans la fiche de
-  réservation du tableau de bord. Le champ facultatif « véhicule » existe déjà dans
-  le profil ; il resterait à le structurer (liste d'engins, type) et à l'ajouter au
-  parcours de réservation ;
 - changement de mot de passe obligatoire à la première connexion des comptes
   créés par un administrateur (mot de passe par défaut) ;
+- plusieurs engins enregistrés dans le profil, avec sélection au moment de la
+  réservation ;
 - envoi réel des SMS (OTP) et des notifications push ;
 - branchement d'un prestataire Mobile Money réel et transfert automatique des
   remboursements ;
@@ -592,10 +698,13 @@ Pistes envisagées pour la suite :
 
 ## 12. Conclusion
 
-La version 1.2 livre une plateforme complète et cohérente : le client trouve une
-station autour de lui, réserve au prix affiché, paie et retire avec un QR code ;
-l'agent tient à jour sa station et valide les retraits ; le super administrateur
-pilote tout le réseau et crée les administrateurs de chaque station, qui disposent
-d'un espace limité à leur activité. Les règles métier sont portées par l'API, le
-cloisonnement des stations est vérifié côté serveur et l'ensemble des parcours a
-été contrôlé de bout en bout.
+La version 1.3 livre une plateforme complète, cohérente et identifiable : le
+client trouve une station autour de lui, renseigne son engin, réserve au prix
+affiché, paie et retire avec un QR code ; l'agent tient à jour sa station et
+valide les retraits ; l'administrateur de station gère son activité et crée ses
+propres agents ; le super administrateur pilote tout le réseau depuis un tableau
+de bord réorganisé autour de cinq indicateurs. Les règles métier sont portées
+par l'API, le cloisonnement des stations et la création des comptes sont vérifiés
+côté serveur, et l'ensemble des parcours a été contrôlé de bout en bout. Le
+rapport, les diagrammes, les captures et les documents d'accompagnement sont
+réunis dans un dépôt Git unique, prêt à être remis.

@@ -193,6 +193,8 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
                       children: [
                         DetailRow(label: 'Station', value: r.stationName ?? '—'),
                         DetailRow(label: 'Produit', value: '${r.productName ?? '—'} · ${formatNumber(r.quantityLiters)} L'),
+                        if (vehicleSummary(r.vehicleType, r.vehicleLabel).isNotEmpty)
+                          DetailRow(label: 'Engin', value: vehicleSummary(r.vehicleType, r.vehicleLabel)),
                         DetailRow(label: 'Prix unitaire', value: '${formatNumber(r.unitPrice)} FCFA/L'),
                         DetailRow(label: 'Montant total', value: fcfa(r.totalAmount), emphasize: true),
                         const Divider(),
@@ -260,7 +262,7 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
         return [
           _SuccessBanner(
             title: 'Carburant retiré',
-            message: 'Retrait validé le ${formatDateTime(r.pickedUpAt)}. Merci d’avoir utilisé Stations Carburant.',
+            message: 'Retrait validé le ${formatDateTime(r.pickedUpAt)}. Merci d’avoir utilisé Karbur.',
           ),
         ];
       case 'EXPIRED':
