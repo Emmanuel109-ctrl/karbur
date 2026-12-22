@@ -694,69 +694,104 @@ class _MapScreenState extends State<MapScreen> {
           ),
           // Feuille inférieure : liste des stations
           DraggableScrollableSheet(
-            initialChildSize: 0.38,
-            minChildSize: 0.18,
+            initialChildSize: 0.42,
+            minChildSize: 0.2,
             maxChildSize: 0.86,
             snap: true,
-            snapSizes: const [0.38, 0.86],
+            snapSizes: const [0.42, 0.86],
             builder: (BuildContext context, ScrollController scrollController) {
               return Container(
+                clipBehavior: Clip.antiAlias,
                 decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                  border: Border(top: BorderSide(color: AppColors.softBorder)),
-                  boxShadow: [BoxShadow(color: Color(0x1A243A32), blurRadius: 22, offset: Offset(0, -6))],
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                  boxShadow: [BoxShadow(color: Color(0x241B3329), blurRadius: 26, offset: Offset(0, -8))],
                 ),
                 child: Column(
                   children: [
-                    const SizedBox(height: 8),
-                    Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.sageLine, borderRadius: BorderRadius.circular(4))),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
-                      child: Row(
+                    Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFF1B3329), Color(0xFF2F5D4D), Color(0xFF477864)],
+                        ),
+                      ),
+                      child: Stack(
                         children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(color: AppColors.sageSoft, borderRadius: BorderRadius.circular(11)),
-                            child: const Icon(Icons.local_gas_station_rounded, size: 19, color: AppColors.primary),
+                          Positioned(
+                            right: -30,
+                            top: -46,
+                            child: Container(width: 132, height: 132, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), shape: BoxShape.circle)),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
+                          Positioned(
+                            right: 54,
+                            bottom: -44,
+                            child: Container(width: 88, height: 88, decoration: BoxDecoration(color: AppColors.sand.withValues(alpha: 0.24), shape: BoxShape.circle)),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 8, 16, 14),
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(_sheetTitle, style: Theme.of(context).textTheme.titleLarge),
-                                const SizedBox(height: 2),
-                                Text(
-                                  _loading && _stations.isEmpty ? 'Chargement…' : _summary(stations.length),
-                                  style: Theme.of(context).textTheme.bodySmall,
+                                Container(width: 42, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.38), borderRadius: BorderRadius.circular(4))),
+                                const SizedBox(height: 12),
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 42,
+                                      height: 42,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.14),
+                                        borderRadius: BorderRadius.circular(13),
+                                        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+                                      ),
+                                      child: const Icon(Icons.local_gas_station_rounded, size: 22, color: Colors.white),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Text(
+                                            'ESPACE CLIENT · KARBUR',
+                                            style: TextStyle(color: Color(0xFFC7DED2), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.9),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            _sheetTitle,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            _loading && _stations.isEmpty ? 'Chargement…' : _summary(stations.length),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(color: Color(0xFFDCEBE2), fontSize: 12, fontWeight: FontWeight.w500, height: 1.35),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    if (!_loading || _stations.isNotEmpty)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.15),
+                                          borderRadius: BorderRadius.circular(9),
+                                          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                                        ),
+                                        child: Text(_zoneBadge, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white)),
+                                      ),
+                                  ],
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          if (!_loading || _stations.isNotEmpty)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: searching ? AppColors.slateSoft : AppColors.sageSoft,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: searching ? const Color(0xFFCFDDEB) : AppColors.sageLine),
-                              ),
-                              child: Text(
-                                _zoneBadge,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: searching ? const Color(0xFF3D5A7B) : AppColors.primary,
-                                ),
-                              ),
-                            ),
                         ],
                       ),
                     ),
-                    const Divider(),
                     Expanded(
                       child: _buildSheetBody(stations, scrollController),
                     ),
@@ -954,22 +989,25 @@ class _StationListCard extends StatelessWidget {
     return AppCard(
       onTap: onTap,
       borderColor: selected ? AppColors.primary : AppColors.softBorder,
-      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
-              color: hasFuel ? AppColors.sageSoft : AppColors.muted,
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: hasFuel ? AppColors.sageLine : AppColors.softBorder),
+              gradient: hasFuel
+                  ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2F5D4D), Color(0xFF477864)])
+                  : null,
+              color: hasFuel ? null : AppColors.muted,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: hasFuel ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.22), blurRadius: 12, offset: const Offset(0, 5))] : null,
             ),
             child: Icon(
               Icons.local_gas_station_rounded,
-              size: 21,
-              color: hasFuel ? AppColors.primary : AppColors.grey,
+              size: 23,
+              color: hasFuel ? Colors.white : AppColors.grey,
             ),
           ),
           const SizedBox(width: 12),
@@ -985,7 +1023,7 @@ class _StationListCard extends StatelessWidget {
                         station.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 14.5),
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: -0.1),
                       ),
                     ),
                     if (showDistance && station.distanceKm != null) ...[
@@ -999,15 +1037,27 @@ class _StationListCard extends StatelessWidget {
                         ),
                         child: Text(
                           '${station.distanceKm!.toStringAsFixed(1).replaceAll('.', ',')} km',
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF8A6535)),
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF8A6535)),
                         ),
                       ),
                     ],
                   ],
                 ),
-                const SizedBox(height: 2),
-                Text(station.fullAddress, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 8),
+                const SizedBox(height: 3),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 2),
+                      child: Icon(Icons.place_outlined, size: 13, color: AppColors.sage),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(station.fullAddress, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 9),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
@@ -1036,9 +1086,14 @@ class _StationListCard extends StatelessWidget {
               ],
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.only(top: 10, left: 2),
-            child: Icon(Icons.chevron_right_rounded, color: AppColors.sage),
+          Padding(
+            padding: const EdgeInsets.only(top: 9, left: 5),
+            child: Container(
+              width: 28,
+              height: 28,
+              decoration: const BoxDecoration(color: AppColors.sageSoft, shape: BoxShape.circle),
+              child: const Icon(Icons.chevron_right_rounded, size: 19, color: AppColors.primary),
+            ),
           ),
         ],
       ),

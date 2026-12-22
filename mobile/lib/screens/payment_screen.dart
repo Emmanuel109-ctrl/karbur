@@ -140,7 +140,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
             const SizedBox(height: 12),
             const InfoBanner(icon: Icons.lock_outline_rounded, text: 'Le montant est fixé par la réservation et ne peut pas être modifié.'),
             const SizedBox(height: 22),
-            SectionHeader(title: 'Moyen de paiement', subtitle: 'Choisissez votre opérateur Mobile Money'),
+            SectionHeader(title: 'Moyen de paiement', icon: Icons.account_balance_wallet_outlined, subtitle: 'Choisissez votre opérateur Mobile Money'),
             const SizedBox(height: 10),
             for (final (String value, String label, String subtitle) in _providers) ...[
               _ProviderTile(
@@ -152,7 +152,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               const SizedBox(height: 8),
             ],
             const SizedBox(height: 12),
-            SectionHeader(title: 'Numéro Mobile Money', subtitle: 'Le numéro qui sera débité'),
+            SectionHeader(title: 'Numéro Mobile Money', icon: Icons.phone_iphone_rounded, subtitle: 'Le numéro qui sera débité'),
             const SizedBox(height: 10),
             TextField(
               controller: _phone,

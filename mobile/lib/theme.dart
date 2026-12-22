@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 class AppColors {
   static const Color black = Color(0xFF243A32);
   static const Color ink = Color(0xFF33463F);
-  static const Color primary = Color(0xFF2F5D4D);
-  static const Color primaryDark = Color(0xFF223F35);
-  static const Color sage = Color(0xFF5F8A76);
+  static const Color primary = Color(0xFF284F41);
+  static const Color primaryDark = Color(0xFF1B3329);
+  static const Color sage = Color(0xFF6F9B86);
   static const Color sageSoft = Color(0xFFE6F0EA);
   static const Color sageLine = Color(0xFFC9DFD2);
   static const Color sand = Color(0xFFB98B52);
@@ -19,11 +19,11 @@ class AppColors {
   static const Color blushSoft = Color(0xFFF8ECE8);
   static const Color white = Colors.white;
   static const Color grey = Color(0xFF6B7872);
-  static const Color lightGrey = Color(0xFFEDF2EE);
+  static const Color lightGrey = Color(0xFFEEF3EF);
   static const Color muted = Color(0xFFF5F8F5);
   static const Color border = Color(0xFFD5DDD7);
   static const Color softBorder = Color(0xFFE3EAE5);
-  static const Color bg = Color(0xFFF6F8F5);
+  static const Color bg = Color(0xFFF4F6F3);
 }
 
 ThemeData buildAppTheme() {
@@ -47,7 +47,7 @@ ThemeData buildAppTheme() {
   );
 
   final OutlineInputBorder baseBorder = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(14),
     borderSide: const BorderSide(color: AppColors.softBorder),
   );
 
@@ -132,8 +132,9 @@ ThemeData buildAppTheme() {
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      height: 70,
+      height: 68,
       indicatorColor: AppColors.sageSoft,
+      indicatorShape: StadiumBorder(),
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       iconTheme: WidgetStateProperty.resolveWith((states) {
         final bool selected = states.contains(WidgetState.selected);

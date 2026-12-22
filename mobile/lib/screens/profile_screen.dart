@@ -43,7 +43,6 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppState app = context.watch<AppState>();
     final User? user = app.user;
-    final TextTheme text = Theme.of(context).textTheme;
     if (user == null) return const SizedBox.shrink();
 
     return Scaffold(
@@ -52,49 +51,36 @@ class ProfileScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 28),
           children: [
-            const PageTitle(title: 'Profil', subtitle: 'Votre compte et vos préférences'),
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 10, 20, 0),
+              child: HeroBanner(
+                kicker: 'Mon compte · ${roleLabel(user.role)}',
+                title: user.fullName,
+                subtitle: user.phone,
+                icon: Icons.person_rounded,
+                trailing: Container(
+                  width: 50,
+                  height: 50,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.15),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 2),
+                  ),
+                  child: Text(
+                    initialsOf(user.fullName),
+                    style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AppCard(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 56,
-                          height: 56,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.sage, AppColors.primary]),
-                            boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.26), blurRadius: 14, offset: const Offset(0, 6))],
-                          ),
-                          child: Text(initialsOf(user.fullName), style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(user.fullName, style: text.titleLarge),
-                              const SizedBox(height: 3),
-                              Text(user.phone, style: text.bodyMedium?.copyWith(color: AppColors.grey)),
-                              const SizedBox(height: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                                decoration: BoxDecoration(color: AppColors.sageSoft, borderRadius: BorderRadius.circular(7), border: Border.all(color: AppColors.sageLine)),
-                                child: Text(roleLabel(user.role).toUpperCase(), style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.4, color: AppColors.primary)),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                   if ((user.email ?? '').isNotEmpty || vehicleSummary(user.vehicleType, user.vehicleLabel).isNotEmpty) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     AppCard(
                       child: Column(
                         children: [
@@ -105,8 +91,8 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 22),
-                  SectionHeader(title: 'Mon compte'),
+                  const SizedBox(height: 24),
+                  const SectionHeader(title: 'Mon compte', icon: Icons.manage_accounts_outlined),
                   const SizedBox(height: 10),
                   AppCard(
                     padding: EdgeInsets.zero,
@@ -131,7 +117,7 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(height: 22),
                   const InfoBanner(
                     icon: Icons.local_gas_station_outlined,
-                    text: 'Karbur — version 1.3.0. Disponibilité en temps réel, réservation au prix affiché et retrait par QR code.',
+                    text: 'Karbur — disponibilité en temps réel, réservation au prix affiché et retrait par QR code.',
                   ),
                   const SizedBox(height: 22),
                   AppButton(

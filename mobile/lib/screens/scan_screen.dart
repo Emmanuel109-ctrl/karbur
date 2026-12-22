@@ -191,7 +191,7 @@ class _ScanScreenState extends State<ScanScreen> {
           text: 'Le retrait n’est validé que pour une réservation confirmée et payée, avant la fin du délai de grâce. Un QR code déjà utilisé ou expiré est refusé.',
         ),
         const SizedBox(height: 22),
-        SectionHeader(title: 'Saisie manuelle', subtitle: 'Collez le contenu du QR code ou le code de retrait si la caméra n’est pas disponible'),
+        SectionHeader(title: 'Saisie manuelle', icon: Icons.keyboard_alt_outlined, subtitle: 'Collez le contenu du QR code ou le code de retrait si la caméra n’est pas disponible'),
         const SizedBox(height: 10),
         TextField(
           controller: _manual,

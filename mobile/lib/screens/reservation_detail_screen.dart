@@ -186,7 +186,7 @@ class _ReservationDetailScreenState extends State<ReservationDetailScreen> {
                     InfoBanner(text: _actionError!, icon: Icons.error_outline_rounded),
                   ],
                   const SizedBox(height: 20),
-                  SectionHeader(title: 'Détails'),
+                  SectionHeader(title: 'Détails', icon: Icons.receipt_long_outlined),
                   const SizedBox(height: 10),
                   AppCard(
                     child: Column(

@@ -172,22 +172,27 @@ class _ReserveScreenState extends State<ReserveScreen> {
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
           children: [
             AppCard(
+              borderColor: AppColors.sageLine,
               child: Row(
                 children: [
                   Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(color: AppColors.black, borderRadius: BorderRadius.circular(11)),
-                    child: const Icon(Icons.local_gas_station_rounded, size: 21, color: Colors.white),
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2F5D4D), Color(0xFF477864)]),
+                      borderRadius: BorderRadius.circular(13),
+                      boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.22), blurRadius: 12, offset: const Offset(0, 5))],
+                    ),
+                    child: const Icon(Icons.local_gas_station_rounded, size: 22, color: Colors.white),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(widget.station.name, style: text.titleMedium),
-                        const SizedBox(height: 2),
-                        Text('${product.name} · ${formatNumber(product.price)} FCFA / ${product.unit}', style: text.bodySmall),
+                        Text(widget.station.name, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 3),
+                        Text('${product.name} · ${formatNumber(product.price)} FCFA / ${product.unit}', style: text.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary)),
                         Text('Stock réservable : ${formatNumber(product.availableLiters)} ${product.unit}', style: text.bodySmall),
                       ],
                     ),
@@ -196,7 +201,7 @@ class _ReserveScreenState extends State<ReserveScreen> {
               ),
             ),
             const SizedBox(height: 22),
-            SectionHeader(title: 'Quantité', subtitle: 'Entre 1 et ${formatNumber(_maxQuantity)} litres'),
+            SectionHeader(title: 'Quantité', icon: Icons.water_drop_outlined, subtitle: 'Entre 1 et ${formatNumber(_maxQuantity)} litres'),
             const SizedBox(height: 10),
             TextField(
               controller: _quantity,
@@ -223,7 +228,7 @@ class _ReserveScreenState extends State<ReserveScreen> {
               ],
             ),
             const SizedBox(height: 22),
-            SectionHeader(title: 'Engin concerné', subtitle: 'Quel engin serez-vous venu ravitailler ?'),
+            const SectionHeader(title: 'Engin concerné', icon: Icons.two_wheeler_rounded, subtitle: 'Quel engin serez-vous venu ravitailler ?'),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               initialValue: _vehicleType,
@@ -249,7 +254,7 @@ class _ReserveScreenState extends State<ReserveScreen> {
               ),
             ],
             const SizedBox(height: 22),
-            SectionHeader(title: 'Créneau de retrait', subtitle: 'Quand passerez-vous à la station ?'),
+            const SectionHeader(title: 'Créneau de retrait', icon: Icons.schedule_rounded, subtitle: 'Quand passerez-vous à la station ?'),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -275,8 +280,8 @@ class _ReserveScreenState extends State<ReserveScreen> {
             ),
             const SizedBox(height: 22),
             AppCard(
-              color: AppColors.muted,
-              borderColor: AppColors.softBorder,
+              color: AppColors.sageSoft,
+              borderColor: AppColors.sageLine,
               child: Column(
                 children: [
                   DetailRow(label: 'Prix unitaire', value: '${formatNumber(product.price)} FCFA / ${product.unit}'),

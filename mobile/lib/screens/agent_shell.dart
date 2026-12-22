@@ -178,111 +178,177 @@ class _AgentStationScreenState extends State<AgentStationScreen> {
       );
     }
 
-    final TextTheme text = Theme.of(context).textTheme;
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
-          color: AppColors.black,
+          color: AppColors.primary,
           onRefresh: _load,
           child: ListView(
-            padding: EdgeInsets.only(bottom: 28, top: MediaQuery.of(context).padding.top),
+            padding: EdgeInsets.only(bottom: 28, top: MediaQuery.of(context).padding.top + 10),
             children: [
-              PageTitle(
-                title: 'Ma station',
-                subtitle: '${station.name} · ${station.city}',
-                actions: [IconButton(tooltip: 'Actualiser', icon: const Icon(Icons.refresh_rounded), onPressed: _load)],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: HeroBanner(
+                  kicker: 'Espace agent · ${station.city}',
+                  title: station.name,
+                  subtitle: station.fullAddress,
+                  icon: Icons.storefront_rounded,
+                  trailing: Material(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                      tooltip: 'Actualiser',
+                      icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 20),
+                      onPressed: _load,
+                    ),
+                  ),
+                  footer: ((station.brand ?? '').isNotEmpty || (station.openingHours ?? '').isNotEmpty)
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if ((station.brand ?? '').isNotEmpty)
+                              Row(
+                                children: [
+                                  const Icon(Icons.verified_outlined, size: 15, color: Color(0xFFC7DED2)),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      station.brand!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(color: Color(0xFFDCEBE2), fontSize: 12.5, fontWeight: FontWeight.w600),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            if ((station.brand ?? '').isNotEmpty && (station.openingHours ?? '').isNotEmpty) const SizedBox(height: 6),
+                            if ((station.openingHours ?? '').isNotEmpty)
+                              Row(
+                                children: [
+                                  const Icon(Icons.schedule_rounded, size: 15, color: Color(0xFFC7DED2)),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      'Horaires : ${station.openingHours}',
+                                      style: const TextStyle(color: Color(0xFFDCEBE2), fontSize: 12.5, fontWeight: FontWeight.w500),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        )
+                      : null,
+                ),
               ),
+              const SizedBox(height: 22),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppCard(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                      borderColor: AppColors.sageLine,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 44,
-                                height: 44,
-                                decoration: BoxDecoration(color: AppColors.sageSoft, borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.sageLine)),
-                                child: const Icon(Icons.local_gas_station_rounded, size: 22, color: AppColors.primary),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    if ((station.brand ?? '').isNotEmpty) ...[
-                                      Text(station.brand!.toUpperCase(), style: text.labelSmall?.copyWith(color: AppColors.sage)),
-                                      const SizedBox(height: 2),
-                                    ],
-                                    Text(station.name, style: text.titleLarge),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Text(station.fullAddress, style: text.bodySmall),
-                          if ((station.openingHours ?? '').isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                const Icon(Icons.schedule_rounded, size: 15, color: AppColors.sage),
-                                const SizedBox(width: 5),
-                                Text('Horaires : ${station.openingHours}', style: text.bodySmall),
-                              ],
-                            ),
-                          ],
-                        ],
-                      ),
+                    const SectionHeader(
+                      title: 'Activité de la station',
+                      subtitle: 'Sur les 100 dernières réservations de la station',
+                      icon: Icons.insights_rounded,
                     ),
-                    const SizedBox(height: 20),
-                    SectionHeader(title: 'Activité de la station', subtitle: 'Sur les 100 dernières réservations de la station'),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: StatTileCard(
+                            value: '$_toCollect',
+                            label: 'À retirer',
+                            hint: 'QR à scanner',
+                            icon: Icons.qr_code_scanner_rounded,
+                            tone: AppColors.primary,
+                            soft: AppColors.sageSoft,
+                            border: AppColors.sageLine,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: StatTileCard(
+                            value: '${_countStatus('PENDING_PAYMENT')}',
+                            label: 'À payer',
+                            hint: 'Paiement en attente',
+                            icon: Icons.lock_clock_outlined,
+                            tone: const Color(0xFF8A6535),
+                            soft: AppColors.sandSoft,
+                            border: AppColors.sandLine,
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        Expanded(child: _StatTile(value: '$_toCollect', label: 'À retirer', tone: AppColors.primary, background: AppColors.sageSoft, border: AppColors.sageLine)),
-                        const SizedBox(width: 8),
-                        Expanded(child: _StatTile(value: '${_countStatus('PENDING_PAYMENT')}', label: 'À payer', tone: const Color(0xFF8A6535), background: AppColors.sandSoft, border: AppColors.sandLine)),
+                        Expanded(
+                          child: StatTileCard(
+                            value: '${_countStatus('COMPLETED')}',
+                            label: 'Retirées',
+                            hint: 'Retraits validés',
+                            icon: Icons.check_circle_outline_rounded,
+                            tone: const Color(0xFF3D5A7B),
+                            soft: AppColors.slateSoft,
+                            border: const Color(0xFFCFDDEB),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: StatTileCard(
+                            value: '${_countStatus('EXPIRED')}',
+                            label: 'Expirées',
+                            hint: 'Non-présentations',
+                            icon: Icons.event_busy_outlined,
+                            tone: const Color(0xFF9A5F52),
+                            soft: AppColors.blushSoft,
+                            border: const Color(0xFFEDD2CA),
+                          ),
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(child: _StatTile(value: '${_countStatus('COMPLETED')}', label: 'Retirées', tone: const Color(0xFF3D5A7B), background: AppColors.slateSoft, border: const Color(0xFFCFDDEB))),
-                        const SizedBox(width: 8),
-                        Expanded(child: _StatTile(value: '${_countStatus('EXPIRED')}', label: 'Expirées', tone: const Color(0xFF9A5F52), background: AppColors.blushSoft, border: const Color(0xFFEDD2CA))),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     AppCard(
                       borderColor: AppColors.sageLine,
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                       child: Row(
                         children: [
                           Container(
-                            width: 34,
-                            height: 34,
-                            decoration: BoxDecoration(color: AppColors.sageSoft, borderRadius: BorderRadius.circular(10)),
-                            child: const Icon(Icons.payments_outlined, size: 18, color: AppColors.primary),
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(color: AppColors.sageSoft, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.sageLine)),
+                            child: const Icon(Icons.payments_outlined, size: 20, color: AppColors.primary),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 12),
                           const Expanded(
-                            child: Text('Montant des retraits validés', style: TextStyle(color: AppColors.ink, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Montant des retraits validés', style: TextStyle(color: AppColors.ink, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                                SizedBox(height: 2),
+                                Text('Encaissements des réservations retirées', style: TextStyle(color: AppColors.grey, fontSize: 11.5)),
+                              ],
+                            ),
                           ),
-                          Text(fcfa(_revenue), style: const TextStyle(color: AppColors.primary, fontSize: 16, fontWeight: FontWeight.w800)),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: Text(fcfa(_revenue), style: const TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 22),
-                    const SectionHeader(title: 'Produits et disponibilité', subtitle: 'Activez un produit, ajustez le prix et le stock réservable'),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 24),
+                    const SectionHeader(
+                      title: 'Produits et disponibilité',
+                      subtitle: 'Activez un produit, ajustez le prix et le stock réservable',
+                      icon: Icons.local_gas_station_rounded,
+                    ),
+                    const SizedBox(height: 12),
                     if (_products.isEmpty)
                       const AppCard(child: Text('Aucun produit n’est rattaché à cette station.'))
                     else
@@ -310,37 +376,6 @@ class _AgentStationScreenState extends State<AgentStationScreen> {
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({
-    required this.value,
-    required this.label,
-    this.tone = AppColors.primary,
-    this.background = Colors.white,
-    this.border = AppColors.softBorder,
-  });
-  final String value;
-  final String label;
-  final Color tone;
-  final Color background;
-  final Color border;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(13), border: Border.all(color: border)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(value, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: tone, letterSpacing: -0.4, height: 1.1)),
-          const SizedBox(height: 3),
-          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.grey)),
-        ],
-      ),
-    );
-  }
-}
-
 class _AgentProductCard extends StatelessWidget {
   const _AgentProductCard({required this.product, required this.busy, required this.onToggle, required this.onEdit});
   final StationProduct product;
@@ -351,41 +386,53 @@ class _AgentProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+    final bool on = product.canReserve;
     return AppCard(
+      borderColor: on ? AppColors.sageLine : AppColors.softBorder,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  color: product.canReserve ? AppColors.sageSoft : AppColors.muted,
-                  borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: product.canReserve ? AppColors.sageLine : AppColors.softBorder),
+                  gradient: on ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2F5D4D), Color(0xFF477864)]) : null,
+                  color: on ? null : AppColors.muted,
+                  borderRadius: BorderRadius.circular(13),
+                  boxShadow: on ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.22), blurRadius: 12, offset: const Offset(0, 5))] : null,
                 ),
-                child: Icon(Icons.local_gas_station_rounded, size: 20, color: product.canReserve ? AppColors.primary : AppColors.grey),
+                child: Icon(Icons.local_gas_station_rounded, size: 22, color: on ? Colors.white : AppColors.grey),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(product.name, style: text.titleMedium),
-                    const SizedBox(height: 2),
-                    Text('${formatNumber(product.price)} FCFA / ${product.unit}', style: text.bodyMedium),
+                    Text(product.name, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 5),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(color: AppColors.sandSoft, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.sandLine)),
+                      child: Text(
+                        '${formatNumber(product.price)} FCFA / ${product.unit}',
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF8A6535)),
+                      ),
+                    ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               AvailabilityTag(available: product.available),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Row(
             children: [
               const Expanded(
-                child: Text('Disponible à la réservation', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                child: Text('Disponible à la réservation', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.ink)),
               ),
               if (busy)
                 const Padding(
@@ -396,7 +443,7 @@ class _AgentProductCard extends StatelessWidget {
             ],
           ),
           const Divider(),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -404,7 +451,7 @@ class _AgentProductCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Stock réservable : ${formatNumber(product.availableLiters)} ${product.unit}', style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    Text('Stock réservable : ${formatNumber(product.availableLiters)} ${product.unit}', style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 2),
                     Text('Mis à jour le ${formatDateTime(product.updatedAt)}', style: text.bodySmall),
                   ],
@@ -574,6 +621,8 @@ class _AgentReservationsScreenState extends State<AgentReservationsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             PageTitle(
+              icon: Icons.receipt_long_rounded,
+              kicker: 'Espace agent · Karbur',
               title: 'Réservations',
               subtitle: _loading ? 'Chargement…' : '${_items.length} réservation${_items.length > 1 ? 's' : ''} · $toCollect à retirer',
               actions: [IconButton(tooltip: 'Actualiser', icon: const Icon(Icons.refresh_rounded), onPressed: _load)],
@@ -822,7 +871,7 @@ class _AgentReservationDetailScreenState extends State<AgentReservationDetailScr
                   ..._statusSection(r),
                   if (_actionError != null) ...[const SizedBox(height: 12), InfoBanner(text: _actionError!, icon: Icons.error_outline_rounded)],
                   const SizedBox(height: 20),
-                  const SectionHeader(title: 'Détails'),
+                  const SectionHeader(title: 'Détails', icon: Icons.receipt_long_outlined),
                   const SizedBox(height: 10),
                   AppCard(
                     child: Column(

@@ -146,6 +146,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             PageTitle(
+              icon: Icons.notifications_active_rounded,
+              kicker: 'Espace client · Karbur',
               title: 'Notifications',
               subtitle: 'Activité récente de vos réservations et de votre portefeuille',
               actions: [IconButton(tooltip: 'Actualiser', icon: const Icon(Icons.refresh_rounded), onPressed: _load)],
@@ -191,16 +193,22 @@ class _ActivityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool sage = item.icon == Icons.qr_code_2_rounded || item.icon == Icons.check_circle_outline_rounded || item.icon == Icons.south_west_rounded;
+    final bool slate = item.icon == Icons.cancel_outlined;
+    final bool blush = item.icon == Icons.event_busy_outlined || item.icon == Icons.error_outline_rounded;
+    final Color soft = sage ? AppColors.sageSoft : slate ? AppColors.muted : blush ? AppColors.blushSoft : AppColors.sandSoft;
+    final Color line = sage ? AppColors.sageLine : slate ? AppColors.softBorder : blush ? const Color(0xFFEDD2CA) : AppColors.sandLine;
+    final Color tone = sage ? AppColors.primary : slate ? AppColors.grey : blush ? const Color(0xFF9A5F52) : const Color(0xFF8A6535);
     return AppCard(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(color: AppColors.lightGrey, borderRadius: BorderRadius.circular(10)),
-            child: Icon(item.icon, size: 18, color: AppColors.black),
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(12), border: Border.all(color: line)),
+            child: Icon(item.icon, size: 20, color: tone),
           ),
           const SizedBox(width: 12),
           Expanded(

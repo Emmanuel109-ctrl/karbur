@@ -81,6 +81,8 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             PageTitle(
+              icon: Icons.receipt_long_rounded,
+              kicker: 'Espace client · Karbur',
               title: 'Mes réservations',
               subtitle: _loading ? 'Chargement…' : '${_items.length} au total · $activeCount en cours',
               actions: [IconButton(tooltip: 'Actualiser', icon: const Icon(Icons.refresh_rounded), onPressed: _load)],

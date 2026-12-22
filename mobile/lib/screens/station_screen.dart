@@ -143,6 +143,7 @@ class _StationScreenState extends State<StationScreen> {
                   const SizedBox(height: 22),
                   SectionHeader(
                     title: 'Produits et disponibilité',
+                    icon: Icons.local_gas_station_rounded,
                     subtitle: station.updatedAt == null ? null : 'Mise à jour de la station : ${formatDateTime(station.updatedAt)}',
                   ),
                   const SizedBox(height: 10),
@@ -168,14 +169,14 @@ class _StationScreenState extends State<StationScreen> {
                     text: 'Le prix affiché est figé au moment de la réservation. Après le créneau de retrait, la réservation reste valable 30 minutes.',
                   ),
                   const SizedBox(height: 18),
-                  SectionHeader(title: 'Une information à corriger ?'),
+                  SectionHeader(title: 'Une information à corriger ?', icon: Icons.flag_outlined),
                   const SizedBox(height: 10),
                   AppCard(
                     onTap: () => _openReportSheet(station),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     child: const Row(
                       children: [
-                        Icon(Icons.flag_outlined, size: 20, color: AppColors.black),
+                        Icon(Icons.flag_outlined, size: 20, color: AppColors.primary),
                         SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -204,63 +205,67 @@ class _StationHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
-    return AppCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (station.brand != null && station.brand!.isNotEmpty) ...[
-            Text(station.brand!.toUpperCase(), style: text.labelSmall),
-            const SizedBox(height: 4),
-          ],
-          Text(station.name, style: text.titleLarge),
-          const SizedBox(height: 10),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final bool hasFooter = station.distanceKm != null || (station.openingHours != null && station.openingHours!.isNotEmpty);
+    final String brand = (station.brand ?? '').trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        HeroBanner(
+          kicker: brand.isEmpty ? 'Station · ${station.city}' : '$brand · ${station.city}',
+          title: station.name,
+          subtitle: station.fullAddress,
+          icon: Icons.local_gas_station_rounded,
+          footer: hasFooter
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (station.distanceKm != null)
+                      Row(
+                        children: [
+                          const Icon(Icons.near_me_outlined, size: 15, color: Color(0xFFC7DED2)),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              'À ${station.distanceKm!.toStringAsFixed(1).replaceAll('.', ',')} km de votre position',
+                              style: const TextStyle(color: Color(0xFFDCEBE2), fontSize: 12.5, fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                        ],
+                      ),
+                    if (station.distanceKm != null && station.openingHours != null && station.openingHours!.isNotEmpty) const SizedBox(height: 6),
+                    if (station.openingHours != null && station.openingHours!.isNotEmpty)
+                      Row(
+                        children: [
+                          const Icon(Icons.schedule_rounded, size: 15, color: Color(0xFFC7DED2)),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              'Horaires : ${station.openingHours}',
+                              style: const TextStyle(color: Color(0xFFDCEBE2), fontSize: 12.5, fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                )
+              : null,
+        ),
+        if (station.services.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
             children: [
-              const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.place_outlined, size: 17, color: AppColors.grey)),
-              const SizedBox(width: 6),
-              Expanded(child: Text(station.fullAddress, style: text.bodyMedium)),
+              for (final String service in station.services)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(color: AppColors.sageSoft, borderRadius: BorderRadius.circular(9), border: Border.all(color: AppColors.sageLine)),
+                  child: Text(service, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                ),
             ],
           ),
-          if (station.distanceKm != null) ...[
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(Icons.near_me_outlined, size: 16, color: AppColors.grey),
-                const SizedBox(width: 6),
-                Text('À ${station.distanceKm!.toStringAsFixed(1).replaceAll('.', ',')} km de votre position', style: text.bodySmall),
-              ],
-            ),
-          ],
-          if (station.openingHours != null && station.openingHours!.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(Icons.schedule_rounded, size: 16, color: AppColors.grey),
-                const SizedBox(width: 6),
-                Expanded(child: Text('Horaires : ${station.openingHours}', style: text.bodySmall)),
-              ],
-            ),
-          ],
-          if (station.services.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final String service in station.services)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                    decoration: BoxDecoration(color: AppColors.muted, borderRadius: BorderRadius.circular(7)),
-                    child: Text(service, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.ink)),
-                  ),
-              ],
-            ),
-          ],
         ],
-      ),
+      ],
     );
   }
 }
@@ -275,32 +280,47 @@ class _ProductCard extends StatelessWidget {
     final TextTheme text = Theme.of(context).textTheme;
     final bool available = product.canReserve;
     return AppCard(
+      borderColor: available ? AppColors.sageLine : AppColors.softBorder,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: available ? AppColors.black : AppColors.lightGrey, borderRadius: BorderRadius.circular(11)),
-                child: Icon(Icons.local_gas_station_rounded, size: 20, color: available ? Colors.white : AppColors.grey),
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  gradient: available ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2F5D4D), Color(0xFF477864)]) : null,
+                  color: available ? null : AppColors.muted,
+                  borderRadius: BorderRadius.circular(13),
+                  boxShadow: available ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.22), blurRadius: 12, offset: const Offset(0, 5))] : null,
+                ),
+                child: Icon(Icons.local_gas_station_rounded, size: 22, color: available ? Colors.white : AppColors.grey),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(product.name, style: text.titleMedium),
-                    const SizedBox(height: 2),
-                    Text('${formatNumber(product.price)} FCFA / ${product.unit}', style: text.bodyMedium),
+                    Text(product.name, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 5),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(color: AppColors.sandSoft, borderRadius: BorderRadius.circular(8), border: Border.all(color: AppColors.sandLine)),
+                      child: Text(
+                        '${formatNumber(product.price)} FCFA / ${product.unit}',
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF8A6535)),
+                      ),
+                    ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               AvailabilityTag(available: available),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
@@ -319,8 +339,8 @@ class _ProductCard extends StatelessWidget {
           AppButton(
             label: available ? 'Réserver ${product.name}' : 'Indisponible',
             icon: available ? Icons.lock_clock_rounded : null,
-            outlined: true,
-            height: 44,
+            outlined: !available,
+            height: 46,
             compact: true,
             onPressed: onReserve,
           ),

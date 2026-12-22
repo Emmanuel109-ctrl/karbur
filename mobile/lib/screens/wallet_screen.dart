@@ -75,6 +75,8 @@ class _WalletScreenState extends State<WalletScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             PageTitle(
+              icon: Icons.account_balance_wallet_rounded,
+              kicker: 'Espace client · Karbur',
               title: 'Portefeuille',
               subtitle: 'Crédit utilisable pour vos prochaines réservations',
               actions: [IconButton(tooltip: 'Actualiser', icon: const Icon(Icons.refresh_rounded), onPressed: _load)],
@@ -94,11 +96,11 @@ class _WalletScreenState extends State<WalletScreen> {
                                 width: double.infinity,
                                 clipBehavior: Clip.antiAlias,
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(22),
                                   gradient: const LinearGradient(
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
-                                    colors: [Color(0xFF356253), Color(0xFF648F7B)],
+                                    colors: [Color(0xFF1B3329), Color(0xFF2F5D4D), Color(0xFF477864)],
                                   ),
                                   boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.26), blurRadius: 22, offset: const Offset(0, 10))],
                                 ),
@@ -114,6 +116,11 @@ class _WalletScreenState extends State<WalletScreen> {
                                       bottom: -34,
                                       child: Container(width: 92, height: 92, decoration: BoxDecoration(color: AppColors.sand.withValues(alpha: 0.30), shape: BoxShape.circle)),
                                     ),
+                                    Positioned(
+                                      right: -16,
+                                      bottom: -28,
+                                      child: Icon(Icons.account_balance_wallet_rounded, size: 132, color: Colors.white.withValues(alpha: 0.07)),
+                                    ),
                                     Padding(
                                       padding: const EdgeInsets.all(20),
                                       child: Column(
@@ -122,13 +129,13 @@ class _WalletScreenState extends State<WalletScreen> {
                                           Row(
                                             children: [
                                               const Expanded(
-                                                child: Text('SOLDE DISPONIBLE', style: TextStyle(color: Color(0xFFDCEBE2), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
+                                                child: Text('SOLDE DISPONIBLE', style: TextStyle(color: Color(0xFFC7DED2), fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.9)),
                                               ),
                                               Container(
-                                                width: 32,
-                                                height: 32,
-                                                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(10)),
-                                                child: const Icon(Icons.account_balance_wallet_rounded, size: 17, color: Colors.white),
+                                                width: 34,
+                                                height: 34,
+                                                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(11), border: Border.all(color: Colors.white.withValues(alpha: 0.18))),
+                                                child: const Icon(Icons.account_balance_wallet_rounded, size: 18, color: Colors.white),
                                               ),
                                             ],
                                           ),
@@ -174,7 +181,7 @@ class _WalletScreenState extends State<WalletScreen> {
                                 text: 'Aucun retrait automatique vers Mobile Money. Vous demandez le remboursement depuis cet écran ; le montant est réservé sur votre solde puis traité par l’équipe. En cas de refus, il est restitué.',
                               ),
                               const SizedBox(height: 22),
-                              SectionHeader(title: 'Mouvements', subtitle: _transactions.isEmpty ? null : '${_transactions.length} dernier${_transactions.length > 1 ? 's' : ''} mouvement${_transactions.length > 1 ? 's' : ''}'),
+                              SectionHeader(title: 'Mouvements', icon: Icons.swap_vert_rounded, subtitle: _transactions.isEmpty ? null : '${_transactions.length} dernier${_transactions.length > 1 ? 's' : ''} mouvement${_transactions.length > 1 ? 's' : ''}'),
                               const SizedBox(height: 10),
                               if (_transactions.isEmpty)
                                 const AppCard(
