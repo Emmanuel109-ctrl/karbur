@@ -17,6 +17,8 @@ model User {
   stationId          String?
   station            Station?           @relation(fields: [stationId], references: [id])
   vehicle            String?
+  vehicleType        String?
+  vehicleLabel       String?
   preferredProductId String?
   isActive           Boolean            @default(true)
   createdAt          DateTime           @default(now())
@@ -101,6 +103,8 @@ model Reservation {
   pickupAt          DateTime
   expiresAt         DateTime
   qrToken           String?
+  vehicleType       String?
+  vehicleLabel      String?
   penaltyAmount     Int?
   creditedAmount    Int?
   idempotencyKey    String?             @unique

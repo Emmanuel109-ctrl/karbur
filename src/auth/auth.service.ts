@@ -39,54 +39,40 @@ export class AuthService {
   }
 
   async register(dto: RegisterDto) {
+    if (dto.role && dto.role !== 'CLIENT') {
+      throw apiError(
+        403,
+        'AGENT_SELF_REGISTRATION_DISABLED',
+        'Les comptes agents sont créés par l’administrateur de leur station.',
+      );
+    }
+
     const existing = await this.prisma.user.findUnique({ where: { phone: dto.phone } });
     if (existing) throw apiError(409, 'PHONE_ALREADY_USED', 'Ce numero est deja inscrit.');
 
-    // Un compte agent est rattache des l'inscription a une station active choisie
-    // par l'agent ; un compte client reste sans station.
-    const role = dto.role === 'AGENT' ? 'AGENT' : 'CLIENT';
-    let stationId: string | null = null;
-    if (role === 'AGENT') {
-      if (!dto.stationId) {
-        throw apiError(400, 'STATION_REQUIRED', 'Choisissez la station a laquelle vous etes rattache.');
-      }
-      const station = await this.prisma.station.findFirst({
-        where: { id: dto.stationId, isActive: true },
-        select: { id: true },
-      });
-      if (!station) throw apiError(400, 'STATION_NOT_FOUND', 'Station introuvable ou inactive.');
-      stationId = station.id;
-    }
-
+    // L'inscription publique cree uniquement des comptes clients, rattaches a
+    // aucun station. Les agents et administrateurs sont crees par l'administration.
     const password = dto.password || randomBytes(16).toString('hex');
     const user = await this.prisma.user.create({
       data: {
         phone: dto.phone,
         fullName: dto.fullName,
         passwordHash: bcrypt.hashSync(password, 10),
-        role,
-        stationId,
-        ...(role === 'CLIENT' ? { wallet: { create: { balance: 0 } } } : {}),
+        role: 'CLIENT',
+        stationId: null,
+        vehicleType: dto.vehicleType ?? null,
+        vehicleLabel: dto.vehicleLabel?.trim() || null,
+        wallet: { create: { balance: 0 } },
       },
     });
     await this.prisma.audit(
       { sub: user.id, fullName: user.fullName },
-      role === 'AGENT' ? 'AGENT_REGISTER' : 'CLIENT_REGISTER',
+      'CLIENT_REGISTER',
       'User',
       user.id,
-      role === 'AGENT' ? { stationId } : undefined,
+      { vehicleType: user.vehicleType ?? null },
     );
     return { user: this.sanitize(user), tokens: await this.issueTokens(user) };
-  }
-
-  /** Stations actives proposees lors de l'inscription d'un agent. */
-  async signupStations() {
-    const stations = await this.prisma.station.findMany({
-      where: { isActive: true },
-      select: { id: true, name: true, city: true, district: true },
-      orderBy: [{ name: 'asc' }],
-    });
-    return { data: stations };
   }
 
   async login(dto: LoginDto) {
@@ -166,8 +152,15 @@ export class AuthService {
 
   async updateMe(userId: string, dto: UpdateMeDto) {
     const data: Record<string, unknown> = {};
-    for (const key of ['fullName', 'email', 'vehicle', 'preferredProductId'] as const) {
+    for (const key of ['fullName', 'email', 'vehicle', 'vehicleType', 'vehicleLabel', 'preferredProductId'] as const) {
       if (dto[key] !== undefined) data[key] = dto[key];
+    }
+    if (dto.vehicleLabel !== undefined) {
+      data.vehicleLabel = dto.vehicleLabel?.trim() || null;
+      data.vehicle = dto.vehicleLabel?.trim() || null;
+    }
+    if (dto.vehicleType !== undefined && dto.vehicleType === null && dto.vehicleLabel === undefined) {
+      data.vehicle = null;
     }
     const user = await this.prisma.user.update({ where: { id: userId }, data });
     return this.sanitize(user);

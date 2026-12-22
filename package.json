@@ -1,7 +1,7 @@
 {
   "name": "stations-carburant-api",
-  "version": "1.2.0",
-  "description": "API de gestion des disponibilites et reservations de produits petroliers",
+  "version": "1.3.0",
+  "description": "API Karbur : gestion des disponibilites et reservations de produits petroliers",
   "private": true,
   "scripts": {
     "build": "nest build",

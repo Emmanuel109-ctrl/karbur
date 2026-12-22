@@ -10,9 +10,11 @@ import {
   IsString,
   Matches,
   Max,
+  MaxLength,
   Min,
   MinLength,
 } from 'class-validator';
+import { VEHICLE_TYPES } from '../common/vehicles';
 
 export class StationCreateDto {
   @IsString()
@@ -177,6 +179,15 @@ export class UserCreateDto {
   @IsOptional()
   @IsEmail({}, { message: 'Adresse e-mail invalide.' })
   email?: string;
+
+  @IsOptional()
+  @IsIn(VEHICLE_TYPES as unknown as string[], { message: "Type d'engin invalide." })
+  vehicleType?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80, { message: "La description de l'engin est limitee a 80 caracteres." })
+  vehicleLabel?: string;
 }
 
 export class UserUpdateDto {
@@ -188,6 +199,15 @@ export class UserUpdateDto {
   @IsOptional()
   @IsEmail({}, { message: 'Adresse e-mail invalide.' })
   email?: string;
+
+  @IsOptional()
+  @IsIn(VEHICLE_TYPES as unknown as string[], { message: "Type d'engin invalide." })
+  vehicleType?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80, { message: "La description de l'engin est limitee a 80 caracteres." })
+  vehicleLabel?: string;
 
   @IsOptional()
   @IsBoolean()

@@ -55,10 +55,11 @@ paths:
     post:
       tags: [Authentification]
       operationId: register
-      summary: Creer un compte client ou agent de station
+      summary: Creer un compte client
       description: |
-        Sans role ou avec role=CLIENT, cree un compte client.
-        Avec role=AGENT, stationId est obligatoire : le compte est rattache a cette station active.
+        Cree un compte client (portefeuille vide). L'inscription publique ne cree
+        jamais de compte agent ni administrateur : les agents sont crees par
+        l'administrateur de leur station. Une demande avec role=AGENT est refusee (403).
       security: []
       requestBody:
         required: true
@@ -75,39 +76,10 @@ paths:
                 $ref: '#/components/schemas/AuthResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Conflict'
-  /auth/stations:
-    get:
-      tags: [Authentification]
-      operationId: listSignupStations
-      summary: Stations actives proposees a l'inscription d'un agent
-      security: []
-      responses:
-        '200':
-          description: Liste des stations (identifiant, nom, ville, quartier)
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [data]
-                properties:
-                  data:
-                    type: array
-                    items:
-                      type: object
-                      required: [id, name, city]
-                      properties:
-                        id:
-                          type: string
-                          format: uuid
-                        name:
-                          type: string
-                        city:
-                          type: string
-                        district:
-                          type: string
-                          nullable: true
   /auth/login:
     post:
       tags: [Authentification]
@@ -1296,6 +1268,13 @@ components:
         role:
           type: string
           enum: [CLIENT, AGENT, STATION_ADMIN, ADMIN]
+        vehicleType:
+          type: string
+          enum: [MOTO, TRICYCLE, VOITURE, PICKUP, CAMION, JERRICAN, AUTRE]
+          nullable: true
+        vehicleLabel:
+          type: string
+          nullable: true
         isActive:
           type: boolean
           example: true
@@ -1326,6 +1305,14 @@ components:
         vehicle:
           type: string
           nullable: true
+        vehicleType:
+          type: string
+          enum: [MOTO, TRICYCLE, VOITURE, PICKUP, CAMION, JERRICAN, AUTRE]
+          nullable: true
+        vehicleLabel:
+          type: string
+          nullable: true
+          maxLength: 80
         preferredProductId:
           type: string
           format: uuid
@@ -1346,12 +1333,17 @@ components:
           nullable: true
         role:
           type: string
-          enum: [CLIENT, AGENT]
+          enum: [CLIENT]
           default: CLIENT
-        stationId:
+          description: Seul CLIENT est accepte ; AGENT est refuse (403).
+        vehicleType:
           type: string
-          format: uuid
-          description: Obligatoire lorsque role vaut AGENT ; ignore pour un client.
+          enum: [MOTO, TRICYCLE, VOITURE, PICKUP, CAMION, JERRICAN, AUTRE]
+          nullable: true
+        vehicleLabel:
+          type: string
+          nullable: true
+          maxLength: 80
     LoginRequest:
       type: object
       required: [phone, password]
@@ -1588,6 +1580,13 @@ components:
         qrToken:
           type: string
           nullable: true
+        vehicleType:
+          type: string
+          enum: [MOTO, TRICYCLE, VOITURE, PICKUP, CAMION, JERRICAN, AUTRE]
+          nullable: true
+        vehicleLabel:
+          type: string
+          nullable: true
         penaltyAmount:
           type: integer
           nullable: true
@@ -1623,6 +1622,15 @@ components:
           type: string
           format: date-time
           example: '2026-12-15T14:30:00Z'
+        vehicleType:
+          type: string
+          enum: [MOTO, TRICYCLE, VOITURE, PICKUP, CAMION, JERRICAN, AUTRE]
+          nullable: true
+          description: Engin utilise pour le retrait ; reprend l'engin du profil si omis.
+        vehicleLabel:
+          type: string
+          nullable: true
+          maxLength: 80
     ReservationList:
       type: object
       required: [data, meta]
@@ -1939,6 +1947,14 @@ components:
           type: string
           format: email
           nullable: true
+        vehicleType:
+          type: string
+          enum: [MOTO, TRICYCLE, VOITURE, PICKUP, CAMION, JERRICAN, AUTRE]
+          nullable: true
+        vehicleLabel:
+          type: string
+          nullable: true
+          maxLength: 80
     AdminUserUpdate:
       type: object
       properties:
@@ -1948,6 +1964,14 @@ components:
           type: string
           format: email
           nullable: true
+        vehicleType:
+          type: string
+          enum: [MOTO, TRICYCLE, VOITURE, PICKUP, CAMION, JERRICAN, AUTRE]
+          nullable: true
+        vehicleLabel:
+          type: string
+          nullable: true
+          maxLength: 80
         isActive:
           type: boolean
         password:

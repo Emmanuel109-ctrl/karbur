@@ -56,6 +56,8 @@ export function mapReservation(reservation: any) {
     pickupAt: reservation.pickupAt,
     expiresAt: reservation.expiresAt,
     qrToken: reservation.qrToken,
+    vehicleType: reservation.vehicleType ?? null,
+    vehicleLabel: reservation.vehicleLabel ?? null,
     penaltyAmount: reservation.penaltyAmount,
     creditedAmount: reservation.creditedAmount,
     createdAt: reservation.createdAt,

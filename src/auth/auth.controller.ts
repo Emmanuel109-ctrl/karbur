@@ -14,12 +14,6 @@ export class AuthController {
   }
 
   @Public()
-  @Get('auth/stations')
-  signupStations() {
-    return this.auth.signupStations();
-  }
-
-  @Public()
   @HttpCode(200)
   @Post('auth/login')
   login(@Body() dto: LoginDto) {

@@ -195,6 +195,8 @@ async function main() {
       fullName: 'Client Demo',
       role: 'CLIENT',
       vehicle: 'Toyota Corolla',
+      vehicleType: 'VOITURE',
+      vehicleLabel: 'Toyota Corolla',
       preferredProductId: essence.id,
       wallet: { create: { balance: 0 } },
     },
@@ -220,6 +222,8 @@ async function main() {
       pickupAt,
       expiresAt,
       qrToken: 'demo-qr-token-0001',
+      vehicleType: 'VOITURE',
+      vehicleLabel: 'Toyota Corolla',
       payment: {
         create: {
           amount: totalAmount,
@@ -245,6 +249,8 @@ async function main() {
       fullName: 'Awa Soglo',
       role: 'CLIENT',
       vehicle: 'Zémidjan',
+      vehicleType: 'MOTO',
+      vehicleLabel: 'Zémidjan',
       preferredProductId: gasoil.id,
       wallet: { create: { balance: 0 } },
     },
@@ -268,6 +274,8 @@ async function main() {
       expiresAt: new Date(pastPickup.getTime() + 30 * 60 * 1000),
       pickedUpAt: new Date(pastPickup.getTime() + 12 * 60 * 1000),
       qrToken: 'demo-qr-token-0002',
+      vehicleType: 'MOTO',
+      vehicleLabel: 'Zémidjan',
       createdAt: new Date(pastPickup.getTime() - 20 * 60 * 1000),
       payment: {
         create: {

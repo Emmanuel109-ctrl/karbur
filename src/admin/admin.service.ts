@@ -66,6 +66,8 @@ export class AdminService {
       phone: user.phone,
       email: user.email ?? null,
       role: user.role,
+      vehicleType: user.vehicleType ?? null,
+      vehicleLabel: user.vehicleLabel ?? null,
       isActive: user.isActive,
       stationId: user.stationId ?? null,
       stationName: user.station?.name ?? null,
@@ -154,7 +156,10 @@ export class AdminService {
 
   async createAgent(actor: any, dto: AgentCreateDto) {
     const scope = this.stationScope(actor);
-    if (scope && dto.stationId !== scope) {
+    if (!scope) {
+      throw apiError(403, 'FORBIDDEN', 'Les agents sont créés par l’administrateur de leur station.');
+    }
+    if (dto.stationId !== scope) {
       throw apiError(403, 'FORBIDDEN', 'Vous ne pouvez créer que des agents de votre station.');
     }
     const station = await this.prisma.station.findUnique({ where: { id: dto.stationId } });
@@ -488,6 +493,8 @@ export class AdminService {
         phone: dto.phone,
         fullName: dto.fullName,
         email: dto.email ?? null,
+        vehicleType: dto.vehicleType ?? null,
+        vehicleLabel: dto.vehicleLabel?.trim() || null,
         passwordHash: bcrypt.hashSync(dto.password || 'Passer123', 10),
         role: dto.role,
         stationId: dto.role === 'STATION_ADMIN' ? dto.stationId : null,
@@ -524,6 +531,14 @@ export class AdminService {
     const data: Record<string, unknown> = {};
     if (dto.fullName !== undefined) data.fullName = dto.fullName;
     if (dto.email !== undefined) data.email = dto.email || null;
+    if (dto.vehicleType !== undefined) data.vehicleType = dto.vehicleType || null;
+    if (dto.vehicleLabel !== undefined) {
+      data.vehicleLabel = dto.vehicleLabel?.trim() || null;
+      data.vehicle = dto.vehicleLabel?.trim() || null;
+    }
+    if (dto.vehicleType !== undefined && dto.vehicleType === null && dto.vehicleLabel === undefined) {
+      data.vehicle = null;
+    }
     if (dto.password !== undefined) data.passwordHash = bcrypt.hashSync(dto.password, 10);
     if (dto.isActive !== undefined) {
       if (userId === actor.sub && !dto.isActive) {

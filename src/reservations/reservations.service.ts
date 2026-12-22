@@ -85,6 +85,20 @@ export class ReservationsService {
     const totalAmount = Math.round(stationProduct.price * quantity);
     const expiresAt = new Date(pickupAt.getTime() + this.graceMinutes() * 60_000);
 
+    // L'engin utilise pour le retrait est celui choisi sur la reservation ; a
+    // defaut on reprend l'engin principal enregistre dans le profil du client.
+    const client = await this.prisma.user.findUnique({
+      where: { id: user.sub },
+      select: { vehicleType: true, vehicleLabel: true },
+    });
+    const vehicleType = dto.vehicleType ?? client?.vehicleType ?? null;
+    const vehicleLabel =
+      dto.vehicleLabel !== undefined
+        ? dto.vehicleLabel?.trim() || null
+        : dto.vehicleType
+          ? null
+          : client?.vehicleLabel ?? null;
+
     try {
       const created = await this.prisma.$transaction(async (tx) => {
         const decrement = await tx.stationProduct.updateMany({
@@ -111,6 +125,8 @@ export class ReservationsService {
             status: 'PENDING_PAYMENT',
             pickupAt,
             expiresAt,
+            vehicleType,
+            vehicleLabel,
             idempotencyKey: idempotencyKey || null,
           },
           include: INCLUDE,
