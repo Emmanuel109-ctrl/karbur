@@ -90,9 +90,15 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({ where: { phone: dto.phone } });
+    const user = await this.prisma.user.findUnique({
+      where: { phone: dto.phone },
+      include: { station: { select: { id: true, name: true, city: true } } },
+    });
     if (!user || !user.passwordHash || !bcrypt.compareSync(dto.password, user.passwordHash)) {
       throw apiError(401, 'INVALID_CREDENTIALS', 'Telephone ou mot de passe incorrect.');
+    }
+    if (!user.isActive) {
+      throw apiError(403, 'ACCOUNT_DISABLED', 'Ce compte a été désactivé. Contactez l’administrateur.');
     }
     return { user: this.sanitize(user), tokens: await this.issueTokens(user) };
   }
@@ -128,6 +134,7 @@ export class AuthService {
 
     const user = await this.prisma.user.findUnique({ where: { phone: dto.phone } });
     if (!user) throw apiError(404, 'USER_NOT_FOUND', 'Aucun compte pour ce numero.');
+    if (!user.isActive) throw apiError(403, 'ACCOUNT_DISABLED', 'Ce compte a été désactivé. Contactez l’administrateur.');
 
     await this.prisma.otpCode.deleteMany({ where: { phone: dto.phone } });
     return { user: this.sanitize(user), tokens: await this.issueTokens(user) };
@@ -144,11 +151,15 @@ export class AuthService {
 
     const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
     if (!user) throw apiError(401, 'UNAUTHORIZED', 'Compte introuvable.');
+    if (!user.isActive) throw apiError(403, 'ACCOUNT_DISABLED', 'Ce compte a été désactivé. Contactez l’administrateur.');
     return this.issueTokens(user);
   }
 
   async me(userId: string) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { station: { select: { id: true, name: true, city: true } } },
+    });
     if (!user) throw apiError(404, 'USER_NOT_FOUND', 'Compte introuvable.');
     return this.sanitize(user);
   }

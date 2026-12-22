@@ -2,6 +2,7 @@ import {
   ArrayMaxSize,
   IsArray,
   IsBoolean,
+  IsEmail,
   IsIn,
   IsNotEmpty,
   IsNumber,
@@ -144,4 +145,60 @@ export class UpdateRefundRequestDto {
   @IsOptional()
   @IsString()
   comment?: string;
+}
+
+/**
+ * Creation d'un compte par le super administrateur :
+ * - CLIENT : compte client classique (portefeuille vide) ;
+ * - STATION_ADMIN : administrateur rattache a une station, qui ne voit que
+ *   l'activite de cette station dans le tableau de bord.
+ */
+export class UserCreateDto {
+  @IsString()
+  @Matches(/^\+?[0-9]{8,15}$/, { message: 'Numero de telephone invalide.' })
+  phone: string;
+
+  @IsString()
+  @MinLength(2)
+  fullName: string;
+
+  @IsIn(['CLIENT', 'STATION_ADMIN'])
+  role: 'CLIENT' | 'STATION_ADMIN';
+
+  @IsOptional()
+  @IsString()
+  stationId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(6)
+  password?: string;
+
+  @IsOptional()
+  @IsEmail({}, { message: 'Adresse e-mail invalide.' })
+  email?: string;
+}
+
+export class UserUpdateDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  fullName?: string;
+
+  @IsOptional()
+  @IsEmail({}, { message: 'Adresse e-mail invalide.' })
+  email?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(6)
+  password?: string;
+
+  @IsOptional()
+  @IsString()
+  stationId?: string;
 }

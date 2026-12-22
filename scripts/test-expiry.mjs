@@ -43,7 +43,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const futureIso = (minutes) => new Date(Date.now() + minutes * 60_000).toISOString();
 
 const run = async () => {
-  const login = await call('POST', '/auth/login', { body: { phone: '+237690000003', password: 'Passer123' } });
+  const login = await call('POST', '/auth/login', { body: { phone: '+22997000003', password: 'Passer123' } });
   const token = login.body.tokens.accessToken;
 
   // Libere les reservations actives du compte de test (dont la reservation de demo).
@@ -54,8 +54,8 @@ const run = async () => {
     }
   }
 
-  const stations = await call('GET', '/stations?q=Bonaberi&limit=10', { token });
-  const station = stations.body.data.find((s) => s.name === 'Station Bonaberi');
+  const stations = await call('GET', '/stations?q=Cotonou&limit=10', { token });
+  const station = stations.body.data.find((s) => s.name === 'Station Cotonou Centre');
   const products = await call('GET', `/stations/${station.id}/products`, { token });
   const essence = products.body.data.find((p) => p.name === 'Essence');
 
@@ -70,7 +70,7 @@ const run = async () => {
   check(paid.status === 201, 'Reservation payee creee', paid.body);
   const payment = await call('POST', '/payments', {
     token,
-    body: { reservationId: paid.body.id, phoneNumber: '+237690000003', provider: 'MOCK' },
+    body: { reservationId: paid.body.id, phoneNumber: '+22997000003', provider: 'MOCK' },
     headers: { 'Idempotency-Key': crypto.randomUUID() },
   });
   check(payment.status === 201, 'Reservation payee payee', payment.body);
@@ -105,9 +105,10 @@ const run = async () => {
   check(paidRow.status === 'EXPIRED', 'Reservation payee non retiree -> EXPIRED', paidRow.status);
   check(unpaidRow.status === 'FAILED', 'Reservation non payee -> FAILED', unpaidRow.status);
 
-  // 20 L x 840 = 16 800 ; penalite 10 % = 1 680 ; credit = 15 120.
-  const expectedPenalty = Math.min(16800, Math.max(500, Math.min(3000, Math.round(16800 * 0.1))));
-  const expectedCredit = 16800 - expectedPenalty;
+  // Montant paye = quantite x prix fige ; penalite 10 % (500 a 3 000 FCFA), reste credite.
+  const paidTotal = paid.body.totalAmount;
+  const expectedPenalty = Math.min(3000, Math.max(500, Math.round(paidTotal * 0.1)));
+  const expectedCredit = paidTotal - expectedPenalty;
   check(paidRow.penaltyAmount === expectedPenalty, `Penalite = ${expectedPenalty} FCFA`, paidRow.penaltyAmount);
   check(paidRow.creditedAmount === expectedCredit, `Credit = ${expectedCredit} FCFA`, paidRow.creditedAmount);
   check(unpaidRow.penaltyAmount === null, 'Aucune penalite pour une reservation non payee');

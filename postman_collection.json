@@ -70,7 +70,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"phone\": \"+237690000000\",\n  \"fullName\": \"Emmanuel N.\",\n  \"password\": \"MotDePasse123\"\n}",
+              "raw": "{\n  \"phone\": \"+229970000000\",\n  \"fullName\": \"Emmanuel N.\",\n  \"password\": \"MotDePasse123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -132,7 +132,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"phone\": \"+237690000000\",\n  \"password\": \"MotDePasse123\"\n}",
+              "raw": "{\n  \"phone\": \"+229970000000\",\n  \"password\": \"MotDePasse123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -176,7 +176,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"phone\": \"+237690000000\"\n}",
+              "raw": "{\n  \"phone\": \"+229970000000\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -446,7 +446,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"price\": 840,\n  \"available\": true,\n  \"availableLiters\": 320\n}",
+              "raw": "{\n  \"price\": 730,\n  \"available\": true,\n  \"availableLiters\": 320\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -689,7 +689,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"reservationId\": \"{{reservationId}}\",\n  \"phoneNumber\": \"+237690000000\",\n  \"provider\": \"MOCK\"\n}",
+              "raw": "{\n  \"reservationId\": \"{{reservationId}}\",\n  \"phoneNumber\": \"+229970000000\",\n  \"provider\": \"MOCK\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -762,7 +762,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"providerRef\": \"MOCK-000123\",\n  \"status\": \"SUCCEEDED\",\n  \"amount\": 16800,\n  \"reservationId\": \"{{reservationId}}\"\n}",
+              "raw": "{\n  \"providerRef\": \"MOCK-000123\",\n  \"status\": \"SUCCEEDED\",\n  \"amount\": 14600,\n  \"reservationId\": \"{{reservationId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -835,7 +835,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"amount\": 9000,\n  \"phoneNumber\": \"+237690000000\"\n}",
+              "raw": "{\n  \"amount\": 5000,\n  \"phoneNumber\": \"+229970000000\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1052,7 +1052,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Station Bonaberi\",\n  \"brand\": \"Total\",\n  \"address\": \"Route de Bonaberi\",\n  \"city\": \"Douala\",\n  \"district\": \"Bonaberi\",\n  \"latitude\": 4.0721,\n  \"longitude\": 9.6802,\n  \"phone\": \"+237690000000\",\n  \"openingHours\": \"06:00-22:00\",\n  \"services\": [\n    \"Gonflage\",\n    \"Lavage\"\n  ],\n  \"isActive\": true\n}",
+              "raw": "{\n  \"name\": \"Station Cotonou Centre\",\n  \"brand\": \"Total\",\n  \"address\": \"Boulevard Saint-Michel\",\n  \"city\": \"Cotonou\",\n  \"district\": \"Cotonou Centre\",\n  \"latitude\": 6.3654,\n  \"longitude\": 2.4183,\n  \"phone\": \"+229970000000\",\n  \"openingHours\": \"06:00-22:00\",\n  \"services\": [\n    \"Boutique\",\n    \"Gonflage\"\n  ],\n  \"isActive\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1092,7 +1092,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Station Bonaberi\",\n  \"brand\": \"Total\",\n  \"address\": \"Route de Bonaberi\",\n  \"city\": \"Douala\",\n  \"district\": \"Bonaberi\",\n  \"latitude\": 4.0721,\n  \"longitude\": 9.6802,\n  \"phone\": \"+237690000000\",\n  \"openingHours\": \"06:00-22:00\",\n  \"services\": [\n    \"Gonflage\",\n    \"Lavage\"\n  ],\n  \"isActive\": true\n}",
+              "raw": "{\n  \"name\": \"Station Cotonou Centre\",\n  \"brand\": \"Total\",\n  \"address\": \"Boulevard Saint-Michel\",\n  \"city\": \"Cotonou\",\n  \"district\": \"Cotonou Centre\",\n  \"latitude\": 6.3654,\n  \"longitude\": 2.4183,\n  \"phone\": \"+229970000000\",\n  \"openingHours\": \"06:00-22:00\",\n  \"services\": [\n    \"Boutique\",\n    \"Gonflage\"\n  ],\n  \"isActive\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1142,13 +1142,132 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"phone\": \"+237691111111\",\n  \"fullName\": \"Agent Bonaberi\",\n  \"stationId\": \"{{stationId}}\"\n}",
+              "raw": "{\n  \"phone\": \"+229970001111\",\n  \"fullName\": \"Agent Cotonou Centre\",\n  \"stationId\": \"{{stationId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
+          },
+          "response": []
+        },
+        {
+          "name": "Lister les utilisateurs et clients",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            },
+            "description": "Le super administrateur voit tous les comptes. L'administrateur de station ne voit que les clients ayant reserve dans sa station."
+          },
+          "response": []
+        },
+        {
+          "name": "Creer un client ou un administrateur de station",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+229970001111\",\n  \"fullName\": \"Admin Bohicon\",\n  \"role\": \"STATION_ADMIN\",\n  \"stationId\": \"{{stationId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Reserve au super administrateur. Le mot de passe vaut Passer123 par defaut s'il n'est pas fourni."
+          },
+          "response": []
+        },
+        {
+          "name": "Fiche d'un utilisateur",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:userId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":userId"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Modifier, bloquer ou reactiver un compte",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:userId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":userId"
+              ],
+              "variable": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "L'administrateur de station peut seulement bloquer ou reactiver un client de sa station. La reinitialisation du mot de passe et le changement de station sont reserves au super administrateur."
           },
           "response": []
         },

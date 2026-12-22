@@ -29,14 +29,18 @@ Mot de passe commun : `Passer123`
 
 | Role | Telephone | Usage |
 |---|---|---|
-| Administrateur | `+237690000001` | Tableau de bord web |
-| Agent (Station Bonaberi) | `+237690000002` | Disponibilite et validation des retraits |
-| Agent (Station Akwa) | `+237690000004` | Idem, autre station |
-| Client | `+237690000003` | Application mobile |
+| Super administrateur | `+22997000001` | Tableau de bord web, tout le reseau |
+| Administrateur (Station Cotonou Centre) | `+22997000005` | Tableau de bord web, sa station uniquement |
+| Administrateur (Station Porto-Novo) | `+22997000006` | Tableau de bord web, sa station uniquement |
+| Agent (Station Cotonou Centre) | `+22997000002` | Disponibilite et validation des retraits |
+| Agent (Station Porto-Novo) | `+22997000004` | Idem, autre station |
+| Client | `+22997000003` | Application mobile |
+| Cliente (Awa Soglo) | `+22997000007` | Application mobile |
 
-Une reservation deja payee est fournie pour la demo du retrait :
-reference `RES-DEMO-0001`, jeton QR `demo-qr-token-0001`, station Bonaberi, retrait
-valable deux heures apres l'initialisation de la base.
+Deux reservations deja payees sont fournies pour la demo du retrait :
+`RES-DEMO-0001` (jeton QR `demo-qr-token-0001`, Station Cotonou Centre) et
+`RES-DEMO-0002` (Station Porto-Novo), valables deux heures apres l'initialisation de
+la base.
 
 ## Scripts
 
@@ -72,6 +76,20 @@ node scripts/test-expiry.mjs  # expiration automatique, penalite et credit (envi
   traitees manuellement par l'administrateur (aucun transfert automatique vers Mobile
   Money). Un rejet restitue le montant.
 - **Anti-abus** : deux reservations actives au maximum par client.
+- **Comptes et cloisonnement** : roles `CLIENT`, `AGENT`, `STATION_ADMIN` et `ADMIN`.
+  Un administrateur de station ne lit et ne modifie que les donnees de sa station
+  (stations, agents, clients, reservations, transactions, statistiques) ; les
+  remboursements, le journal d'audit et la creation de station sont reserves au super
+  administrateur. Toute action hors perimetre renvoie `403`.
+- **Gestion des utilisateurs** : `GET /admin/users` (recherche, filtres `role`,
+  `status`, `stationId`), `GET /admin/users/{userId}` (fiche avec portefeuille,
+  reservations et total retire), `POST /admin/users` (client ou administrateur de
+  station, telephone unique, mot de passe par defaut `Passer123`),
+  `PATCH /admin/users/{userId}` (identite, `isActive`, mot de passe, station). Un
+  compte desactive est refuse des la requete suivante (`403 ACCOUNT_DISABLED`), y
+  compris avec un jeton encore valide, et ne peut plus se connecter, demander un OTP
+  ni renouveler ses jetons. L'auto-desactivation et celle du dernier super
+  administrateur sont refusees.
 - **Inscription agent** : `POST /auth/register` accepte `role` (`CLIENT` par defaut ou
   `AGENT`) ; en `AGENT`, `stationId` est obligatoire et doit designer une station
   active (`400 STATION_REQUIRED` ou `STATION_NOT_FOUND`). `GET /auth/stations` liste
@@ -96,7 +114,7 @@ api/
     payments/       paiement Mobile Money simule, webhook signe
     wallet/         solde, mouvements, demandes de remboursement
     engagement/     favoris, signalements, appareils de notification
-    admin/          gestion des stations et agents, supervision, statistiques, audit
+    admin/          gestion des stations, agents, utilisateurs, supervision, statistiques, audit
     common/         gardes JWT et roles, filtre d'erreurs, pagination, mappeurs
     prisma/         service Prisma et journal d'audit
   prisma/
@@ -112,7 +130,7 @@ api/
 
 | Fichier | Role |
 |---|---|
-| `openapi.yaml` | Contrat OpenAPI 3.0.3 : 37 chemins, 42 operations, 42 schemas |
+| `openapi.yaml` | Contrat OpenAPI 3.0.3 : 39 chemins, 46 operations, 46 schemas |
 | `postman_collection.json` | Collection Postman v2.1 generee depuis le contrat |
 | `generate_postman.py` | Regenere la collection apres modification du contrat |
 

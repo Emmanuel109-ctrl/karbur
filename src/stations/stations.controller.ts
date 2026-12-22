@@ -24,7 +24,7 @@ export class StationsController {
     return this.stations.listProducts(stationId);
   }
 
-  @Roles('AGENT', 'ADMIN')
+  @Roles('AGENT', 'ADMIN', 'STATION_ADMIN')
   @Put(':stationId/products/:productId')
   updateProduct(
     @CurrentUser() user: any,

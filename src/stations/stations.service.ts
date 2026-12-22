@@ -81,7 +81,7 @@ export class StationsService {
   }
 
   async updateStationProduct(actor: any, stationId: string, productId: string, dto: AvailabilityUpdateDto) {
-    if (actor.role === 'AGENT' && actor.stationId !== stationId) {
+    if ((actor.role === 'AGENT' || actor.role === 'STATION_ADMIN') && actor.stationId !== stationId) {
       throw apiError(403, 'FORBIDDEN', "Vous ne pouvez modifier que les produits de votre station.");
     }
 

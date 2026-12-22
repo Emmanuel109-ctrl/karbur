@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+﻿import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
@@ -23,84 +23,85 @@ async function main() {
   const passwordHash = bcrypt.hashSync('Passer123', 10);
 
   const products = await Promise.all([
-    prisma.product.create({ data: { code: 'ESSENCE', name: 'Essence', unit: 'L', currentPrice: 840 } }),
-    prisma.product.create({ data: { code: 'GASOIL', name: 'Gasoil', unit: 'L', currentPrice: 720 } }),
+    prisma.product.create({ data: { code: 'ESSENCE', name: 'Essence', unit: 'L', currentPrice: 730 } }),
+    prisma.product.create({ data: { code: 'GASOIL', name: 'Gasoil', unit: 'L', currentPrice: 710 } }),
     prisma.product.create({ data: { code: 'GAZ', name: 'Gaz domestique', unit: 'KG', currentPrice: 650 } }),
   ]);
   const [essence, gasoil, gaz] = products;
 
+  // Réseau de démonstration localisé au Bénin (Cotonou, Abomey-Calavi, Porto-Novo, Bohicon).
   const stationsData = [
     {
-      name: 'Station Bonaberi',
-      brand: 'Total',
-      address: 'Route de Bonaberi, face au marche',
-      city: 'Douala',
-      district: 'Bonaberi',
-      latitude: 4.0721,
-      longitude: 9.6802,
-      phone: '+237699000101',
-      openingHours: '06:00-22:00',
-      services: ['Gonflage', 'Lavage'],
-    },
-    {
-      name: 'Station Akwa',
-      brand: 'Shell',
-      address: 'Boulevard de la Liberte, Akwa',
-      city: 'Douala',
-      district: 'Akwa',
-      latitude: 4.0489,
-      longitude: 9.7005,
-      phone: '+237699000102',
+      name: 'Station Cotonou Centre',
+      brand: 'TotalEnergies',
+      address: 'Boulevard Saint-Michel, Cotonou',
+      city: 'Cotonou',
+      district: 'Cotonou Centre',
+      latitude: 6.3654,
+      longitude: 2.4183,
+      phone: '+22997000101',
       openingHours: '24h/24',
       services: ['Boutique', 'Gonflage'],
     },
     {
-      name: 'Station Bonapriso',
-      brand: 'Cameroon Oil',
-      address: 'Rue Joffre, Bonapriso',
-      city: 'Douala',
-      district: 'Bonapriso',
-      latitude: 4.036,
-      longitude: 9.698,
-      phone: '+237699000103',
+      name: 'Station Akpakpa',
+      brand: 'Oryx',
+      address: 'Carrefour Akpakpa, Cotonou',
+      city: 'Cotonou',
+      district: 'Akpakpa',
+      latitude: 6.3572,
+      longitude: 2.4456,
+      phone: '+22997000102',
+      openingHours: '06:00-22:00',
+      services: ['Lavage', 'Gonflage'],
+    },
+    {
+      name: 'Station Fidjrossè',
+      brand: 'Sonacop',
+      address: 'Route des Pêches, Fidjrossè',
+      city: 'Cotonou',
+      district: 'Fidjrossè',
+      latitude: 6.3439,
+      longitude: 2.3915,
+      phone: '+22997000103',
       openingHours: '06:00-21:00',
       services: ['Boutique'],
     },
     {
-      name: 'Station Ndokoti',
-      brand: 'Total',
-      address: 'Carrefour Ndokoti',
-      city: 'Douala',
-      district: 'Ndokoti',
-      latitude: 4.043,
-      longitude: 9.742,
-      phone: '+237699000104',
+      name: 'Station Calavi',
+      brand: 'TotalEnergies',
+      address: 'Carrefour Calavi, Route Nationale 3',
+      city: 'Abomey-Calavi',
+      district: 'Calavi',
+      latitude: 6.4489,
+      longitude: 2.3556,
+      phone: '+22997000104',
       openingHours: '05:00-23:00',
       services: ['Gonflage', 'Lavage', 'Boutique'],
     },
     {
-      name: 'Station Makepe',
-      brand: 'Shell',
-      address: 'Carrefour Makepe Missoke',
-      city: 'Douala',
-      district: 'Makepe',
-      latitude: 4.072,
-      longitude: 9.745,
-      phone: '+237699000105',
+      name: 'Station Porto-Novo',
+      brand: 'Oryx',
+      address: 'Avenue Jean Bayol, Porto-Novo',
+      city: 'Porto-Novo',
+      district: 'Porto-Novo Centre',
+      latitude: 6.4969,
+      longitude: 2.6289,
+      phone: '+22997000105',
       openingHours: '06:00-22:00',
-      services: ['Gonflage'],
+      services: ['Boutique'],
     },
     {
-      name: 'Station Deido',
-      brand: 'Cameroon Oil',
-      address: 'Pont de Deido',
-      city: 'Douala',
-      district: 'Deido',
-      latitude: 4.06,
-      longitude: 9.71,
-      phone: '+237699000106',
+      name: 'Station Bohicon',
+      brand: 'Sonacop',
+      address: 'Route Nationale 2, Bohicon',
+      city: 'Bohicon',
+      district: 'Bohicon Centre',
+      latitude: 7.1783,
+      longitude: 2.0667,
+      phone: '+22997000106',
       openingHours: '24h/24',
-      services: ['Boutique'],
+      services: ['Gonflage'],
     },
   ];
 
@@ -127,8 +128,8 @@ async function main() {
     const station = stations[index];
     await prisma.stationProduct.createMany({
       data: [
-        { stationId: station.id, productId: essence.id, price: 840, available: !!eDispo, availableLiters: eLiters },
-        { stationId: station.id, productId: gasoil.id, price: 720, available: !!gDispo, availableLiters: gLiters },
+        { stationId: station.id, productId: essence.id, price: 730, available: !!eDispo, availableLiters: eLiters },
+        { stationId: station.id, productId: gasoil.id, price: 710, available: !!gDispo, availableLiters: gLiters },
         { stationId: station.id, productId: gaz.id, price: 650, available: !!zDispo, availableLiters: zLiters },
       ],
     });
@@ -136,19 +137,42 @@ async function main() {
 
   const admin = await prisma.user.create({
     data: {
-      phone: '+237690000001',
+      phone: '+22997000001',
       passwordHash,
       fullName: 'Administrateur',
       role: 'ADMIN',
-      email: 'admin@stations.local',
+      email: 'admin@stations.locale',
+    },
+  });
+
+  // Administrateurs de station : chacun ne gere que sa propre station.
+  await prisma.user.create({
+    data: {
+      phone: '+22997000005',
+      passwordHash,
+      fullName: 'Admin Cotonou Centre',
+      role: 'STATION_ADMIN',
+      stationId: stations[0].id,
+      email: 'cotonou@stations.locale',
     },
   });
 
   await prisma.user.create({
     data: {
-      phone: '+237690000002',
+      phone: '+22997000006',
       passwordHash,
-      fullName: 'Agent Bonaberi',
+      fullName: 'Admin Porto-Novo',
+      role: 'STATION_ADMIN',
+      stationId: stations[4].id,
+      email: 'porto-novo@stations.locale',
+    },
+  });
+
+  await prisma.user.create({
+    data: {
+      phone: '+22997000002',
+      passwordHash,
+      fullName: 'Agent Cotonou Centre',
       role: 'AGENT',
       stationId: stations[0].id,
     },
@@ -156,17 +180,17 @@ async function main() {
 
   await prisma.user.create({
     data: {
-      phone: '+237690000004',
+      phone: '+22997000004',
       passwordHash,
-      fullName: 'Agent Akwa',
+      fullName: 'Agent Porto-Novo',
       role: 'AGENT',
-      stationId: stations[1].id,
+      stationId: stations[4].id,
     },
   });
 
   const client = await prisma.user.create({
     data: {
-      phone: '+237690000003',
+      phone: '+22997000003',
       passwordHash,
       fullName: 'Client Demo',
       role: 'CLIENT',
@@ -180,7 +204,7 @@ async function main() {
   const pickupAt = new Date(Date.now() + 2 * 60 * 60 * 1000);
   const expiresAt = new Date(pickupAt.getTime() + 30 * 60 * 1000);
   const quantity = 10;
-  const unitPrice = 840;
+  const unitPrice = 730;
   const totalAmount = quantity * unitPrice;
 
   await prisma.reservation.create({
@@ -212,6 +236,55 @@ async function main() {
     data: { availableLiters: { decrement: quantity } },
   });
 
+  // Un second client, avec un retrait deja valide a Porto-Novo : l'administrateur
+  // de la station Porto-Novo ne voit que ce client dans son espace.
+  const clientPorto = await prisma.user.create({
+    data: {
+      phone: '+22997000007',
+      passwordHash,
+      fullName: 'Awa Soglo',
+      role: 'CLIENT',
+      vehicle: 'Zémidjan',
+      preferredProductId: gasoil.id,
+      wallet: { create: { balance: 0 } },
+    },
+  });
+
+  const pastPickup = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const portoQuantity = 15;
+  const portoUnitPrice = 710;
+  const portoTotal = portoQuantity * portoUnitPrice;
+  await prisma.reservation.create({
+    data: {
+      reference: 'RES-DEMO-0002',
+      userId: clientPorto.id,
+      stationId: stations[4].id,
+      productId: gasoil.id,
+      quantityLiters: portoQuantity,
+      unitPrice: portoUnitPrice,
+      totalAmount: portoTotal,
+      status: 'COMPLETED',
+      pickupAt: pastPickup,
+      expiresAt: new Date(pastPickup.getTime() + 30 * 60 * 1000),
+      pickedUpAt: new Date(pastPickup.getTime() + 12 * 60 * 1000),
+      qrToken: 'demo-qr-token-0002',
+      createdAt: new Date(pastPickup.getTime() - 20 * 60 * 1000),
+      payment: {
+        create: {
+          amount: portoTotal,
+          provider: 'MOCK',
+          providerRef: 'MOCK-DEMO-0002',
+          status: 'SUCCEEDED',
+        },
+      },
+    },
+  });
+
+  await prisma.stationProduct.update({
+    where: { stationId_productId: { stationId: stations[4].id, productId: gasoil.id } },
+    data: { availableLiters: { decrement: portoQuantity } },
+  });
+
   await prisma.auditLog.create({
     data: {
       actorId: admin.id,
@@ -224,10 +297,14 @@ async function main() {
 
   console.log('Base initialisee.');
   console.log('Comptes de demonstration (mot de passe : Passer123) :');
-  console.log('  Admin : +237690000001');
-  console.log('  Agent : +237690000002 (Station Bonaberi)');
-  console.log('  Client: +237690000003');
-  console.log('Reservation de demo : RES-DEMO-0001 | QR: demo-qr-token-0001');
+  console.log('  Super admin : +22997000001');
+  console.log('  Admin station Cotonou Centre : +22997000005');
+  console.log('  Admin station Porto-Novo     : +22997000006');
+  console.log('  Agent : +22997000002 (Station Cotonou Centre)');
+  console.log('  Agent : +22997000004 (Station Porto-Novo)');
+  console.log('  Client: +22997000003');
+  console.log('  Client: +22997000007 (retrait deja valide a Porto-Novo)');
+  console.log('Reservations de demo : RES-DEMO-0001 (QR: demo-qr-token-0001), RES-DEMO-0002');
 }
 
 main()

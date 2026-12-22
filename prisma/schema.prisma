@@ -18,6 +18,7 @@ model User {
   station            Station?           @relation(fields: [stationId], references: [id])
   vehicle            String?
   preferredProductId String?
+  isActive           Boolean            @default(true)
   createdAt          DateTime           @default(now())
   reservations       Reservation[]
   wallet             Wallet?
@@ -95,7 +96,7 @@ model Reservation {
   quantityLiters    Float
   unitPrice         Int
   totalAmount       Int
-  currency          String              @default("XAF")
+  currency          String              @default("XOF")
   status            String              @default("PENDING_PAYMENT")
   pickupAt          DateTime
   expiresAt         DateTime
@@ -121,7 +122,7 @@ model Payment {
   id             String      @id @default(uuid())
   reservationId  String      @unique
   amount         Int
-  currency       String      @default("XAF")
+  currency       String      @default("XOF")
   provider       String      @default("MOCK")
   providerRef    String?
   status         String      @default("PENDING")

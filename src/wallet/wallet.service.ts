@@ -49,7 +49,7 @@ export class WalletService {
       create: { userId, balance: 0 },
       update: {},
     });
-    return { balance: wallet.balance, currency: 'XAF', expiresAt: null };
+    return { balance: wallet.balance, currency: 'XOF', expiresAt: null };
   }
 
   async listTransactions(userId: string, query: any) {

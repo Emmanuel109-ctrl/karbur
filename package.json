@@ -1,6 +1,6 @@
 {
   "name": "stations-carburant-api",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "API de gestion des disponibilites et reservations de produits petroliers",
   "private": true,
   "scripts": {

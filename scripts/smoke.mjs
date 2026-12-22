@@ -43,13 +43,13 @@ const run = async () => {
 
   // 2. Connexion client
   const clientLogin = await call('POST', '/auth/login', {
-    body: { phone: '+237690000003', password: 'Passer123' },
+    body: { phone: '+22997000003', password: 'Passer123' },
   });
   check(clientLogin.status === 200 && !!clientLogin.body.tokens?.accessToken, 'POST /auth/login client');
   const client = clientLogin.body.tokens.accessToken;
 
   // 3. Stations proches
-  const stations = await call('GET', '/stations?lat=4.0511&lng=9.7679&radius=30&limit=50', { token: client });
+  const stations = await call('GET', '/stations?lat=6.3654&lng=2.4183&radius=30&limit=50', { token: client });
   check(stations.status === 200 && stations.body.data.length >= 5, 'GET /stations retourne les stations', stations.body);
   const distances = stations.body.data.map((s) => s.distanceKm);
   check(
@@ -57,19 +57,19 @@ const run = async () => {
     'Stations triees par distance croissante',
     distances,
   );
-  const bonaberi = stations.body.data.find((s) => s.name === 'Station Bonaberi');
-  check(!!bonaberi, 'Station Bonaberi presente');
+  const cotonou = stations.body.data.find((s) => s.name === 'Station Cotonou Centre');
+  check(!!cotonou, 'Station Cotonou Centre presente');
 
   // 4. Produits de la station
-  const products = await call('GET', `/stations/${bonaberi.id}/products`, { token: client });
+  const products = await call('GET', `/stations/${cotonou.id}/products`, { token: client });
   const essence = products.body.data?.find((p) => p.name === 'Essence');
-  check(!!essence && essence.available && essence.availableLiters > 0, 'Essence disponible a Bonaberi', products.body);
+  check(!!essence && essence.available && essence.availableLiters > 0, 'Essence disponible a Cotonou Centre', products.body);
   const stockBefore = essence.availableLiters;
 
   // 5. Reservation avec cle d'idempotence
   const idemKey = crypto.randomUUID();
   const reservationBody = {
-    stationId: bonaberi.id,
+    stationId: cotonou.id,
     productId: essence.productId,
     quantityLiters: 20,
     pickupAt: futureIso(30),
@@ -89,7 +89,7 @@ const run = async () => {
   });
   check(replay.body.id === reservation.body.id, 'Rejeu idempotent : meme reservation');
 
-  const productsAfter = await call('GET', `/stations/${bonaberi.id}/products`, { token: client });
+  const productsAfter = await call('GET', `/stations/${cotonou.id}/products`, { token: client });
   const essenceAfter = productsAfter.body.data.find((p) => p.productId === essence.productId);
   check(essenceAfter.availableLiters === stockBefore - 20, 'Quantite decrementee de 20 L', essenceAfter);
 
@@ -97,7 +97,7 @@ const run = async () => {
   const payKey = crypto.randomUUID();
   const payment = await call('POST', '/payments', {
     token: client,
-    body: { reservationId: reservation.body.id, phoneNumber: '+237690000003', provider: 'MOCK', amount: 1 },
+    body: { reservationId: reservation.body.id, phoneNumber: '+22997000003', provider: 'MOCK', amount: 1 },
     headers: { 'Idempotency-Key': payKey },
   });
   check(payment.status === 201 && payment.body.status === 'SUCCEEDED', 'POST /payments', payment.body);
@@ -105,7 +105,7 @@ const run = async () => {
 
   const payReplay = await call('POST', '/payments', {
     token: client,
-    body: { reservationId: reservation.body.id, phoneNumber: '+237690000003', provider: 'MOCK' },
+    body: { reservationId: reservation.body.id, phoneNumber: '+22997000003', provider: 'MOCK' },
     headers: { 'Idempotency-Key': payKey },
   });
   check(payReplay.body.id === payment.body.id, 'Rejeu idempotent : meme paiement');
@@ -118,7 +118,7 @@ const run = async () => {
   check(qr.status === 200 && !!qr.body.qrToken, 'GET /reservations/:id/qr');
 
   const agentLogin = await call('POST', '/auth/login', {
-    body: { phone: '+237690000002', password: 'Passer123' },
+    body: { phone: '+22997000002', password: 'Passer123' },
   });
   check(agentLogin.status === 200, 'POST /auth/login agent');
   const agent = agentLogin.body.tokens.accessToken;
@@ -138,12 +138,12 @@ const run = async () => {
   // 8. Annulation avant echeance -> credit integral du wallet
   const second = await call('POST', '/reservations', {
     token: client,
-    body: { stationId: bonaberi.id, productId: essence.productId, quantityLiters: 5, pickupAt: futureIso(60) },
+    body: { stationId: cotonou.id, productId: essence.productId, quantityLiters: 5, pickupAt: futureIso(60) },
   });
   check(second.status === 201, 'Deuxieme reservation creee', second.body);
   const secondPay = await call('POST', '/payments', {
     token: client,
-    body: { reservationId: second.body.id, phoneNumber: '+237690000003', provider: 'MOCK' },
+    body: { reservationId: second.body.id, phoneNumber: '+22997000003', provider: 'MOCK' },
     headers: { 'Idempotency-Key': crypto.randomUUID() },
   });
   check(secondPay.status === 201, 'Deuxieme paiement', secondPay.body);
@@ -160,14 +160,14 @@ const run = async () => {
   // 9. Demande de remboursement puis rejet par l'admin -> credit restitue
   const refund = await call('POST', '/wallet/refund-requests', {
     token: client,
-    body: { amount: 2000, phoneNumber: '+237690000003' },
+    body: { amount: 2000, phoneNumber: '+22997000003' },
   });
   check(refund.status === 201 && refund.body.status === 'PENDING', 'POST /wallet/refund-requests', refund.body);
   const walletDebited = await call('GET', '/wallet', { token: client });
   check(walletDebited.body.balance === walletAfterCancel - 2000, 'Wallet debite a la demande', walletDebited.body);
 
   const adminLogin = await call('POST', '/auth/login', {
-    body: { phone: '+237690000001', password: 'Passer123' },
+    body: { phone: '+22997000001', password: 'Passer123' },
   });
   const admin = adminLogin.body.tokens.accessToken;
   const forbidden = await call('GET', '/admin/stats', { token: client });
@@ -194,14 +194,14 @@ const run = async () => {
   check(withKey.status === 200 && withKey.body.data.length >= 5, 'GET /public/stations avec cle');
 
   // 12. Erreur metier : produit declare indisponible
-  const bonapriso = stations.body.data.find((s) => s.name === 'Station Bonapriso');
-  const bonaprisoProducts = await call('GET', `/stations/${bonapriso.id}/products`, { token: client });
-  const unavailable = bonaprisoProducts.body.data.find((p) => !p.available);
+  const fidjrosse = stations.body.data.find((s) => s.name === 'Station Fidjrossè');
+  const fidjrosseProducts = await call('GET', `/stations/${fidjrosse.id}/products`, { token: client });
+  const unavailable = fidjrosseProducts.body.data.find((p) => !p.available);
   if (unavailable) {
     const refused = await call('POST', '/reservations', {
       token: client,
       body: {
-        stationId: bonapriso.id,
+        stationId: fidjrosse.id,
         productId: unavailable.productId,
         quantityLiters: 5,
         pickupAt: futureIso(30),
@@ -213,7 +213,7 @@ const run = async () => {
       refused.body,
     );
   } else {
-    check(false, 'Un produit indisponible attendu a Bonapriso');
+    check(false, 'Un produit indisponible attendu a Fidjrossè');
   }
 
   console.log(failures === 0 ? '\nTOUS LES TESTS PASSENT' : `\n${failures} TEST(S) EN ECHEC`);

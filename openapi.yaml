@@ -145,7 +145,7 @@ paths:
               properties:
                 phone:
                   type: string
-                  example: '+237690000000'
+                  example: '+229970000000'
       responses:
         '202':
           description: Code envoye
@@ -248,13 +248,13 @@ paths:
           schema:
             type: number
             format: double
-          example: 4.0511
+          example: 6.3654
         - name: lng
           in: query
           schema:
             type: number
             format: double
-          example: 9.7679
+          example: 2.4183
         - name: radius
           in: query
           description: |
@@ -823,6 +823,130 @@ paths:
                 $ref: '#/components/schemas/User'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /admin/users:
+    get:
+      tags: [Administration]
+      operationId: adminListUsers
+      summary: Lister les utilisateurs et clients
+      description: Le super administrateur voit tous les comptes. L'administrateur de station ne voit que les clients ayant reserve dans sa station.
+      parameters:
+        - name: q
+          in: query
+          description: Recherche par nom, telephone ou e-mail
+          schema:
+            type: string
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [CLIENT, AGENT, STATION_ADMIN, ADMIN]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, inactive]
+        - name: stationId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Comptes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminUser'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Administration]
+      operationId: adminCreateUser
+      summary: Creer un client ou un administrateur de station
+      description: Reserve au super administrateur. Le mot de passe vaut Passer123 par defaut s'il n'est pas fourni.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserCreate'
+      responses:
+        '201':
+          description: Compte cree
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /admin/users/{userId}:
+    get:
+      tags: [Administration]
+      operationId: adminGetUser
+      summary: Fiche d'un utilisateur
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Fiche avec activite recente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserDetail'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Administration]
+      operationId: adminUpdateUser
+      summary: Modifier, bloquer ou reactiver un compte
+      description: L'administrateur de station peut seulement bloquer ou reactiver un client de sa station. La reinitialisation du mot de passe et le changement de station sont reserves au super administrateur.
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserUpdate'
+      responses:
+        '200':
+          description: Compte mis a jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /admin/reservations:
     get:
       tags: [Administration]
@@ -1161,7 +1285,7 @@ components:
           format: uuid
         phone:
           type: string
-          example: '+237690000000'
+          example: '+229970000000'
         fullName:
           type: string
           example: Emmanuel N.
@@ -1171,7 +1295,10 @@ components:
           nullable: true
         role:
           type: string
-          enum: [CLIENT, AGENT, ADMIN]
+          enum: [CLIENT, AGENT, STATION_ADMIN, ADMIN]
+        isActive:
+          type: boolean
+          example: true
         stationId:
           type: string
           format: uuid
@@ -1209,7 +1336,7 @@ components:
       properties:
         phone:
           type: string
-          example: '+237690000000'
+          example: '+229970000000'
         fullName:
           type: string
           example: Emmanuel N.
@@ -1271,7 +1398,7 @@ components:
           enum: [L, KG]
         currentPrice:
           type: integer
-          example: 840
+          example: 730
     StationProduct:
       type: object
       required: [productId, name, unit, price, available, availableLiters, updatedAt]
@@ -1290,7 +1417,7 @@ components:
           enum: [L, KG]
         price:
           type: integer
-          example: 840
+          example: 730
         available:
           type: boolean
         availableLiters:
@@ -1308,7 +1435,7 @@ components:
           format: uuid
         name:
           type: string
-          example: Station Bonaberi
+          example: Station Cotonou Centre
         brand:
           type: string
           nullable: true
@@ -1317,17 +1444,17 @@ components:
           type: string
         city:
           type: string
-          example: Douala
+          example: Cotonou
         district:
           type: string
           nullable: true
-          example: Bonaberi
+          example: Cotonou Centre
         latitude:
           type: number
-          example: 4.0721
+          example: 6.3654
         longitude:
           type: number
-          example: 9.6802
+          example: 2.4183
         phone:
           type: string
           nullable: true
@@ -1339,7 +1466,7 @@ components:
           type: array
           items:
             type: string
-          example: [Gonflage, Lavage]
+          example: [Boutique, Gonflage]
         isActive:
           type: boolean
         distanceKm:
@@ -1443,13 +1570,13 @@ components:
           example: 20
         unitPrice:
           type: integer
-          example: 840
+          example: 730
         totalAmount:
           type: integer
-          example: 16800
+          example: 14600
         currency:
           type: string
-          example: XAF
+          example: XOF
         status:
           $ref: '#/components/schemas/ReservationStatus'
         pickupAt:
@@ -1536,10 +1663,10 @@ components:
           format: uuid
         amount:
           type: integer
-          example: 16800
+          example: 14600
         currency:
           type: string
-          example: XAF
+          example: XOF
         provider:
           $ref: '#/components/schemas/PaymentProvider'
         providerRef:
@@ -1559,7 +1686,7 @@ components:
           format: uuid
         phoneNumber:
           type: string
-          example: '+237690000000'
+          example: '+229970000000'
         provider:
           $ref: '#/components/schemas/PaymentProvider'
     PaymentWebhook:
@@ -1594,7 +1721,7 @@ components:
           example: 9000
         currency:
           type: string
-          example: XAF
+          example: XOF
         expiresAt:
           type: string
           format: date-time
@@ -1728,6 +1855,110 @@ components:
         stationId:
           type: string
           format: uuid
+    AdminUser:
+      type: object
+      required: [id, fullName, phone, role, isActive, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        fullName:
+          type: string
+          example: Awa Soglo
+        phone:
+          type: string
+          example: '+229970000007'
+        email:
+          type: string
+          format: email
+          nullable: true
+        role:
+          type: string
+          enum: [CLIENT, AGENT, STATION_ADMIN, ADMIN]
+        isActive:
+          type: boolean
+          example: true
+        stationId:
+          type: string
+          format: uuid
+          nullable: true
+        stationName:
+          type: string
+          nullable: true
+        stationCity:
+          type: string
+          nullable: true
+        walletBalance:
+          type: integer
+          example: 0
+        reservationsCount:
+          type: integer
+          example: 2
+        createdAt:
+          type: string
+          format: date-time
+    AdminUserDetail:
+      allOf:
+        - $ref: '#/components/schemas/AdminUser'
+        - type: object
+          properties:
+            totalSpent:
+              type: integer
+              example: 10650
+            lastActivityAt:
+              type: string
+              format: date-time
+              nullable: true
+            recentReservations:
+              type: array
+              items:
+                $ref: '#/components/schemas/Reservation'
+    AdminUserCreate:
+      type: object
+      required: [phone, fullName, role]
+      properties:
+        phone:
+          type: string
+          example: '+229970000010'
+        fullName:
+          type: string
+          example: Admin Bohicon
+        role:
+          type: string
+          enum: [CLIENT, STATION_ADMIN]
+        stationId:
+          type: string
+          format: uuid
+          description: Obligatoire lorsque role vaut STATION_ADMIN.
+        password:
+          type: string
+          format: password
+          minLength: 6
+          nullable: true
+        email:
+          type: string
+          format: email
+          nullable: true
+    AdminUserUpdate:
+      type: object
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+          nullable: true
+        isActive:
+          type: boolean
+        password:
+          type: string
+          format: password
+          minLength: 6
+          description: Reinitialisation du mot de passe, reservee au super administrateur.
+        stationId:
+          type: string
+          format: uuid
+          description: Changement de station d'un agent ou d'un administrateur de station, reserve au super administrateur.
     StatSummary:
       type: object
       required: [reservations, completed, expired, revenue, penalties, noShowRate, activeStations]
