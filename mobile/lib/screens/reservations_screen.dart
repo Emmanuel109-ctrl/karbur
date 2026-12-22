@@ -174,8 +174,21 @@ class _ReservationCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: r.isConfirmed ? AppColors.black : AppColors.lightGrey,
+              color: r.isConfirmed
+                  ? AppColors.sageSoft
+                  : r.isPending
+                      ? AppColors.sandSoft
+                      : r.isCompleted
+                          ? AppColors.slateSoft
+                          : AppColors.muted,
               borderRadius: BorderRadius.circular(11),
+              border: Border.all(
+                color: r.isConfirmed
+                    ? AppColors.sageLine
+                    : r.isPending
+                        ? AppColors.sandLine
+                        : AppColors.softBorder,
+              ),
             ),
             child: Icon(
               r.isConfirmed
@@ -186,7 +199,13 @@ class _ReservationCard extends StatelessWidget {
                           ? Icons.check_rounded
                           : Icons.receipt_long_outlined,
               size: 20,
-              color: r.isConfirmed ? Colors.white : AppColors.ink,
+              color: r.isConfirmed
+                  ? AppColors.primary
+                  : r.isPending
+                      ? const Color(0xFF8A6535)
+                      : r.isCompleted
+                          ? const Color(0xFF3D5A7B)
+                          : AppColors.ink,
             ),
           ),
           const SizedBox(width: 12),

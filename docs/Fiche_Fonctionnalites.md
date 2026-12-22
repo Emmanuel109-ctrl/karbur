@@ -1,6 +1,6 @@
 # Plateforme mobile de gestion des disponibilités et des réservations de produits pétroliers
 
-**Fiche fonctionnelle — version 1.1** — 20 décembre 2026 — document de travail du groupe
+**Fiche fonctionnelle — version 1.2** — 21 décembre 2026 — document de travail du groupe
 
 ## 1. Le projet
 
@@ -14,14 +14,17 @@ Trois interfaces, une seule API : application mobile client, application mobile 
 |---|---|---|
 | Client | Mobile | Cherche une station, réserve, paie, retire |
 | Agent de station | Mobile | Met à jour la disponibilité, valide les retraits |
-| Administrateur | Web | Gère le réseau, les comptes, les litiges |
+| Super administrateur | Web | Gère tout le réseau : stations, comptes, remboursements, audit |
+| Administrateur de station | Web | Gère sa station, ses agents, ses clients, ses réservations |
 | Système | Tâche planifiée | Expire les réservations, libère les quantités, notifie |
 
 ## 3. Application mobile — Client
 
+**Page d'accueil.** Avant toute connexion, une page d'accueil présente le service : des photos de stations-service du Bénin défilent automatiquement en arrière-plan (trois images, légendes, crédit photo), accompagnées de trois arguments et de deux boutons, « Se connecter » et « Créer un compte ». La déconnexion ramène à cette page.
+
 **Compte.** Connexion par téléphone et mot de passe, ou par code OTP ; création d'un compte **client** ou **agent de station**. L'agent choisit dès l'inscription la station à laquelle il est rattaché ; ce lien est ensuite rappelé dans son espace et dans le tableau de bord administrateur.
 
-**Carte et zone.** Position du client, stations en marqueurs, liste triée par distance. La zone de recherche est visible sur la carte (cercle) et modifiable : 10, 30, 60 ou 100 km autour de la position, ou toutes les stations. Si la position est indisponible (géolocalisation refusée ou hors couverture), la recherche s'appuie sur Douala ; si la zone choisie ne contient aucune station, l'application affiche automatiquement toutes les stations avec leur distance et recadre la carte, sans blocage.
+**Carte et zone.** Position du client, stations en marqueurs, liste triée par distance. La zone de recherche est visible sur la carte (cercle) et modifiable : 10, 30, 60 ou 100 km autour de la position, ou toutes les stations. Si la position est indisponible (géolocalisation refusée ou hors couverture), toutes les stations sont affichées avec leur distance, sans position par défaut arbitraire ; si la zone choisie ne contient aucune station, l'application affiche automatiquement toutes les stations avec leur distance et recadre la carte, sans blocage.
 
 **Recherche par nom.** La barre de recherche interroge le serveur par nom de station (ou ville, quartier, marque, adresse), toutes zones confondues, et recentre la carte sur les résultats. Un client pressé peut ainsi trouver une station même éloignée de sa position immédiate, puis réserver, payer et se présenter sur place.
 
@@ -46,11 +49,18 @@ Trois interfaces, une seule API : application mobile client, application mobile 
 
 ## 5. Tableau de bord web — Administrateur
 
-- Gestion des stations, des agents, des produits et des prix.
+Le tableau de bord web s'adapte au rôle du compte connecté :
+
+- **Super administrateur** : il pilote tout le réseau. Il gère les stations, les utilisateurs et clients, les agents, les produits et les prix ; lui seul crée les administrateurs de station, réinitialise un mot de passe, change un compte de station, traite les remboursements et consulte le journal d'audit.
+- **Administrateur de station** : rattaché à une station, il ne voit que l'activité de sa station (indicateurs, clients ayant réservé chez lui, agents, réservations, transactions, produits et disponibilité). Il peut bloquer ou réactiver un client de sa station, sans pouvoir le créer ni réinitialiser son mot de passe.
+
+Fonctions communes ou propres au super administrateur :
+
+- Page **Utilisateurs & clients** : recherche, filtres par rôle et par statut, export CSV, fiche détaillée (portefeuille, réservations, total retiré, dernière activité, réservations récentes), création d'administrateurs de station et de clients, blocage et réactivation d'un compte.
 - Liste des agents avec la station à laquelle chacun est rattaché, en complément du formulaire de création.
-- Suivi des réservations, des transactions, du wallet et des demandes de remboursement.
-- Traitement des signalements, journal d'audit, export CSV.
-- Tableau de bord : réservations, volumes, chiffre d'affaires, taux de non-présentation.
+- Suivi des réservations, des transactions, du wallet et des demandes de remboursement (super administrateur).
+- Traitement des signalements, journal d'audit, export CSV (super administrateur pour le journal d'audit).
+- Tableau de bord : cartes d'indicateurs (réservations, retraits validés, non-présentations, pénalités, clients, stations actives) et panneau **« Période analysée »** en bas de page, accompagné d'un texte expliquant à quoi servent les dates : elles ne filtrent que les chiffres du tableau de bord.
 - Interface claire et compacte : teintes anthracite douces (le noir pur est réservé aux petites touches), textes plus petits, barre latérale et connexion sur fond clair.
 
 ## 6. L'API
@@ -80,6 +90,8 @@ L'API est le socle du projet : elle contient les règles et alimente les trois i
 | Anti-abus | Deux réservations actives au maximum par client, suivi des non-présentations. |
 | Recherche et zone | Zone en rayon autour de la position (10 à 100 km) ou sans limite ; recherche par nom toutes zones ; repli automatique sur toutes les stations si la zone est vide. |
 | Compte agent | Rôle `AGENT` et station active obligatoires à l'inscription ; le même rattachement s'applique aux agents créés par l'administrateur. |
+| Cloisonnement des stations | Chaque administrateur de station ne lit et ne modifie que les données de sa station ; toute action hors de son périmètre est refusée. Le super administrateur couvre tout le réseau. |
+| Compte bloqué | Un compte désactivé par un administrateur ne peut plus se connecter, et ses jetons en cours sont refusés dès la requête suivante. |
 | Lisibilité | Interface sobre noir et blanc, noir adouci en anthracite ; aucun jargon technique ni règle métier affiché côté client. |
 
 ## 8. Hors périmètre de la version 1

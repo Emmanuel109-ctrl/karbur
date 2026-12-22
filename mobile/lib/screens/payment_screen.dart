@@ -154,7 +154,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               controller: _phone,
               keyboardType: TextInputType.phone,
               enabled: !_loading,
-              decoration: const InputDecoration(prefixIcon: Icon(Icons.phone_iphone_rounded, size: 20, color: AppColors.grey), hintText: '+237 6 90 00 00 03'),
+              decoration: const InputDecoration(prefixIcon: Icon(Icons.phone_iphone_rounded, size: 20, color: AppColors.grey), hintText: '+229 97 00 00 03'),
             ),
             if (_error != null) ...[const SizedBox(height: 14), InfoBanner(text: _error!, icon: Icons.error_outline_rounded)],
             const SizedBox(height: 14),

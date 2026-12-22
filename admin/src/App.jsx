@@ -1,18 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, clearTokens, hasSession, setUnauthorizedHandler } from './api.js';
 import { Loading } from './components.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import StationsPage from './pages/StationsPage.jsx';
+import UsersPage from './pages/UsersPage.jsx';
 import AgentsPage from './pages/AgentsPage.jsx';
 import ReservationsPage from './pages/ReservationsPage.jsx';
 import TransactionsPage from './pages/TransactionsPage.jsx';
 import RefundsPage from './pages/RefundsPage.jsx';
 import AuditPage from './pages/AuditPage.jsx';
 
-const NAV = [
+const SUPER_ADMIN_NAV = [
   { id: 'dashboard', label: 'Tableau de bord', glyph: '▦' },
   { id: 'stations', label: 'Stations', glyph: '⌂' },
+  { id: 'users', label: 'Utilisateurs', glyph: '◍' },
   { id: 'agents', label: 'Agents', glyph: '◎' },
   { id: 'reservations', label: 'Réservations', glyph: '✓' },
   { id: 'transactions', label: 'Transactions', glyph: '⇄' },
@@ -20,12 +22,26 @@ const NAV = [
   { id: 'audit', label: "Journal d'audit", glyph: '≡' },
 ];
 
+const STATION_ADMIN_NAV = [
+  { id: 'dashboard', label: 'Tableau de bord', glyph: '▦' },
+  { id: 'stations', label: 'Ma station', glyph: '⌂' },
+  { id: 'users', label: 'Clients', glyph: '◍' },
+  { id: 'agents', label: 'Agents', glyph: '◎' },
+  { id: 'reservations', label: 'Réservations', glyph: '✓' },
+  { id: 'transactions', label: 'Transactions', glyph: '⇄' },
+];
+
+const ADMIN_ROLES = ['ADMIN', 'STATION_ADMIN'];
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true);
   const [page, setPage] = useState('dashboard');
   const [loginNotice, setLoginNotice] = useState(null);
   const [pendingRefunds, setPendingRefunds] = useState(null);
+
+  const isSuper = user?.role === 'ADMIN';
+  const nav = useMemo(() => (isSuper ? SUPER_ADMIN_NAV : STATION_ADMIN_NAV), [isSuper]);
 
   const handleUnauthorized = useCallback(() => {
     clearTokens();
@@ -44,7 +60,7 @@ export default function App() {
       try {
         const me = await api.me();
         if (cancelled) return;
-        if (me?.role === 'ADMIN') setUser(me);
+        if (ADMIN_ROLES.includes(me?.role)) setUser(me);
         else {
           clearTokens();
           setLoginNotice('Ce compte n’a pas les droits d’administration.');
@@ -62,7 +78,7 @@ export default function App() {
   }, [handleUnauthorized]);
 
   const refreshPendingRefunds = useCallback(() => {
-    if (!user) return;
+    if (!user || user.role !== 'ADMIN') return;
     api
       .refundRequests({ status: 'PENDING', limit: 1 })
       .then((result) => setPendingRefunds(result.meta?.total ?? 0))
@@ -100,6 +116,8 @@ export default function App() {
     );
   }
 
+  const stationLabel = user.station?.name || user.stationName || null;
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -108,10 +126,10 @@ export default function App() {
             <span className="brand-glyph">S</span>
             Stations Carburant
           </span>
-          <small>Administration</small>
+          <small>{isSuper ? 'Administration du réseau' : 'Espace de la station'}</small>
         </div>
         <nav className="sidebar-nav" aria-label="Navigation principale">
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <button
               key={item.id}
               type="button"
@@ -135,7 +153,11 @@ export default function App() {
           <div className="sidebar-user" title={user.fullName}>
             {user.fullName}
           </div>
-          <div className="sidebar-role">Administrateur · {user.phone}</div>
+          <div className="sidebar-role">
+            {isSuper ? 'Super administrateur' : 'Administrateur de station'}
+            {!isSuper && stationLabel ? ` · ${stationLabel}` : ''}
+          </div>
+          <div className="sidebar-role">{user.phone}</div>
           <button type="button" className="sidebar-logout" onClick={logout}>
             Se déconnecter
           </button>
@@ -144,13 +166,14 @@ export default function App() {
 
       <main className="main">
         <div className="content">
-          {page === 'dashboard' ? <DashboardPage onNavigate={setPage} /> : null}
-          {page === 'stations' ? <StationsPage /> : null}
-          {page === 'agents' ? <AgentsPage /> : null}
+          {page === 'dashboard' ? <DashboardPage onNavigate={setPage} user={user} /> : null}
+          {page === 'stations' ? <StationsPage user={user} /> : null}
+          {page === 'users' ? <UsersPage user={user} /> : null}
+          {page === 'agents' ? <AgentsPage user={user} /> : null}
           {page === 'reservations' ? <ReservationsPage /> : null}
           {page === 'transactions' ? <TransactionsPage /> : null}
-          {page === 'refunds' ? <RefundsPage onChanged={refreshPendingRefunds} /> : null}
-          {page === 'audit' ? <AuditPage /> : null}
+          {page === 'refunds' && isSuper ? <RefundsPage onChanged={refreshPendingRefunds} /> : null}
+          {page === 'audit' && isSuper ? <AuditPage /> : null}
         </div>
       </main>
     </div>

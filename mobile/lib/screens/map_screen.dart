@@ -14,8 +14,9 @@ import '../utils.dart';
 import '../widgets/common.dart';
 import 'station_screen.dart';
 
-// Centre de Douala, utilise si la position n'est pas disponible.
-const LatLng _douala = LatLng(4.0511, 9.7679);
+// Point de vue initial au Bénin, uniquement avant l'arrivée des stations.
+// La carte s'appuie toujours sur la position réelle de l'utilisateur, jamais sur un repli lointain.
+const LatLng _beninViewCenter = LatLng(6.3654, 2.4183);
 const double _defaultRadiusKm = 60;
 const List<double> _radiusChoices = [10, 30, 60, 100];
 
@@ -45,7 +46,7 @@ class _MapScreenState extends State<MapScreen> {
   bool _onlyAvailable = false;
   Station? _selected;
 
-  LatLng get _zoneCenter => _userPosition ?? _douala;
+  LatLng get _zoneCenter => _userPosition ?? _beninViewCenter;
 
   @override
   void initState() {
@@ -69,10 +70,20 @@ class _MapScreenState extends State<MapScreen> {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
-      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) return null;
-      final Position position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: Duration(seconds: 8)),
-      );
+      if (permission != LocationPermission.whileInUse && permission != LocationPermission.always) {
+        return null;
+      }
+      Position? position;
+      try {
+        position = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 15)),
+        );
+      } catch (_) {
+        // Le navigateur peut tarder : on tente la dernière position connue.
+        position = await Geolocator.getLastKnownPosition();
+      }
+      if (position == null) return null;
+      if (!position.latitude.isFinite || !position.longitude.isFinite) return null;
       return LatLng(position.latitude, position.longitude);
     } catch (_) {
       return null;
@@ -90,7 +101,11 @@ class _MapScreenState extends State<MapScreen> {
   Future<void> _bootstrap() async {
     final LatLng? position = await _tryLocate();
     if (!mounted) return;
-    setState(() => _userPosition = position);
+    setState(() {
+      _userPosition = position;
+      // Sans position partagée, on affiche toutes les stations au lieu d'un repli arbitraire.
+      _radiusKm = position == null ? 0 : _defaultRadiusKm;
+    });
     if (_mapReady) _moveToZone();
     await _loadStations();
   }
@@ -116,14 +131,14 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   /// Charge les stations de la zone. Une recherche par nom ignore la zone et
-  /// interroge toutes les stations. Si la zone de l'utilisateur ne contient
-  /// aucune station (compte de test hors couverture), toutes les stations sont
-  /// affichées pour ne jamais bloquer le client.
-  Future<void> _loadStations({bool focusResults = false}) async {
+  /// interroge toutes les stations. Sans position partagée, toutes les stations
+  /// sont affichées. Si la zone autour de la position ne contient aucune station,
+  /// toutes les stations sont affichées avec leur distance pour ne jamais bloquer.
+  Future<void> _loadStations({bool focusResults = false, bool fitAll = false}) async {
     final int token = ++_loadToken;
     final String query = _query.trim();
     final LatLng zone = _zoneCenter;
-    final double radius = _radiusKm;
+    final double radius = _userPosition == null ? 0 : _radiusKm;
     if (mounted) {
       setState(() {
         _loading = true;
@@ -155,9 +170,8 @@ class _MapScreenState extends State<MapScreen> {
         _loading = false;
         _searchPending = false;
       });
-      if (focusResults && query.isNotEmpty && stations.isNotEmpty) {
-        _moveToStations(stations);
-      } else if (fallback) {
+      final bool fitToStations = (focusResults && query.isNotEmpty) || fallback || fitAll || _userPosition == null;
+      if (fitToStations && stations.isNotEmpty) {
         _moveToStations(stations);
       }
     } catch (error) {
@@ -190,20 +204,33 @@ class _MapScreenState extends State<MapScreen> {
       _query = '';
       _searchPending = false;
     });
-    _loadStations();
+    if (_userPosition != null && _radiusKm > 0) _moveToZone();
+    _loadStations(fitAll: _userPosition == null || _radiusKm <= 0);
   }
 
   Future<void> _recenter() async {
     final LatLng? position = await _tryLocate();
     if (!mounted) return;
     if (position == null) {
-      showMessage(context, 'Position indisponible. Vérifiez l’autorisation de localisation.');
+      showMessage(context, 'Position indisponible. Vérifiez l’autorisation de localisation, puis réessayez.');
+      if (_userPosition == null) {
+        _searchDebounce?.cancel();
+        _search.clear();
+        setState(() {
+          _query = '';
+          _radiusKm = 0;
+          _fallbackAll = false;
+          _searchPending = false;
+        });
+        await _loadStations(fitAll: true);
+      }
       return;
     }
     _searchDebounce?.cancel();
     _search.clear();
     setState(() {
       _userPosition = position;
+      _radiusKm = _radiusKm > 0 ? _radiusKm : _defaultRadiusKm;
       _query = '';
       _searchPending = false;
       _fallbackAll = false;
@@ -212,9 +239,34 @@ class _MapScreenState extends State<MapScreen> {
     await _loadStations();
   }
 
-  void _applyZone(double radiusKm) {
+  Future<void> _applyZone(double radiusKm) async {
     _searchDebounce?.cancel();
     _search.clear();
+    if (radiusKm > 0 && _userPosition == null) {
+      final LatLng? position = await _tryLocate();
+      if (!mounted) return;
+      if (position != null) {
+        setState(() {
+          _userPosition = position;
+          _query = '';
+          _radiusKm = radiusKm;
+          _fallbackAll = false;
+          _searchPending = false;
+        });
+        _moveToZone();
+        await _loadStations();
+        return;
+      }
+      showMessage(context, 'Position indisponible : toutes les stations sont affichées.');
+      setState(() {
+        _query = '';
+        _radiusKm = 0;
+        _fallbackAll = false;
+        _searchPending = false;
+      });
+      await _loadStations(fitAll: true);
+      return;
+    }
     setState(() {
       _query = '';
       _radiusKm = radiusKm;
@@ -222,11 +274,11 @@ class _MapScreenState extends State<MapScreen> {
       _searchPending = false;
     });
     _moveToZone();
-    _loadStations();
+    await _loadStations(fitAll: radiusKm <= 0);
   }
 
   Future<void> _openZoneSheet() async {
-    double selected = _radiusKm;
+    double selected = _userPosition == null || _radiusKm <= 0 ? 0 : _radiusKm;
     final double? chosen = await showModalBottomSheet<double>(
       context: context,
       isScrollControlled: true,
@@ -243,7 +295,7 @@ class _MapScreenState extends State<MapScreen> {
                   const SizedBox(height: 6),
                   Text(
                     _userPosition == null
-                        ? 'Choisissez la distance autour de Douala dans laquelle chercher les stations.'
+                        ? 'Votre position n’est pas encore partagée : toutes les stations sont affichées. Choisissez une distance pour rechercher autour de vous.'
                         : 'Choisissez la distance autour de votre position dans laquelle chercher les stations.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
@@ -321,19 +373,21 @@ class _MapScreenState extends State<MapScreen> {
 
   String get _sheetTitle {
     if (_query.trim().isNotEmpty) return 'Résultats de la recherche';
-    if (_fallbackAll || _radiusKm <= 0) return 'Toutes les stations';
+    if (_userPosition == null || _fallbackAll || _radiusKm <= 0) return 'Toutes les stations';
     return 'Stations autour de vous';
   }
 
   String get _zoneBadge {
     if (_query.trim().isNotEmpty) return 'Recherche';
-    if (_fallbackAll || _radiusKm <= 0) return 'Toutes';
+    if (_userPosition == null || _fallbackAll || _radiusKm <= 0) return 'Toutes';
     return '${_radiusKm.round()} km';
   }
 
   String get _zonePillLabel {
-    if (_query.trim().isNotEmpty || _fallbackAll || _radiusKm <= 0) return 'Zone : toutes les stations';
-    return 'Zone : ${_radiusKm.round()} km ${_userPosition == null ? 'autour de Douala' : 'autour de vous'}';
+    if (_query.trim().isNotEmpty || _userPosition == null || _fallbackAll || _radiusKm <= 0) {
+      return 'Zone : toutes les stations';
+    }
+    return 'Zone : ${_radiusKm.round()} km autour de vous';
   }
 
   String _summary(int count) {
@@ -341,8 +395,8 @@ class _MapScreenState extends State<MapScreen> {
     if (_loading && _stations.isEmpty) return 'Chargement…';
     if (_query.trim().isNotEmpty) return '$count station$suffix trouvée$suffix pour « ${_query.trim()} »';
     if (_fallbackAll) return 'Aucune station à moins de ${_radiusKm.round()} km — toutes les stations sont affichées';
+    if (_userPosition == null) return '$count station$suffix — toutes les stations (position non partagée)';
     if (_radiusKm <= 0) return '$count station$suffix — toutes les stations';
-    if (_userPosition == null) return '$count station$suffix dans un rayon de ${_radiusKm.round()} km autour de Douala';
     return '$count station$suffix dans un rayon de ${_radiusKm.round()} km autour de vous';
   }
 
@@ -426,7 +480,7 @@ class _MapScreenState extends State<MapScreen> {
   Widget build(BuildContext context) {
     final List<Station> stations = _filtered;
     final bool searching = _query.trim().isNotEmpty;
-    final bool showCircle = !searching && !_fallbackAll && _radiusKm > 0;
+    final bool showCircle = !searching && !_fallbackAll && _radiusKm > 0 && _userPosition != null;
 
     return Scaffold(
       body: Stack(
@@ -441,7 +495,11 @@ class _MapScreenState extends State<MapScreen> {
                 maxZoom: 18,
                 onMapReady: () {
                   _mapReady = true;
-                  if (_userPosition != null) _moveToZone();
+                  if (_userPosition != null) {
+                    _moveToZone();
+                  } else if (_stations.isNotEmpty) {
+                    _moveToStations(_stations);
+                  }
                 },
                 onTap: (_, __) => setState(() => _selected = null),
                 interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
@@ -449,7 +507,7 @@ class _MapScreenState extends State<MapScreen> {
               children: [
                 TileLayer(
                   urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'cm.stations.stations_carburant',
+                  userAgentPackageName: 'bj.stations.stations_carburant',
                 ),
                 if (showCircle)
                   CircleLayer(
@@ -458,9 +516,9 @@ class _MapScreenState extends State<MapScreen> {
                         point: _zoneCenter,
                         radius: _radiusKm * 1000,
                         useRadiusInMeter: true,
-                        color: const Color(0x102E2E2E),
-                        borderColor: const Color(0x802E2E2E),
-                        borderStrokeWidth: 1.5,
+                        color: const Color(0x145F8A76),
+                        borderColor: const Color(0x995F8A76),
+                        borderStrokeWidth: 1.6,
                       ),
                     ],
                   ),
@@ -468,16 +526,9 @@ class _MapScreenState extends State<MapScreen> {
                   MarkerLayer(markers: [
                     Marker(
                       point: _userPosition!,
-                      width: 22,
-                      height: 22,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.black,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 6)],
-                        ),
-                      ),
+                      width: 58,
+                      height: 58,
+                      child: const _UserLocationMarker(),
                     ),
                   ]),
                 MarkerLayer(
@@ -509,14 +560,14 @@ class _MapScreenState extends State<MapScreen> {
                 Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: AppColors.softBorder),
-                    boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 14, offset: Offset(0, 4))],
+                    boxShadow: const [BoxShadow(color: Color(0x14243A32), blurRadius: 18, offset: Offset(0, 6))],
                   ),
                   child: Row(
                     children: [
                       const SizedBox(width: 12),
-                      const Icon(Icons.search_rounded, size: 21, color: AppColors.grey),
+                      const Icon(Icons.search_rounded, size: 21, color: AppColors.sage),
                       Expanded(
                         child: TextField(
                           key: const Key('map-search'),
@@ -540,7 +591,7 @@ class _MapScreenState extends State<MapScreen> {
                       if (_loading || _searchPending)
                         const Padding(
                           padding: EdgeInsets.only(right: 4),
-                          child: SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.grey)),
+                          child: SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.sage)),
                         ),
                       if (_query.isNotEmpty)
                         IconButton(
@@ -551,16 +602,16 @@ class _MapScreenState extends State<MapScreen> {
                       Padding(
                         padding: const EdgeInsets.only(right: 6),
                         child: Material(
-                          color: _activeFilters > 0 ? AppColors.black : AppColors.white,
-                          borderRadius: BorderRadius.circular(10),
+                          color: _activeFilters > 0 ? AppColors.primary : AppColors.sageSoft,
+                          borderRadius: BorderRadius.circular(11),
                           child: InkWell(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(11),
                             onTap: _openFilters,
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
                               child: Row(
                                 children: [
-                                  Icon(Icons.tune_rounded, size: 18, color: _activeFilters > 0 ? Colors.white : AppColors.black),
+                                  Icon(Icons.tune_rounded, size: 18, color: _activeFilters > 0 ? Colors.white : AppColors.primary),
                                   if (_activeFilters > 0) ...[
                                     const SizedBox(width: 4),
                                     Text('$_activeFilters', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5)),
@@ -583,7 +634,7 @@ class _MapScreenState extends State<MapScreen> {
                         child: Material(
                           color: Colors.white,
                           elevation: 2,
-                          shadowColor: Colors.black26,
+                          shadowColor: const Color(0x1F243A32),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
                             side: const BorderSide(color: AppColors.softBorder),
@@ -596,8 +647,17 @@ class _MapScreenState extends State<MapScreen> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.radar_rounded, size: 16, color: AppColors.ink),
-                                  const SizedBox(width: 6),
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(
+                                      color: _userPosition != null && !_fallbackAll && _radiusKm > 0 ? AppColors.sage : AppColors.sand,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 7),
+                                  const Icon(Icons.radar_rounded, size: 16, color: AppColors.primary),
+                                  const SizedBox(width: 5),
                                   Flexible(
                                     child: Text(
                                       _zonePillLabel,
@@ -620,11 +680,11 @@ class _MapScreenState extends State<MapScreen> {
                       color: Colors.white,
                       shape: const CircleBorder(side: BorderSide(color: AppColors.softBorder)),
                       elevation: 2,
-                      shadowColor: Colors.black26,
+                      shadowColor: const Color(0x1F243A32),
                       child: InkWell(
                         customBorder: const CircleBorder(),
                         onTap: _recenter,
-                        child: const Padding(padding: EdgeInsets.all(10), child: Icon(Icons.my_location_rounded, size: 19, color: AppColors.ink)),
+                        child: const Padding(padding: EdgeInsets.all(10), child: Icon(Icons.my_location_rounded, size: 19, color: AppColors.primary)),
                       ),
                     ),
                   ],
@@ -643,18 +703,25 @@ class _MapScreenState extends State<MapScreen> {
               return Container(
                 decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                   border: Border(top: BorderSide(color: AppColors.softBorder)),
-                  boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 18, offset: Offset(0, -4))],
+                  boxShadow: [BoxShadow(color: Color(0x1A243A32), blurRadius: 22, offset: Offset(0, -6))],
                 ),
                 child: Column(
                   children: [
                     const SizedBox(height: 8),
-                    Container(width: 38, height: 4, decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(4))),
+                    Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.sageLine, borderRadius: BorderRadius.circular(4))),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
                       child: Row(
                         children: [
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(color: AppColors.sageSoft, borderRadius: BorderRadius.circular(11)),
+                            child: const Icon(Icons.local_gas_station_rounded, size: 19, color: AppColors.primary),
+                          ),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -668,16 +735,22 @@ class _MapScreenState extends State<MapScreen> {
                               ],
                             ),
                           ),
+                          const SizedBox(width: 8),
                           if (!_loading || _stations.isNotEmpty)
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                               decoration: BoxDecoration(
-                                color: searching ? AppColors.black : AppColors.lightGrey,
-                                borderRadius: BorderRadius.circular(6),
+                                color: searching ? AppColors.slateSoft : AppColors.sageSoft,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: searching ? const Color(0xFFCFDDEB) : AppColors.sageLine),
                               ),
                               child: Text(
                                 _zoneBadge,
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: searching ? Colors.white : AppColors.ink),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: searching ? const Color(0xFF3D5A7B) : AppColors.primary,
+                                ),
                               ),
                             ),
                         ],
@@ -741,17 +814,77 @@ class _MapScreenState extends State<MapScreen> {
       );
     }
     return RefreshIndicator(
-      color: AppColors.black,
+      color: AppColors.primary,
       onRefresh: _loadStations,
-      child: ListView.separated(
+      // Liste construite en entier (le nombre de stations reste raisonnable) :
+      // chaque station est ainsi presente pour l'accessibilite et la lecture d'ecran.
+      child: ListView(
         controller: scrollController,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-        itemCount: stations.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
-        itemBuilder: (BuildContext context, int index) {
-          final Station station = stations[index];
-          return _StationListCard(station: station, selected: _selected?.id == station.id, onTap: () => _openStation(station));
-        },
+        children: [
+          for (int index = 0; index < stations.length; index++) ...[
+            _StationListCard(
+              station: stations[index],
+              selected: _selected?.id == stations[index].id,
+              showDistance: _userPosition != null,
+              onTap: () => _openStation(stations[index]),
+            ),
+            if (index < stations.length - 1) const SizedBox(height: 10),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Point de position anime : un halo se propage autour du repere de l'utilisateur.
+class _UserLocationMarker extends StatefulWidget {
+  const _UserLocationMarker();
+
+  @override
+  State<_UserLocationMarker> createState() => _UserLocationMarkerState();
+}
+
+class _UserLocationMarkerState extends State<_UserLocationMarker> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1900))..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (BuildContext context, Widget? child) {
+        final double t = _controller.value;
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 22 + 34 * t,
+              height: 22 + 34 * t,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.slate.withValues(alpha: 0.26 * (1 - t)),
+                border: Border.all(color: AppColors.slate.withValues(alpha: 0.36 * (1 - t)), width: 1.4),
+              ),
+            ),
+            child!,
+          ],
+        );
+      },
+      child: Container(
+        width: 22,
+        height: 22,
+        decoration: BoxDecoration(
+          color: AppColors.slate,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 3),
+          boxShadow: const [BoxShadow(color: Color(0x33243A32), blurRadius: 8, offset: Offset(0, 2))],
+        ),
       ),
     );
   }
@@ -771,18 +904,32 @@ class _StationPin extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            width: selected ? 42 : 36,
-            height: selected ? 42 : 36,
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            width: selected ? 44 : 38,
+            height: selected ? 44 : 38,
             decoration: BoxDecoration(
-              color: available ? AppColors.black : Colors.white,
+              color: available ? AppColors.primary : Colors.white,
               shape: BoxShape.circle,
-              border: Border.all(color: available ? Colors.white : AppColors.grey, width: selected ? 3 : 2),
-              boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 7, offset: Offset(0, 2))],
+              border: Border.all(
+                color: selected ? AppColors.sand : (available ? Colors.white : AppColors.border),
+                width: selected ? 3 : 2.2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: available ? AppColors.primary.withValues(alpha: 0.34) : const Color(0x1F243A32),
+                  blurRadius: selected ? 12 : 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-            child: Icon(Icons.local_gas_station_rounded, size: selected ? 21 : 18, color: available ? Colors.white : AppColors.grey),
+            child: Icon(
+              Icons.local_gas_station_rounded,
+              size: selected ? 22 : 19,
+              color: available ? Colors.white : AppColors.grey,
+            ),
           ),
-          Icon(Icons.arrow_drop_down_rounded, size: 22, color: available ? AppColors.black : AppColors.grey),
+          Icon(Icons.arrow_drop_down_rounded, size: 22, color: available ? AppColors.primary : AppColors.grey),
         ],
       ),
     );
@@ -790,9 +937,10 @@ class _StationPin extends StatelessWidget {
 }
 
 class _StationListCard extends StatelessWidget {
-  const _StationListCard({required this.station, required this.selected, required this.onTap});
+  const _StationListCard({required this.station, required this.selected, required this.showDistance, required this.onTap});
   final Station station;
   final bool selected;
+  final bool showDistance;
   final VoidCallback onTap;
 
   @override
@@ -801,25 +949,27 @@ class _StationListCard extends StatelessWidget {
         if (a.canReserve == b.canReserve) return a.name.compareTo(b.name);
         return a.canReserve ? -1 : 1;
       });
+    final bool hasFuel = station.hasAvailableProduct;
 
     return AppCard(
       onTap: onTap,
-      borderColor: selected ? AppColors.black : AppColors.softBorder,
+      borderColor: selected ? AppColors.primary : AppColors.softBorder,
       padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: station.hasAvailableProduct ? AppColors.black : AppColors.lightGrey,
-              borderRadius: BorderRadius.circular(11),
+              color: hasFuel ? AppColors.sageSoft : AppColors.muted,
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: hasFuel ? AppColors.sageLine : AppColors.softBorder),
             ),
             child: Icon(
               Icons.local_gas_station_rounded,
-              size: 20,
-              color: station.hasAvailableProduct ? Colors.white : AppColors.grey,
+              size: 21,
+              color: hasFuel ? AppColors.primary : AppColors.grey,
             ),
           ),
           const SizedBox(width: 12),
@@ -828,13 +978,31 @@ class _StationListCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Text(station.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium),
+                      child: Text(
+                        station.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 14.5),
+                      ),
                     ),
-                    if (station.distanceKm != null)
-                      Text('${station.distanceKm!.toStringAsFixed(1).replaceAll('.', ',')} km', style: Theme.of(context).textTheme.labelMedium),
-                    const SizedBox(width: 2),
+                    if (showDistance && station.distanceKm != null) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: AppColors.sandSoft,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: AppColors.sandLine),
+                        ),
+                        child: Text(
+                          '${station.distanceKm!.toStringAsFixed(1).replaceAll('.', ',')} km',
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF8A6535)),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 2),
@@ -848,9 +1016,9 @@ class _StationListCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: product.canReserve ? AppColors.white : AppColors.muted,
-                          borderRadius: BorderRadius.circular(7),
-                          border: Border.all(color: product.canReserve ? AppColors.black : AppColors.softBorder),
+                          color: product.canReserve ? AppColors.sageSoft : AppColors.muted,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: product.canReserve ? AppColors.sageLine : AppColors.softBorder),
                         ),
                         child: Text(
                           product.canReserve
@@ -859,7 +1027,7 @@ class _StationListCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: product.canReserve ? FontWeight.w700 : FontWeight.w500,
-                            color: product.canReserve ? AppColors.black : AppColors.grey,
+                            color: product.canReserve ? AppColors.primary : AppColors.grey,
                           ),
                         ),
                       ),
@@ -869,8 +1037,8 @@ class _StationListCard extends StatelessWidget {
             ),
           ),
           const Padding(
-            padding: EdgeInsets.only(top: 8, left: 4),
-            child: Icon(Icons.chevron_right_rounded, color: AppColors.grey),
+            padding: EdgeInsets.only(top: 10, left: 2),
+            child: Icon(Icons.chevron_right_rounded, color: AppColors.sage),
           ),
         ],
       ),

@@ -7,22 +7,22 @@ export function StatusBadge({ label, tone = 'outline' }) {
 export function toneForReservation(status) {
   switch (status) {
     case 'COMPLETED':
-      return 'filled';
+      return 'success';
     case 'CONFIRMED':
-      return 'outline';
+      return 'info';
     case 'PENDING_PAYMENT':
-      return 'muted';
+      return 'warn';
     default:
       return 'dashed';
   }
 }
 
 export function toneForPayment(status) {
-  return status === 'SUCCESS' ? 'filled' : status === 'PENDING' ? 'muted' : 'dashed';
+  return status === 'SUCCESS' ? 'success' : status === 'PENDING' ? 'warn' : 'dashed';
 }
 
 export function toneForRefund(status) {
-  return status === 'PROCESSED' ? 'filled' : status === 'PENDING' ? 'outline' : 'dashed';
+  return status === 'PROCESSED' ? 'success' : status === 'PENDING' ? 'info' : 'dashed';
 }
 
 export function PageHeader({ title, subtitle, actions }) {
@@ -74,9 +74,12 @@ export function Loading({ label = 'Chargement…' }) {
   );
 }
 
-export function EmptyState({ title, hint }) {
+import { EmptyArt } from './illustrations.jsx';
+
+export function EmptyState({ title, hint, art = 'generic' }) {
   return (
     <div className="state-box state-box--empty">
+      <EmptyArt variant={art} />
       <strong>{title}</strong>
       {hint ? <span>{hint}</span> : null}
     </div>

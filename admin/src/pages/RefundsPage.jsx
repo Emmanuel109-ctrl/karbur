@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, fetchAllPages } from '../api.js';
-import { ConfirmDialog, ErrorBanner, Loading, Notice, PageHeader, Pagination, StatusBadge, toneForRefund } from '../components.jsx';
+import { ConfirmDialog, EmptyState, ErrorBanner, Loading, Notice, PageHeader, Pagination, StatusBadge, toneForRefund } from '../components.jsx';
 import { REFUND_STATUS, downloadCsv, fmtDateTime, fmtFcfa } from '../format.js';
 
 const STATUS_OPTIONS = [
@@ -144,14 +144,15 @@ export default function RefundsPage({ onChanged }) {
         {loading && items.length === 0 ? (
           <Loading label="Chargement des demandes…" />
         ) : items.length === 0 ? (
-          <div className="state-box state-box--empty">
-            <strong>Aucune demande de remboursement</strong>
-            <span>
-              {status === 'PENDING'
+          <EmptyState
+            art="refunds"
+            title="Aucune demande de remboursement"
+            hint={
+              status === 'PENDING'
                 ? 'Toutes les demandes en attente ont été traitées.'
-                : 'Aucune demande ne correspond à ce filtre.'}
-            </span>
-          </div>
+                : 'Aucune demande ne correspond à ce filtre.'
+            }
+          />
         ) : (
           <>
             <div className="table-wrap">

@@ -66,7 +66,11 @@ class ProfileScreen extends StatelessWidget {
                           width: 56,
                           height: 56,
                           alignment: Alignment.center,
-                          decoration: const BoxDecoration(color: AppColors.black, shape: BoxShape.circle),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.sage, AppColors.primary]),
+                            boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.26), blurRadius: 14, offset: const Offset(0, 6))],
+                          ),
                           child: Text(initialsOf(user.fullName), style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
                         ),
                         const SizedBox(width: 14),
@@ -79,9 +83,9 @@ class ProfileScreen extends StatelessWidget {
                               Text(user.phone, style: text.bodyMedium?.copyWith(color: AppColors.grey)),
                               const SizedBox(height: 6),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(color: AppColors.lightGrey, borderRadius: BorderRadius.circular(6)),
-                                child: Text(roleLabel(user.role).toUpperCase(), style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.4)),
+                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                                decoration: BoxDecoration(color: AppColors.sageSoft, borderRadius: BorderRadius.circular(7), border: Border.all(color: AppColors.sageLine)),
+                                child: Text(roleLabel(user.role).toUpperCase(), style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.4, color: AppColors.primary)),
                               ),
                             ],
                           ),
@@ -160,7 +164,12 @@ class _MenuTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
-            Icon(icon, size: 21, color: AppColors.black),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(color: AppColors.sageSoft, borderRadius: BorderRadius.circular(11), border: Border.all(color: AppColors.sageLine)),
+              child: Icon(icon, size: 20, color: AppColors.primary),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

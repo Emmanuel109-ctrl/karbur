@@ -1,0 +1,16 @@
+Images d'accueil - Stations Carburant
+=====================================
+
+Les trois photographies de la page d'accueil proviennent de Wikimedia Commons
+et sont l'oeuvre de Alex Ahdn (travail personnel), publiees sous licence
+Creative Commons Attribution - Partage dans les memes conditions 4.0 (CC BY-SA 4.0).
+
+- accueil-station-agent.jpg  <- "Station JNP Benin 11.jpg"
+  https://commons.wikimedia.org/wiki/File:Station_JNP_B%C3%A9nin_11.jpg
+- accueil-station-moto.jpg   <- "Station Benin petro 01.jpg"
+  https://commons.wikimedia.org/wiki/File:Station_B%C3%A9nin_petro_01.jpg
+- accueil-station-voitures.jpg <- "Station JNP Benin 05.jpg"
+  https://commons.wikimedia.org/wiki/File:Station_JNP_B%C3%A9nin_05.jpg
+
+Licence : https://creativecommons.org/licenses/by-sa/4.0/
+Les images ont ete redimensionnees (960 px de large) pour l'application.

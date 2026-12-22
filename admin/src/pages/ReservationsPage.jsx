@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, fetchAllPages } from '../api.js';
-import { Detail, ErrorBanner, Loading, Modal, PageHeader, Pagination, StatusBadge, toneForReservation } from '../components.jsx';
+import { Detail, EmptyState, ErrorBanner, Loading, Modal, PageHeader, Pagination, StatusBadge, toneForReservation } from '../components.jsx';
 import { RESERVATION_STATUS, downloadCsv, fmtDateTime, fmtFcfa, fmtNumber } from '../format.js';
 
 const STATUS_OPTIONS = [
@@ -169,10 +169,11 @@ export default function ReservationsPage() {
         {loading && items.length === 0 ? (
           <Loading label="Chargement des réservations…" />
         ) : items.length === 0 ? (
-          <div className="state-box state-box--empty">
-            <strong>Aucune réservation</strong>
-            <span>{hasFilter ? 'Aucune réservation ne correspond à ces filtres.' : 'Les réservations des clients apparaîtront ici.'}</span>
-          </div>
+          <EmptyState
+            art="reservations"
+            title="Aucune réservation"
+            hint={hasFilter ? 'Aucune réservation ne correspond à ces filtres.' : 'Les réservations des clients apparaîtront ici.'}
+          />
         ) : (
           <>
             <div className="table-wrap">

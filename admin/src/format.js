@@ -59,7 +59,8 @@ export const PROVIDER_LABELS = {
 export const ROLE_LABELS = {
   CLIENT: 'Client',
   AGENT: 'Agent',
-  ADMIN: 'Administrateur',
+  STATION_ADMIN: 'Administrateur de station',
+  ADMIN: 'Super administrateur',
 };
 
 // Telechargement CSV (separateur point-virgule et BOM pour Excel).

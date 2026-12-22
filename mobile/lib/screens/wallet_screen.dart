@@ -92,25 +92,62 @@ class _WalletScreenState extends State<WalletScreen> {
                             children: [
                               Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(color: AppColors.black, borderRadius: BorderRadius.circular(18)),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                clipBehavior: Clip.antiAlias,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  gradient: const LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [Color(0xFF356253), Color(0xFF648F7B)],
+                                  ),
+                                  boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.26), blurRadius: 22, offset: const Offset(0, 10))],
+                                ),
+                                child: Stack(
                                   children: [
-                                    const Text('SOLDE DISPONIBLE', style: TextStyle(color: Color(0xFFBDBDBD), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
-                                    const SizedBox(height: 8),
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: Alignment.centerLeft,
-                                      child: Text(
-                                        fcfa(wallet?.balance ?? 0),
-                                        style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -0.8),
-                                      ),
+                                    Positioned(
+                                      right: -38,
+                                      top: -48,
+                                      child: Container(width: 156, height: 156, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.10), shape: BoxShape.circle)),
                                     ),
-                                    const SizedBox(height: 8),
-                                    const Text(
-                                      'Crédit appliqué automatiquement à vos prochaines réservations éligibles.',
-                                      style: TextStyle(color: Color(0xFFD6D6D6), fontSize: 12.5, height: 1.35),
+                                    Positioned(
+                                      right: 30,
+                                      bottom: -34,
+                                      child: Container(width: 92, height: 92, decoration: BoxDecoration(color: AppColors.sand.withValues(alpha: 0.30), shape: BoxShape.circle)),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.all(20),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              const Expanded(
+                                                child: Text('SOLDE DISPONIBLE', style: TextStyle(color: Color(0xFFDCEBE2), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
+                                              ),
+                                              Container(
+                                                width: 32,
+                                                height: 32,
+                                                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(10)),
+                                                child: const Icon(Icons.account_balance_wallet_rounded, size: 17, color: Colors.white),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 8),
+                                          FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.centerLeft,
+                                            child: Text(
+                                              fcfa(wallet?.balance ?? 0),
+                                              style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -0.8),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          const Text(
+                                            'Crédit appliqué automatiquement à vos prochaines réservations éligibles.',
+                                            style: TextStyle(color: Color(0xFFE2EFE7), fontSize: 12.5, height: 1.35),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -186,8 +223,12 @@ class _TransactionCard extends StatelessWidget {
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(color: credit ? AppColors.black : AppColors.lightGrey, borderRadius: BorderRadius.circular(10)),
-            child: Icon(credit ? Icons.south_west_rounded : Icons.north_east_rounded, size: 18, color: credit ? Colors.white : AppColors.ink),
+            decoration: BoxDecoration(
+              color: credit ? AppColors.sageSoft : AppColors.sandSoft,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: credit ? AppColors.sageLine : AppColors.sandLine),
+            ),
+            child: Icon(credit ? Icons.south_west_rounded : Icons.north_east_rounded, size: 18, color: credit ? AppColors.primary : const Color(0xFF8A6535)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -207,7 +248,7 @@ class _TransactionCard extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             '${credit ? '+' : '−'} ${fcfa(tx.amount.abs())}',
-            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: AppColors.black),
+            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: credit ? AppColors.primary : const Color(0xFF8A6535)),
           ),
         ],
       ),
@@ -298,7 +339,7 @@ class _RefundSheetState extends State<_RefundSheet> {
           TextField(
             controller: _phone,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Numéro Mobile Money', hintText: '+237 6 90 00 00 03', prefixIcon: Icon(Icons.phone_iphone_rounded, size: 20, color: AppColors.grey)),
+            decoration: const InputDecoration(labelText: 'Numéro Mobile Money', hintText: '+229 97 00 00 03', prefixIcon: Icon(Icons.phone_iphone_rounded, size: 20, color: AppColors.grey)),
           ),
           if (_error != null) ...[const SizedBox(height: 12), InfoBanner(text: _error!, icon: Icons.error_outline_rounded)],
           const SizedBox(height: 12),

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, fetchAllPages } from '../api.js';
-import { ErrorBanner, Loading, PageHeader, Pagination, StatusBadge, toneForPayment } from '../components.jsx';
+import { EmptyState, ErrorBanner, Loading, PageHeader, Pagination, StatusBadge, toneForPayment } from '../components.jsx';
 import {
   PAYMENT_STATUS,
   PROVIDER_LABELS,
@@ -136,10 +136,7 @@ export default function TransactionsPage() {
         {loading && items.length === 0 ? (
           <Loading label="Chargement des transactions…" />
         ) : items.length === 0 ? (
-          <div className="state-box state-box--empty">
-            <strong>Aucune transaction</strong>
-            <span>Les paiements des réservations apparaîtront ici.</span>
-          </div>
+          <EmptyState title="Aucune transaction" hint="Les paiements des réservations apparaîtront ici." />
         ) : (
           <>
             <div className="table-wrap">

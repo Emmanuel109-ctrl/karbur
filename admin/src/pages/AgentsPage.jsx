@@ -7,10 +7,11 @@ function normalizePhone(raw) {
   return raw.replace(/[\s.\-()]/g, '');
 }
 
-export default function AgentsPage() {
+export default function AgentsPage({ user }) {
+  const isSuper = user?.role === 'ADMIN';
   const [stations, setStations] = useState([]);
   const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('+237');
+  const [phone, setPhone] = useState('+229');
   const [stationId, setStationId] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -53,7 +54,7 @@ export default function AgentsPage() {
     const cleanPhone = normalizePhone(phone);
     const cleanName = fullName.trim();
     if (cleanName.length < 2) return setError('Indiquez le nom complet de l’agent.');
-    if (!/^\+?[0-9]{8,15}$/.test(cleanPhone)) return setError('Numéro de téléphone invalide. Exemple : +237690000005.');
+    if (!/^\+?[0-9]{8,15}$/.test(cleanPhone)) return setError('Numéro de téléphone invalide. Exemple : +229970000005.');
     if (!stationId) return setError('Choisissez la station rattachée à l’agent.');
     if (password && password.length < 6) return setError('Le mot de passe doit contenir au moins 6 caractères.');
 
@@ -68,7 +69,7 @@ export default function AgentsPage() {
       const station = stations.find((item) => item.id === stationId);
       setCreated({ agent, stationName: station?.name || '—', password: password || 'Passer123' });
       setFullName('');
-      setPhone('+237');
+      setPhone('+229');
       setPassword('');
       loadAgents();
     } catch (err) {
@@ -82,7 +83,11 @@ export default function AgentsPage() {
     <>
       <PageHeader
         title="Agents"
-        subtitle="Créez les comptes des agents de station. Ils se connectent ensuite dans l’application mobile."
+        subtitle={
+          isSuper
+            ? 'Créez les comptes des agents de station. Ils se connectent ensuite dans l’application mobile.'
+            : 'Créez les comptes des agents de votre station. Ils se connectent ensuite dans l’application mobile.'
+        }
       />
 
       <ErrorBanner message={error} onClose={() => setError(null)} />
@@ -137,11 +142,11 @@ export default function AgentsPage() {
               <Field label="Nom complet *">
                 <input className="input" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Ex. : Jean Mbappe" disabled={busy} />
               </Field>
-              <Field label="Téléphone *" hint="Format international, ex. +237690000005">
+              <Field label="Téléphone *" hint="Format international, ex. +229970000005">
                 <input className="input" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} disabled={busy} />
               </Field>
-              <Field label="Station rattachée *">
-                <select className="select" value={stationId} onChange={(event) => setStationId(event.target.value)} disabled={busy}>
+              <Field label="Station rattachée *" hint={isSuper ? undefined : 'Les agents sont rattachés à votre station.'}>
+                <select className="select" value={stationId} onChange={(event) => setStationId(event.target.value)} disabled={busy || !isSuper}>
                   {stations.length === 0 ? <option value="">Aucune station</option> : null}
                   {stations.map((station) => (
                     <option key={station.id} value={station.id}>

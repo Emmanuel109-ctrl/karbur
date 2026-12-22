@@ -199,19 +199,45 @@ class _AgentStationScreenState extends State<AgentStationScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AppCard(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                      borderColor: AppColors.sageLine,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if ((station.brand ?? '').isNotEmpty) ...[
-                            Text(station.brand!.toUpperCase(), style: text.labelSmall),
-                            const SizedBox(height: 4),
-                          ],
-                          Text(station.name, style: text.titleLarge),
-                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(color: AppColors.sageSoft, borderRadius: BorderRadius.circular(13), border: Border.all(color: AppColors.sageLine)),
+                                child: const Icon(Icons.local_gas_station_rounded, size: 22, color: AppColors.primary),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if ((station.brand ?? '').isNotEmpty) ...[
+                                      Text(station.brand!.toUpperCase(), style: text.labelSmall?.copyWith(color: AppColors.sage)),
+                                      const SizedBox(height: 2),
+                                    ],
+                                    Text(station.name, style: text.titleLarge),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
                           Text(station.fullAddress, style: text.bodySmall),
                           if ((station.openingHours ?? '').isNotEmpty) ...[
                             const SizedBox(height: 4),
-                            Text('Horaires : ${station.openingHours}', style: text.bodySmall),
+                            Row(
+                              children: [
+                                const Icon(Icons.schedule_rounded, size: 15, color: AppColors.sage),
+                                const SizedBox(width: 5),
+                                Text('Horaires : ${station.openingHours}', style: text.bodySmall),
+                              ],
+                            ),
                           ],
                         ],
                       ),
@@ -221,30 +247,36 @@ class _AgentStationScreenState extends State<AgentStationScreen> {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        Expanded(child: _StatTile(value: '$_toCollect', label: 'À retirer')),
+                        Expanded(child: _StatTile(value: '$_toCollect', label: 'À retirer', tone: AppColors.primary, background: AppColors.sageSoft, border: AppColors.sageLine)),
                         const SizedBox(width: 8),
-                        Expanded(child: _StatTile(value: '${_countStatus('PENDING_PAYMENT')}', label: 'À payer')),
+                        Expanded(child: _StatTile(value: '${_countStatus('PENDING_PAYMENT')}', label: 'À payer', tone: const Color(0xFF8A6535), background: AppColors.sandSoft, border: AppColors.sandLine)),
                       ],
                     ),
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        Expanded(child: _StatTile(value: '${_countStatus('COMPLETED')}', label: 'Retirées')),
+                        Expanded(child: _StatTile(value: '${_countStatus('COMPLETED')}', label: 'Retirées', tone: const Color(0xFF3D5A7B), background: AppColors.slateSoft, border: const Color(0xFFCFDDEB))),
                         const SizedBox(width: 8),
-                        Expanded(child: _StatTile(value: '${_countStatus('EXPIRED')}', label: 'Expirées')),
+                        Expanded(child: _StatTile(value: '${_countStatus('EXPIRED')}', label: 'Expirées', tone: const Color(0xFF9A5F52), background: AppColors.blushSoft, border: const Color(0xFFEDD2CA))),
                       ],
                     ),
                     const SizedBox(height: 8),
                     AppCard(
-                      color: AppColors.muted,
-                      borderColor: AppColors.black,
+                      borderColor: AppColors.sageLine,
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       child: Row(
                         children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(color: AppColors.sageSoft, borderRadius: BorderRadius.circular(10)),
+                            child: const Icon(Icons.payments_outlined, size: 18, color: AppColors.primary),
+                          ),
+                          const SizedBox(width: 10),
                           const Expanded(
                             child: Text('Montant des retraits validés', style: TextStyle(color: AppColors.ink, fontSize: 12.5, fontWeight: FontWeight.w600)),
                           ),
-                          Text(fcfa(_revenue), style: const TextStyle(color: AppColors.black, fontSize: 16, fontWeight: FontWeight.w800)),
+                          Text(fcfa(_revenue), style: const TextStyle(color: AppColors.primary, fontSize: 16, fontWeight: FontWeight.w800)),
                         ],
                       ),
                     ),
@@ -279,19 +311,28 @@ class _AgentStationScreenState extends State<AgentStationScreen> {
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.value, required this.label});
+  const _StatTile({
+    required this.value,
+    required this.label,
+    this.tone = AppColors.primary,
+    this.background = Colors.white,
+    this.border = AppColors.softBorder,
+  });
   final String value;
   final String label;
+  final Color tone;
+  final Color background;
+  final Color border;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.softBorder)),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(13), border: Border.all(color: border)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.black, letterSpacing: -0.4, height: 1.1)),
+          Text(value, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: tone, letterSpacing: -0.4, height: 1.1)),
           const SizedBox(height: 3),
           Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.grey)),
         ],
@@ -320,10 +361,11 @@ class _AgentProductCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: product.canReserve ? AppColors.black : AppColors.lightGrey,
+                  color: product.canReserve ? AppColors.sageSoft : AppColors.muted,
                   borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: product.canReserve ? AppColors.sageLine : AppColors.softBorder),
                 ),
-                child: Icon(Icons.local_gas_station_rounded, size: 20, color: product.canReserve ? Colors.white : AppColors.grey),
+                child: Icon(Icons.local_gas_station_rounded, size: 20, color: product.canReserve ? AppColors.primary : AppColors.grey),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -605,11 +647,15 @@ class _AgentReservationsScreenState extends State<AgentReservationsScreen> {
                 Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(color: r.isConfirmed ? AppColors.black : AppColors.lightGrey, borderRadius: BorderRadius.circular(11)),
+                  decoration: BoxDecoration(
+                    color: r.isConfirmed ? AppColors.sageSoft : r.isCompleted ? AppColors.slateSoft : AppColors.sandSoft,
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(color: r.isConfirmed ? AppColors.sageLine : r.isCompleted ? const Color(0xFFCFDDEB) : AppColors.sandLine),
+                  ),
                   child: Icon(
                     r.isConfirmed ? Icons.qr_code_2_rounded : r.isCompleted ? Icons.check_rounded : Icons.receipt_long_outlined,
                     size: 20,
-                    color: r.isConfirmed ? Colors.white : AppColors.ink,
+                    color: r.isConfirmed ? AppColors.primary : r.isCompleted ? const Color(0xFF3D5A7B) : const Color(0xFF8A6535),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -811,13 +857,22 @@ class _AgentReservationDetailScreenState extends State<AgentReservationDetailScr
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: AppColors.black, borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [AppColors.sageSoft, Color(0xFFF3F9F5)]),
+            border: Border.all(color: AppColors.sageLine),
+            borderRadius: BorderRadius.circular(14),
+          ),
           child: Row(
             children: [
-              const Icon(Icons.check_circle_rounded, color: Colors.white, size: 22),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.sageLine)),
+                child: const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 20),
+              ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text('Retrait validé le ${formatDateTime(r.pickedUpAt)}.', style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w700)),
+                child: Text('Retrait validé le ${formatDateTime(r.pickedUpAt)}.', style: const TextStyle(color: AppColors.ink, fontSize: 13.5, fontWeight: FontWeight.w700)),
               ),
             ],
           ),

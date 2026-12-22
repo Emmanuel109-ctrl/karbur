@@ -7,9 +7,17 @@ démonstration et le mot de passe commun (`Passer123`) sont rappelés dans le
 
 ## 1. Application mobile — Client
 
+### Page d'accueil
+
+Au lancement, l'application affiche une page de présentation : des photos de stations
+défilent automatiquement en arrière-plan, avec une légende et le crédit photo. Deux
+boutons sont proposés : **Se connecter** et **Créer un compte**. Après la connexion,
+le bouton retour de l'écran de connexion (ou de l'inscription) ramène à cette page ;
+la déconnexion depuis le profil y conduit également.
+
 ### Se connecter ou créer un compte
 
-L'écran d'accueil propose la connexion par numéro de téléphone et mot de passe, ou
+L'écran de connexion propose la connexion par numéro de téléphone et mot de passe, ou
 par code reçu par SMS (code OTP). Le bouton « Créer un compte » ouvre un formulaire
 d'inscription (nom, téléphone, mot de passe) avec le choix du type de compte :
 **Client** ou **Agent de station**. Pour un compte agent, la station de rattachement
@@ -23,9 +31,10 @@ L'onglet **Carte** affiche les stations autour de la position du client, avec la
 triée par distance et le cercle de la zone visible sur la carte. La pastille de zone
 indique le rayon actif (« Zone : 60 km autour de vous » par défaut). Un appui dessus
 ouvre le choix du rayon : 10, 30, 60 ou 100 km autour de la position, ou « Toutes les
-stations » sans limite. Si la géolocalisation est refusée, la zone est prise autour de
-Douala. Si la zone choisie ne contient aucune station, l'application affiche
-automatiquement toutes les stations avec leur distance et recadre la carte.
+stations » sans limite. Si la géolocalisation est refusée, toutes les stations sont
+affichées avec leur distance. Si la zone choisie ne contient aucune station,
+l'application affiche automatiquement toutes les stations avec leur distance et
+recadre la carte.
 
 La barre de recherche interroge le serveur par nom de station (ou ville, quartier,
 marque, adresse), toutes zones confondues, et recentre la carte sur les résultats :
@@ -101,13 +110,29 @@ validée.
 
 ## 3. Tableau de bord administrateur
 
-Connexion avec un compte administrateur sur le tableau de bord web.
+Connexion avec un compte administrateur sur le tableau de bord web. Deux profils
+existent : le **super administrateur** (tout le réseau) et l'**administrateur de
+station** (sa station uniquement). Le rôle et la station éventuelle sont rappelés en
+bas de la barre latérale.
 
-- **Tableau de bord** : indicateurs sur la période choisie (réservations, retraits
-  validés, chiffre d'affaires, taux de non-présentation, pénalités, stations actives),
-  dernières réservations et demandes de remboursement en attente.
-- **Stations** : recherche, création, modification et activation d'une station ; gestion
-  des produits de la station (prix, disponibilité, stock réservable).
+### Super administrateur
+
+- **Tableau de bord** : cartes d'indicateurs (retraits validés, réservations,
+  clients, non-présentations, pénalités perçues, stations actives), dernières
+  réservations et demandes de remboursement en attente. Le panneau **Période
+  analysée**, placé en bas de la page, permet de choisir une date de début et une
+  date de fin puis d'appliquer : seuls les chiffres du tableau de bord sont filtrés.
+  Le texte affiché sous les dates rappelle ce fonctionnement ; sans date choisie, les
+  indicateurs couvrent toute l'activité depuis la création de la plateforme.
+- **Stations** : recherche, création, modification et activation d'une station ;
+  gestion des produits de la station (prix, disponibilité, stock réservable).
+- **Utilisateurs** : recherche par nom, téléphone ou e-mail, filtres par rôle et par
+  statut, export CSV. Le bouton « Nouvel utilisateur » crée un client ou un
+  administrateur de station (station obligatoire, mot de passe par défaut
+  `Passer123`). Pour chaque compte : fiche détaillée (portefeuille, réservations,
+  total retiré, dernière activité, réservations récentes), blocage ou réactivation,
+  réinitialisation du mot de passe et changement de station pour un agent ou un
+  administrateur de station.
 - **Agents** : liste des agents avec leur téléphone, leur état et la station à
   laquelle ils sont rattachés ; création d'un compte agent lié à une station. Les
   identifiants sont affichés une seule fois, à transmettre à l'agent. Tout compte
@@ -117,8 +142,19 @@ Connexion avec un compte administrateur sur le tableau de bord web.
 - **Remboursements** : liste des demandes. Après avoir effectué le transfert Mobile
   Money vers le numéro indiqué, marquer la demande comme traitée. En cas de refus,
   la refuser : le montant est automatiquement restitué au portefeuille du client.
-- **Journal d'audit** : historique des actions sensibles (création de station, d'agent,
-  traitement d'un remboursement, réservations, paiements), export CSV.
+- **Journal d'audit** : historique des actions sensibles (création de station,
+  d'agent, de compte, blocage, traitement d'un remboursement, réservations,
+  paiements), export CSV.
+
+### Administrateur de station
+
+La navigation est réduite à sa station : **Tableau de bord** (cartes de la station,
+réservations récentes, période analysée), **Ma station** (fiche de la station et
+produits : prix, disponibilité, stock réservable), **Clients** (clients ayant réservé
+dans la station : recherche, fiche, réservations récentes, blocage et réactivation),
+**Agents** (agents de la station, création d'un agent rattaché à sa station),
+**Réservations** et **Transactions** (limitées à la station). Les remboursements, le
+journal d'audit et la création de station ne sont pas accessibles à ce profil.
 
 L'interface du tableau de bord est claire et compacte : textes et boutons plus petits,
 barre latérale et écran de connexion sur fond clair, accents anthracite doux au lieu

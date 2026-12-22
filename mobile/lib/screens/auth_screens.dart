@@ -96,6 +96,9 @@ class _LoginScreenState extends State<LoginScreen> {
       } else {
         await app.login(phone, _password.text);
       }
+      if (!mounted) return;
+      // La page d'accueil (première route) affiche désormais l'espace du compte connecté.
+      Navigator.of(context).popUntil((Route<dynamic> route) => route.isFirst);
     } catch (error) {
       _setError(error);
     }
@@ -120,29 +123,45 @@ class _LoginScreenState extends State<LoginScreen> {
     final TextTheme text = Theme.of(context).textTheme;
 
     return Scaffold(
+      appBar: Navigator.of(context).canPop() ? appBarFor(context, 'Connexion') : null,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AppLogo(size: 56),
-                  const SizedBox(height: 20),
-                  Text('Stations Carburant', style: text.headlineMedium),
-                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const AppLogo(size: 54),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Stations Carburant', style: text.headlineSmall?.copyWith(fontSize: 21)),
+                            Text('Carburant disponible, réservation et retrait simplifiés.', style: text.bodySmall),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                   Text(
                     'Trouvez le carburant disponible autour de vous, réservez-le au prix affiché et retirez-le sans attente.',
-                    style: text.bodyMedium?.copyWith(color: AppColors.grey),
+                    style: text.bodyMedium?.copyWith(color: AppColors.grey, height: 1.45),
                   ),
-                  const SizedBox(height: 26),
+                  const SizedBox(height: 18),
+                  const AppIllustration(height: 152),
+                  const SizedBox(height: 22),
                   Row(
                     children: [
                       AppChoiceChip(
                         label: 'Mot de passe',
                         selected: !_otpMode,
+                        icon: Icons.lock_outline_rounded,
                         onTap: () => setState(() {
                           _otpMode = false;
                           _error = null;
@@ -152,6 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       AppChoiceChip(
                         label: 'Code OTP',
                         selected: _otpMode,
+                        icon: Icons.sms_outlined,
                         onTap: () => setState(() {
                           _otpMode = true;
                           _error = null;
@@ -166,8 +186,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       labelText: 'Téléphone',
-                      hintText: '+237 6 90 00 00 03',
-                      prefixIcon: Icon(Icons.phone_iphone_rounded, size: 20, color: AppColors.grey),
+                      hintText: '+229 97 00 00 03',
+                      prefixIcon: Icon(Icons.phone_iphone_rounded, size: 20, color: AppColors.sage),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -245,10 +265,36 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 14),
                   Text('COMPTES DE DÉMONSTRATION', style: text.labelSmall),
                   const SizedBox(height: 8),
-                  _DemoAccount(label: 'Client', phone: '+237690000003', onTap: () => _fillDemo('+237690000003')),
-                  _DemoAccount(label: 'Agent — Station Bonaberi', phone: '+237690000002', onTap: () => _fillDemo('+237690000002')),
-                  _DemoAccount(label: 'Agent — Station Akwa', phone: '+237690000004', onTap: () => _fillDemo('+237690000004')),
-                  _DemoAccount(label: 'Administrateur (tableau de bord web)', phone: '+237690000001', onTap: () => _fillDemo('+237690000001', admin: true)),
+                  _DemoAccount(
+                    icon: Icons.person_rounded,
+                    label: 'Client',
+                    phone: '+22997000003',
+                    onTap: () => _fillDemo('+22997000003'),
+                  ),
+                  _DemoAccount(
+                    icon: Icons.local_gas_station_rounded,
+                    label: 'Agent — Station Cotonou Centre',
+                    phone: '+22997000002',
+                    onTap: () => _fillDemo('+22997000002'),
+                  ),
+                  _DemoAccount(
+                    icon: Icons.local_gas_station_rounded,
+                    label: 'Agent — Station Porto-Novo',
+                    phone: '+22997000004',
+                    onTap: () => _fillDemo('+22997000004'),
+                  ),
+                  _DemoAccount(
+                    icon: Icons.admin_panel_settings_rounded,
+                    label: 'Super administrateur (tableau de bord web)',
+                    phone: '+22997000001',
+                    onTap: () => _fillDemo('+22997000001', admin: true),
+                  ),
+                  _DemoAccount(
+                    icon: Icons.storefront_rounded,
+                    label: 'Administrateur de station — Cotonou Centre (web)',
+                    phone: '+22997000005',
+                    onTap: () => _fillDemo('+22997000005', admin: true),
+                  ),
                   const SizedBox(height: 6),
                   Text('Mot de passe des comptes de démonstration : Passer123. Touchez une ligne pour la remplir.', style: text.bodySmall),
                 ],
@@ -262,25 +308,51 @@ class _LoginScreenState extends State<LoginScreen> {
 }
 
 class _DemoAccount extends StatelessWidget {
-  const _DemoAccount({required this.label, required this.phone, required this.onTap});
+  const _DemoAccount({required this.label, required this.phone, required this.onTap, this.icon = Icons.person_outline_rounded});
   final String label;
   final String phone;
   final VoidCallback onTap;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Row(
-          children: [
-            Expanded(child: Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.ink))),
-            Text(phone, style: const TextStyle(fontSize: 12.5, color: AppColors.grey, fontWeight: FontWeight.w600)),
-            const SizedBox(width: 4),
-            const Icon(Icons.north_west_rounded, size: 13, color: AppColors.grey),
-          ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(13),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(13),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: AppColors.softBorder),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(color: AppColors.sageSoft, borderRadius: BorderRadius.circular(10)),
+                  child: Icon(icon, size: 17, color: AppColors.primary),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                      Text(phone, style: const TextStyle(fontSize: 11.5, color: AppColors.grey, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(Icons.north_west_rounded, size: 15, color: AppColors.sage),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -456,7 +528,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Text('Bienvenue', style: text.headlineSmall),
                   const SizedBox(height: 6),
                   Text('Créez votre compte client, ou votre compte agent rattaché à une station.', style: text.bodySmall),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 14),
+                  const AppIllustration(height: 112),
+                  const SizedBox(height: 18),
                   Text('TYPE DE COMPTE', style: text.labelSmall),
                   const SizedBox(height: 8),
                   Wrap(
@@ -506,7 +580,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     controller: _phone,
                     keyboardType: TextInputType.phone,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(labelText: 'Téléphone', hintText: '+237 6 90 00 00 03', prefixIcon: Icon(Icons.phone_iphone_rounded, size: 20, color: AppColors.grey)),
+                    decoration: const InputDecoration(labelText: 'Téléphone', hintText: '+229 97 00 00 03', prefixIcon: Icon(Icons.phone_iphone_rounded, size: 20, color: AppColors.sage)),
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -549,13 +623,13 @@ class _ErrorBox extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.black), color: AppColors.white),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.blush.withValues(alpha: 0.45)), color: AppColors.blushSoft),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline_rounded, size: 18, color: AppColors.black),
+          const Icon(Icons.error_outline_rounded, size: 18, color: AppColors.blush),
           const SizedBox(width: 9),
-          Expanded(child: Text(message, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.black, height: 1.35))),
+          Expanded(child: Text(message, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF7C4034), height: 1.35))),
         ],
       ),
     );

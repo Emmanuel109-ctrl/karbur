@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api.js';
-import { ErrorBanner, Field, Loading, Modal, Notice, PageHeader } from '../components.jsx';
+import { EmptyState, ErrorBanner, Field, Loading, Modal, Notice, PageHeader } from '../components.jsx';
 import { fmtDateTime, fmtNumber } from '../format.js';
 
 function emptyForm() {
@@ -8,7 +8,7 @@ function emptyForm() {
     name: '',
     brand: '',
     address: '',
-    city: 'Douala',
+    city: 'Cotonou',
     district: '',
     latitude: '',
     longitude: '',
@@ -35,7 +35,8 @@ function stationToForm(station) {
   };
 }
 
-export default function StationsPage() {
+export default function StationsPage({ user }) {
+  const isSuper = user?.role === 'ADMIN';
   const [stations, setStations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -69,16 +70,22 @@ export default function StationsPage() {
   return (
     <>
       <PageHeader
-        title="Stations"
-        subtitle="Créez et mettez à jour les stations, leurs coordonnées et leurs produits."
+        title={isSuper ? 'Stations' : 'Ma station'}
+        subtitle={
+          isSuper
+            ? 'Créez et mettez à jour les stations, leurs coordonnées et leurs produits.'
+            : 'Mettez à jour les coordonnées, les produits, les prix et les disponibilités de votre station.'
+        }
         actions={
           <>
             <button type="button" className="btn btn--ghost" onClick={load} disabled={loading}>
               Actualiser
             </button>
-            <button type="button" className="btn btn--primary" onClick={() => setEditing({ mode: 'create' })}>
-              + Nouvelle station
-            </button>
+            {isSuper ? (
+              <button type="button" className="btn btn--primary" onClick={() => setEditing({ mode: 'create' })}>
+                + Nouvelle station
+              </button>
+            ) : null}
           </>
         }
       />
@@ -92,10 +99,10 @@ export default function StationsPage() {
         </div>
       ) : stations.length === 0 ? (
         <div className="panel">
-          <div className="state-box state-box--empty">
-            <strong>Aucune station</strong>
-            <span>Créez une première station pour qu’elle apparaisse dans l’application mobile.</span>
-          </div>
+          <EmptyState
+            title="Aucune station"
+            hint="Créez une première station pour qu’elle apparaisse dans l’application mobile."
+          />
         </div>
       ) : (
         <div className="station-list">
@@ -232,7 +239,7 @@ function StationFormModal({ mode, station, onClose, onSaved }) {
     >
       <form id="station-form" className="form-grid" onSubmit={submit} noValidate>
         <Field label="Nom de la station *">
-          <input className="input" value={form.name} onChange={(event) => set('name', event.target.value)} placeholder="Station Bonabéri" disabled={busy} />
+          <input className="input" value={form.name} onChange={(event) => set('name', event.target.value)} placeholder="Station Cotonou Centre" disabled={busy} />
         </Field>
         <Field label="Enseigne">
           <input className="input" value={form.brand} onChange={(event) => set('brand', event.target.value)} placeholder="Ex. : TotalEnergies" disabled={busy} />
@@ -241,10 +248,10 @@ function StationFormModal({ mode, station, onClose, onSaved }) {
           <input className="input" value={form.address} onChange={(event) => set('address', event.target.value)} placeholder="Rue, quartier" disabled={busy} />
         </Field>
         <Field label="Ville *">
-          <input className="input" value={form.city} onChange={(event) => set('city', event.target.value)} placeholder="Douala" disabled={busy} />
+          <input className="input" value={form.city} onChange={(event) => set('city', event.target.value)} placeholder="Cotonou" disabled={busy} />
         </Field>
         <Field label="Quartier">
-          <input className="input" value={form.district} onChange={(event) => set('district', event.target.value)} placeholder="Bonabéri" disabled={busy} />
+          <input className="input" value={form.district} onChange={(event) => set('district', event.target.value)} placeholder="Akpakpa" disabled={busy} />
         </Field>
         <Field label="Latitude *" hint="Entre -90 et 90 (ex. 4.0511)">
           <input className="input" inputMode="decimal" value={form.latitude} onChange={(event) => set('latitude', event.target.value)} placeholder="4.0511" disabled={busy} />
@@ -253,7 +260,7 @@ function StationFormModal({ mode, station, onClose, onSaved }) {
           <input className="input" inputMode="decimal" value={form.longitude} onChange={(event) => set('longitude', event.target.value)} placeholder="9.7679" disabled={busy} />
         </Field>
         <Field label="Téléphone">
-          <input className="input" value={form.phone} onChange={(event) => set('phone', event.target.value)} placeholder="+237 6 90 00 00 02" disabled={busy} />
+          <input className="input" value={form.phone} onChange={(event) => set('phone', event.target.value)} placeholder="+229 97 00 00 02" disabled={busy} />
         </Field>
         <Field label="Horaires d’ouverture">
           <input className="input" value={form.openingHours} onChange={(event) => set('openingHours', event.target.value)} placeholder="Ouvert 24h/24" disabled={busy} />

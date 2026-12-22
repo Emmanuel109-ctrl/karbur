@@ -2,6 +2,10 @@
 
 Application Flutter réunissant deux modes selon le rôle du compte connecté :
 
+- **Page d'accueil publique** : carrousel de photos de stations au Bénin (défilement
+  automatique, légendes, crédit photo), présentation du service et boutons
+  « Se connecter » / « Créer un compte ». Visible avant connexion, elle réapparaît
+  après déconnexion.
 - **Client** : carte des stations avec zone visible et réglable (rayon ou toutes
   stations), repli automatique si la zone est vide, recherche serveur par nom toutes
   zones, filtres, fiche station, réservation, paiement Mobile Money simulé, QR code de
@@ -15,8 +19,8 @@ Application Flutter réunissant deux modes selon le rôle du compte connecté :
 
 L'interface est sobre noir et blanc, avec un noir anthracite adouci.
 
-Un compte administrateur connecté sur mobile reçoit un message l'invitant à utiliser
-le tableau de bord web.
+Un compte administrateur (super administrateur ou administrateur de station) connecté
+sur mobile reçoit un message l'invitant à utiliser le tableau de bord web.
 
 ## Prérequis
 
@@ -59,12 +63,17 @@ compte pour le pré-remplir.
 
 | Rôle | Téléphone | Mode |
 |---|---|---|
-| Client | `+237690000003` | Client |
-| Agent — Station Bonaberi | `+237690000002` | Agent |
-| Agent — Station Akwa | `+237690000004` | Agent |
+| Client | `+22997000003` | Client |
+| Cliente — Awa Soglo | `+22997000007` | Client |
+| Agent — Station Cotonou Centre | `+22997000002` | Agent |
+| Agent — Station Porto-Novo | `+22997000004` | Agent |
 
-Réservation de démonstration : `RES-DEMO-0001`, code de retrait
-`demo-qr-token-0001` (saisie manuelle possible en cas d'absence de caméra).
+Réservations de démonstration : `RES-DEMO-0001`, code de retrait
+`demo-qr-token-0001` (Station Cotonou Centre), et `RES-DEMO-0002` (Station
+Porto-Novo). La saisie manuelle du code reste possible en cas d'absence de caméra.
+
+Photos de la page d'accueil : Wikimedia Commons, auteur Alex Ahdn, licence CC BY-SA
+4.0 (voir `assets/welcome/CREDITS.txt`).
 
 ## Organisation du code
 
@@ -77,7 +86,10 @@ lib/
   api/api_client.dart  client HTTP, jeton de rafraîchissement, erreurs lisibles
   state/app_state.dart session, cache local, révision des réservations
   widgets/common.dart  composants partagés (boutons, cartes, badges, dialogues)
-  screens/             écrans client, agent et authentification (dont map_screen.dart : zone, rayon, recherche par nom)
+  screens/             écrans client, agent et authentification
+    welcome_screen.dart  page d'accueil avec carrousel d'images
+    map_screen.dart      zone, rayon, recherche par nom
+    auth_screens.dart    connexion, inscription, OTP
 ```
 
 ## Autorisations Android

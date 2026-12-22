@@ -1,6 +1,6 @@
 # Spécification API — API Stations Carburant
 
-**Version 1.0.0** — 20 décembre 2026 — document de travail du groupe
+**Version 1.2.0** — 21 décembre 2026 — document de travail du groupe
 
 Fichiers de référence : `api/openapi.yaml` (contrat OpenAPI 3.0.3) et `api/postman_collection.json` (collection de test générée depuis le contrat).
 
@@ -23,10 +23,11 @@ L'API est le socle unique de la plateforme. Elle contient les règles métier et
 | Public | Inscription (client ou agent avec station obligatoire), connexion, OTP, liste des stations à l'inscription, renouvellement du jeton, santé du service, webhook signé |
 | Client | Stations, réservations, paiements, wallet, favoris, signalements, appareils |
 | Agent de station | Tout le rôle client, plus la mise à jour de la disponibilité et la validation des retraits, limités à sa station |
-| Administrateur | Ensemble des endpoints `/admin/*` : stations, agents, réservations, transactions, remboursements, statistiques, audit |
+| Administrateur de station (`STATION_ADMIN`) | Endpoints `/admin/*` limités à sa station : stations (lecture et modification de la sienne, produits), agents, réservations, transactions, statistiques, utilisateurs (clients de sa station uniquement : lecture, blocage et réactivation). Refus `403` sur les remboursements, le journal d'audit, la création de station et toute ressource d'une autre station |
+| Super administrateur (`ADMIN`) | Ensemble des endpoints `/admin/*` sur tout le réseau : stations, agents, utilisateurs et clients (création, blocage/réactivation, réinitialisation de mot de passe, changement de station), réservations, transactions, remboursements, statistiques, audit |
 | Partenaire | `/public/stations` en lecture seule, avec une clé d'API dans l'en-tête `X-API-Key` |
 
-Le jeton d'accès est un JWT signé, valable une heure ; le jeton de renouvellement vaut trente jours. Le code OTP comporte six chiffres, valable cinq minutes, avec cinq tentatives au maximum. Les mots de passe sont hachés. Le webhook de paiement est authentifié par une signature dans l'en-tête `X-Signature`.
+Le jeton d'accès est un JWT signé, valable une heure ; le jeton de renouvellement vaut trente jours. Le code OTP comporte six chiffres, valable cinq minutes, avec cinq tentatives au maximum. Les mots de passe sont hachés. Le webhook de paiement est authentifié par une signature dans l'en-tête `X-Signature`. À chaque requête protégée, le serveur relit le compte en base : un compte désactivé (`isActive=false`) est refusé immédiatement (`403 ACCOUNT_DISABLED`), y compris avec un jeton encore valide, et ne peut plus se connecter, demander un OTP ni renouveler ses jetons.
 
 ## 4. Conventions
 
@@ -82,15 +83,19 @@ Format d'erreur unique :
 | Favoris | `GET /favorites`, `POST /favorites`, `DELETE /favorites/{stationId}` | Stations favorites |
 | Signalements | `POST /reports` | Signaler une information erronée |
 | Notifications | `POST /devices` | Enregistrer un appareil |
-| Administration | `GET /admin/stations`, `POST /admin/stations`, `PATCH /admin/stations/{stationId}` | Gestion des stations |
+| Administration | `GET /admin/stations`, `POST /admin/stations`, `PATCH /admin/stations/{stationId}` | Gestion des stations (création réservée au super administrateur ; l'administrateur de station ne voit et ne modifie que la sienne) |
 | | `POST /admin/agents`, `GET /admin/agents` | Créer un agent, lister les agents avec leur station |
+| | `GET /admin/users` | Lister les comptes et clients (recherche `q`, filtres `role`, `status`, `stationId`) ; l'administrateur de station ne voit que les clients ayant réservé chez lui |
+| | `POST /admin/users` | Créer un client ou un administrateur de station (`role`, `stationId` obligatoire pour `STATION_ADMIN`), super administrateur uniquement |
+| | `GET /admin/users/{userId}` | Fiche détaillée : portefeuille, réservations, total retiré, dernière activité, réservations récentes |
+| | `PATCH /admin/users/{userId}` | Modifier, bloquer ou réactiver un compte (`isActive`), réinitialiser le mot de passe, changer de station (les deux derniers points sont réservés au super administrateur) |
 | | `GET /admin/reservations`, `GET /admin/transactions` | Supervision |
-| | `GET /admin/refund-requests`, `PATCH /admin/refund-requests/{refundRequestId}` | Remboursements manuels |
-| | `GET /admin/stats`, `GET /admin/audit` | Statistiques et journal d'audit |
+| | `GET /admin/refund-requests`, `PATCH /admin/refund-requests/{refundRequestId}` | Remboursements manuels (super administrateur) |
+| | `GET /admin/stats`, `GET /admin/audit` | Statistiques et journal d'audit (audit réservé au super administrateur) |
 | Public | `GET /public/stations` | Stations publiées pour partenaires |
 | Système | `GET /health` | État du service |
 
-Total : 37 chemins, 42 opérations, 42 schémas.
+Total : 39 chemins, 46 opérations, 46 schémas.
 
 ## 6. Parcours type
 
@@ -114,6 +119,8 @@ Total : 37 chemins, 42 opérations, 42 schémas.
 | Anti-abus | Deux réservations actives au maximum par client, suivi des non-présentations |
 | Recherche et zone | `GET /stations` accepte un rayon (10 à 100 km) ou `radius=0`/`all` sans limite, et recherche `q` sur nom, ville, quartier, marque ou adresse, toutes zones confondues |
 | Compte agent | `POST /auth/register` avec `role=AGENT` exige un `stationId` d'une station active (`400 STATION_REQUIRED` ou `STATION_NOT_FOUND`) ; `GET /admin/agents` expose `stationName` |
+| Cloisonnement des stations | Pour un compte `STATION_ADMIN`, toutes les requêtes `/admin/*` sont filtrées sur son `stationId` : listes, indicateurs, fiche utilisateur, création d'agent (station imposée) et modification de station. Toute tentative sur une autre station renvoie `403` |
+| Comptes | Téléphone unique (`409 PHONE_ALREADY_USED`), mot de passe par défaut `Passer123` à la création par l'administrateur, auto-désactivation et désactivation du dernier super administrateur refusées (`400 INVALID_ACTION`) |
 | Traçabilité | Chaque mise à jour de disponibilité, de prix ou de statut est horodatée et attribuée à son auteur |
 | Idempotence | Clé unique sur les réservations et les paiements, webhook rejouable sans effet double |
 
@@ -123,7 +130,7 @@ Total : 37 chemins, 42 opérations, 42 schémas.
 - Configuration par variables d'environnement : port, URL de la base, secret JWT, clés du prestataire de paiement, clé API publique.
 - Démarrage local : `npm install`, `npm run setup` (base et jeu de données de démonstration), puis `npm run start:dev`.
 - Journalisation structurée et journal d'audit consultable par l'administrateur.
-- Tests : scripts de bout en bout sur le parcours réservation, paiement, retrait, expiration et pénalité (`scripts/smoke.mjs`, `scripts/test-expiry.mjs`).
+- Tests : scripts de bout en bout sur le parcours réservation, paiement, retrait, expiration et pénalité (`scripts/smoke.mjs`, `scripts/test-expiry.mjs`), et contrôles automatisés du cloisonnement entre rôles et stations.
 
 ## 9. Livrables
 

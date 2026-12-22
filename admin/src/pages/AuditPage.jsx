@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, fetchAllPages } from '../api.js';
-import { ErrorBanner, Loading, PageHeader, Pagination } from '../components.jsx';
+import { EmptyState, ErrorBanner, Loading, PageHeader, Pagination } from '../components.jsx';
 import { downloadCsv, fmtDateTime } from '../format.js';
 
 const ACTION_LABELS = {
@@ -102,10 +102,7 @@ export default function AuditPage() {
         {loading && items.length === 0 ? (
           <Loading label="Chargement du journal…" />
         ) : items.length === 0 ? (
-          <div className="state-box state-box--empty">
-            <strong>Journal vide</strong>
-            <span>Les actions des administrateurs, agents et clients seront enregistrées ici.</span>
-          </div>
+          <EmptyState title="Journal vide" hint="Les actions des administrateurs, agents et clients seront enregistrées ici." />
         ) : (
           <>
             <div className="table-wrap">

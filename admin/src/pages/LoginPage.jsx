@@ -1,3 +1,4 @@
+import { BrandScene, EmptyArt, StatGlyph } from '../illustrations.jsx';
 import { useState } from 'react';
 import { api, ApiError } from '../api.js';
 import { ErrorBanner } from '../components.jsx';
@@ -43,14 +44,15 @@ export default function LoginPage({ onLogin, notice }) {
           <span className="brand-glyph">S</span>
           Stations Carburant
         </span>
-        <div>
+        <div className="login-brand-copy">
           <h1>Administration de la plateforme</h1>
           <p>
-            Gérez les stations, les agents, les réservations et les transactions. Suivez l’activité et traitez les
-            demandes de remboursement depuis un seul espace.
+            Super administrateur du réseau ou administrateur d’une station : gérez les stations, les agents, les clients, les
+            réservations et les transactions depuis un espace adapté à votre rôle.
           </p>
         </div>
-        <small>Stations Carburant — espace réservé aux administrateurs</small>
+        <BrandScene />
+        <small>Stations Carburant · espace réservé aux administrateurs</small>
       </section>
 
       <section className="login-panel">
@@ -65,7 +67,7 @@ export default function LoginPage({ onLogin, notice }) {
                 className="input"
                 type="tel"
                 autoComplete="username"
-                placeholder="+237 6 90 00 00 01"
+                placeholder="+229 97 00 00 01"
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
                 disabled={loading}
@@ -90,8 +92,10 @@ export default function LoginPage({ onLogin, notice }) {
             </button>
           </form>
           <div className="login-demo">
-            <strong>Compte de démonstration</strong>
-            Administrateur : +237 6 90 00 00 01 — mot de passe : Passer123
+            <strong>Comptes de démonstration</strong>
+            <div>Super administrateur : +229 97 00 00 01</div>
+            <div>Administrateur de station : +229 97 00 00 05 (Cotonou Centre)</div>
+            <div>Mot de passe : Passer123</div>
           </div>
         </div>
       </section>

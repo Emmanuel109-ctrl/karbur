@@ -138,7 +138,7 @@ export const api = {
   // -------------------------------------------------------------- Authentification
   async login(phone, password) {
     const result = await request('POST', '/auth/login', { body: { phone, password }, auth: false });
-    if (result?.user?.role !== 'ADMIN') {
+    if (!['ADMIN', 'STATION_ADMIN'].includes(result?.user?.role)) {
       throw new ApiError(403, 'FORBIDDEN', 'Ce compte n’a pas les droits d’administration.');
     }
     storeTokens(result.tokens);
@@ -172,6 +172,12 @@ export const api = {
 
   // -------------------------------------------------------------- Journal d'audit
   audit: (params) => get('/admin/audit', params),
+
+  // -------------------------------------------------------------- Utilisateurs
+  users: (params) => get('/admin/users', params),
+  user: (userId) => get(`/admin/users/${userId}`),
+  createUser: (body) => request('POST', '/admin/users', { body }),
+  updateUser: (userId, body) => request('PATCH', `/admin/users/${userId}`, { body }),
 };
 
 export default api;

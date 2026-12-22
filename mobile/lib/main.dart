@@ -6,6 +6,7 @@ import 'screens/agent_shell.dart';
 import 'screens/auth_screens.dart';
 import 'screens/client_shell.dart';
 import 'screens/splash_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'state/app_state.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
@@ -51,9 +52,9 @@ class RootGate extends StatelessWidget {
     final AppState app = context.watch<AppState>();
     if (app.initializing) return const SplashScreen();
     final user = app.user;
-    if (user == null) return const LoginScreen();
+    if (user == null) return const WelcomeScreen();
     if (user.role == 'AGENT') return const AgentShell();
-    if (user.role == 'ADMIN') return const AdminMobileScreen();
+    if (user.role == 'ADMIN' || user.role == 'STATION_ADMIN') return const AdminMobileScreen();
     return const ClientShell();
   }
 }
@@ -80,7 +81,7 @@ class AdminMobileScreen extends StatelessWidget {
                 Text('Tableau de bord web', style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
                 const SizedBox(height: 8),
                 Text(
-                  'Le compte administrateur (${app.user?.phone}) se connecte au tableau de bord sécurisé depuis un navigateur. Cette application mobile est réservée aux clients et aux agents de station.',
+                  'Le compte administrateur (${app.user?.phone}) se connecte au tableau de bord sécurisé depuis un navigateur, pour gérer le réseau ou sa station. Cette application mobile est réservée aux clients et aux agents de station.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),

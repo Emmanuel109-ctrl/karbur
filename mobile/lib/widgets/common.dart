@@ -3,6 +3,31 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import '../utils.dart';
 
+/// Petite entree animatee (fondu + glissement) pour donner du rythme aux ecrans.
+class FadeSlideIn extends StatelessWidget {
+  const FadeSlideIn({super.key, required this.child, this.duration = const Duration(milliseconds: 420), this.offsetY = 10});
+
+  final Widget child;
+  final Duration duration;
+  final double offsetY;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      child: child,
+      builder: (BuildContext context, double value, Widget? child) {
+        return Opacity(
+          opacity: value.clamp(0.0, 1.0),
+          child: Transform.translate(offset: Offset(0, offsetY * (1 - value)), child: child),
+        );
+      },
+    );
+  }
+}
+
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.size = 56});
   final double size;
@@ -12,8 +37,207 @@ class AppLogo extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: AppColors.black, borderRadius: BorderRadius.circular(size * 0.24)),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.sage, AppColors.primaryDark],
+        ),
+        borderRadius: BorderRadius.circular(size * 0.28),
+        boxShadow: [
+          BoxShadow(color: AppColors.primary.withValues(alpha: 0.28), blurRadius: size * 0.32, offset: Offset(0, size * 0.12)),
+        ],
+      ),
       child: Icon(Icons.local_gas_station_rounded, color: Colors.white, size: size * 0.52),
+    );
+  }
+}
+
+/// Illustration d'accueil : carte, station et reperes, dans des teintes douces.
+class AppIllustration extends StatelessWidget {
+  const AppIllustration({super.key, this.height = 156});
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFEAF3EE), Color(0xFFFBF4E8), Color(0xFFEAF0F7)],
+              ),
+            ),
+            child: Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                Positioned(right: -28, top: -34, child: _blob(116, Colors.white.withValues(alpha: 0.55))),
+                Positioned(left: -22, bottom: -38, child: _blob(104, AppColors.sage.withValues(alpha: 0.14))),
+                Positioned(right: 52, bottom: 14, child: _blob(34, AppColors.sand.withValues(alpha: 0.22))),
+                Positioned(left: 40, top: 18, child: _blob(20, AppColors.slate.withValues(alpha: 0.18))),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _floatCard(
+                        icon: Icons.local_gas_station_rounded,
+                        background: AppColors.sageSoft,
+                        foreground: AppColors.primary,
+                        angle: -0.08,
+                        label: 'Station',
+                        boxShadow: AppColors.sage.withValues(alpha: 0.22),
+                      ),
+                      SizedBox(
+                        width: 168,
+                        height: 108,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Positioned(
+                              left: 6,
+                              right: 6,
+                              top: 12,
+                              bottom: 10,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(color: AppColors.softBorder),
+                                  boxShadow: const [BoxShadow(color: Color(0x14243A32), blurRadius: 18, offset: Offset(0, 8))],
+                                ),
+                              ),
+                            ),
+                            // Tracé de route en pointilles
+                            Positioned(
+                              left: 24,
+                              right: 24,
+                              top: 52,
+                              child: Row(
+                                children: [
+                                  for (int i = 0; i < 8; i++) ...[
+                                    Expanded(
+                                      child: Container(
+                                        height: 3,
+                                        decoration: BoxDecoration(
+                                          color: i < 3 ? AppColors.sage : AppColors.border,
+                                          borderRadius: BorderRadius.circular(2),
+                                        ),
+                                      ),
+                                    ),
+                                    if (i < 7) const SizedBox(width: 4),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            Positioned(
+                              left: 22,
+                              top: 24,
+                              child: Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(color: AppColors.sageSoft, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+                                child: const Icon(Icons.my_location_rounded, size: 17, color: AppColors.primary),
+                              ),
+                            ),
+                            Positioned(
+                              right: 26,
+                              top: 14,
+                              child: Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: Colors.white, width: 3),
+                                  boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5))],
+                                ),
+                                child: const Icon(Icons.local_gas_station_rounded, color: Colors.white, size: 20),
+                              ),
+                            ),
+                            Positioned(
+                              left: 30,
+                              bottom: 16,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                decoration: BoxDecoration(color: AppColors.sandSoft, borderRadius: BorderRadius.circular(9), border: Border.all(color: AppColors.sandLine)),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.near_me_rounded, size: 12, color: AppColors.sand),
+                                    SizedBox(width: 4),
+                                    Text('À proximité', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF8A6535))),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      _floatCard(
+                        icon: Icons.qr_code_2_rounded,
+                        background: AppColors.sandSoft,
+                        foreground: AppColors.sand,
+                        angle: 0.08,
+                        label: 'Retrait',
+                        boxShadow: AppColors.sand.withValues(alpha: 0.22),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static Widget _blob(double size, Color color) {
+    return Container(width: size, height: size, decoration: BoxDecoration(color: color, shape: BoxShape.circle));
+  }
+
+  static Widget _floatCard({
+    required IconData icon,
+    required Color background,
+    required Color foreground,
+    required double angle,
+    required String label,
+    required Color boxShadow,
+  }) {
+    return Transform.rotate(
+      angle: angle,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.softBorder),
+          boxShadow: [BoxShadow(color: boxShadow, blurRadius: 16, offset: const Offset(0, 8))],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(10)),
+              child: Icon(icon, size: 18, color: foreground),
+            ),
+            const SizedBox(height: 5),
+            Text(label, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.ink)),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -48,7 +272,7 @@ class AppButton extends StatelessWidget {
       content = SizedBox(
         width: 20,
         height: 20,
-        child: CircularProgressIndicator(strokeWidth: 2.2, color: outlined ? AppColors.black : Colors.white),
+        child: CircularProgressIndicator(strokeWidth: 2.2, color: outlined ? AppColors.primary : Colors.white),
       );
     } else {
       content = Row(
@@ -74,8 +298,8 @@ class AppButton extends StatelessWidget {
             style: OutlinedButton.styleFrom(
               minimumSize: Size(0, height),
               padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 18),
-              side: BorderSide(color: disabled ? AppColors.border : AppColors.black, width: 1.1),
-              foregroundColor: disabled ? AppColors.grey : AppColors.black,
+              side: BorderSide(color: disabled ? AppColors.border : AppColors.sageLine, width: 1.2),
+              foregroundColor: disabled ? AppColors.grey : AppColors.primary,
             ),
             child: content,
           )
@@ -84,6 +308,10 @@ class AppButton extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               minimumSize: Size(0, height),
               padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 18),
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shadowColor: Colors.transparent,
             ),
             child: content,
           );
@@ -104,20 +332,32 @@ class AppChoiceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color fg = selected ? Colors.white : AppColors.ink;
-    return Material(
-      color: selected ? AppColors.black : Colors.white,
-      shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.black : AppColors.border)),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[Icon(icon, size: 15, color: fg), const SizedBox(width: 6)],
-              Text(label, style: TextStyle(color: fg, fontSize: 13, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
-            ],
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      decoration: BoxDecoration(
+        color: selected ? AppColors.primary : Colors.white,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: selected ? AppColors.primary : AppColors.border),
+        boxShadow: selected
+            ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.24), blurRadius: 10, offset: const Offset(0, 4))]
+            : const [],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[Icon(icon, size: 15, color: fg), const SizedBox(width: 6)],
+                if (selected && icon == null) ...[Icon(Icons.check_rounded, size: 15, color: fg), const SizedBox(width: 5)],
+                Text(label, style: TextStyle(color: fg, fontSize: 13, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
+              ],
+            ),
           ),
         ),
       ),
@@ -126,7 +366,14 @@ class AppChoiceChip extends StatelessWidget {
 }
 
 class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap, this.borderColor, this.color});
+  const AppCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.onTap,
+    this.borderColor,
+    this.color,
+  });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -137,11 +384,14 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget content = Padding(padding: padding, child: child);
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
       decoration: BoxDecoration(
         color: color ?? Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: borderColor ?? AppColors.softBorder),
+        boxShadow: const [BoxShadow(color: Color(0x0F243A32), blurRadius: 16, offset: Offset(0, 5))],
       ),
       clipBehavior: Clip.antiAlias,
       child: onTap == null ? content : Material(color: Colors.transparent, child: InkWell(onTap: onTap, child: content)),
@@ -160,24 +410,24 @@ class StatusChip extends StatelessWidget {
     late final Color border;
     switch (status) {
       case 'CONFIRMED':
-        bg = AppColors.black;
-        fg = Colors.white;
-        border = AppColors.black;
+        bg = AppColors.sageSoft;
+        fg = AppColors.primary;
+        border = AppColors.sageLine;
         break;
       case 'PENDING_PAYMENT':
-        bg = Colors.white;
-        fg = AppColors.black;
-        border = AppColors.black;
+        bg = AppColors.sandSoft;
+        fg = const Color(0xFF8A6535);
+        border = AppColors.sandLine;
         break;
       case 'COMPLETED':
-        bg = AppColors.lightGrey;
-        fg = AppColors.black;
-        border = AppColors.lightGrey;
+        bg = AppColors.slateSoft;
+        fg = const Color(0xFF3D5A7B);
+        border = const Color(0xFFCFDDEB);
         break;
       default:
-        bg = Colors.white;
+        bg = AppColors.muted;
         fg = AppColors.grey;
-        border = AppColors.border;
+        border = AppColors.softBorder;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -198,13 +448,13 @@ class AvailabilityTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: available ? AppColors.black : Colors.white,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: available ? AppColors.black : AppColors.border),
+        color: available ? AppColors.sageSoft : AppColors.muted,
+        borderRadius: BorderRadius.circular(7),
+        border: Border.all(color: available ? AppColors.sageLine : AppColors.softBorder),
       ),
       child: Text(
         available ? availableLabel : unavailableLabel,
-        style: TextStyle(color: available ? Colors.white : AppColors.grey, fontSize: 10.5, fontWeight: FontWeight.w700),
+        style: TextStyle(color: available ? AppColors.primary : AppColors.grey, fontSize: 10.5, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -274,13 +524,18 @@ class InfoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color fg = dark ? Colors.white : AppColors.ink;
+    final Color accent = dark ? Colors.white : AppColors.primary;
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: dark ? AppColors.black : AppColors.muted, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(
+        color: dark ? AppColors.primary : AppColors.sageSoft,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: dark ? AppColors.primary : AppColors.sageLine),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 17, color: fg),
+          Icon(icon, size: 17, color: accent),
           const SizedBox(width: 9),
           Expanded(child: Text(text, style: TextStyle(fontSize: 12.5, height: 1.4, color: fg))),
         ],
@@ -299,7 +554,7 @@ class LoadingView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.4)),
+          const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.6, color: AppColors.primary)),
           if (label != null) ...[const SizedBox(height: 12), Text(label!, style: Theme.of(context).textTheme.bodySmall)],
         ],
       ),
@@ -321,8 +576,13 @@ class ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline_rounded, size: 36, color: AppColors.grey),
-            const SizedBox(height: 12),
+            Container(
+              width: 58,
+              height: 58,
+              decoration: BoxDecoration(color: AppColors.blushSoft, borderRadius: BorderRadius.circular(18)),
+              child: const Icon(Icons.cloud_off_rounded, size: 28, color: AppColors.blush),
+            ),
+            const SizedBox(height: 14),
             Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
             if (onRetry != null) ...[
               const SizedBox(height: 16),
@@ -343,28 +603,55 @@ class EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(color: AppColors.lightGrey, borderRadius: BorderRadius.circular(16)),
-              child: Icon(icon, color: AppColors.ink, size: 26),
-            ),
-            const SizedBox(height: 14),
-            Text(title, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
-            if (subtitle != null) ...[
-              const SizedBox(height: 6),
-              Text(subtitle!, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+    return FadeSlideIn(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 148,
+                height: 112,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(left: 12, top: 8, child: _circle(64, AppColors.sageSoft)),
+                    Positioned(right: 8, top: 2, child: _circle(38, AppColors.sandSoft)),
+                    Positioned(right: 24, bottom: 6, child: _circle(22, AppColors.slateSoft)),
+                    Positioned(left: 26, bottom: 2, child: _circle(14, AppColors.sage.withValues(alpha: 0.16))),
+                    Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: AppColors.softBorder),
+                        boxShadow: const [BoxShadow(color: Color(0x14243A32), blurRadius: 18, offset: Offset(0, 8))],
+                      ),
+                      child: Icon(icon, color: AppColors.primary, size: 30),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(title, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
+              if (subtitle != null) ...[
+                const SizedBox(height: 6),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 300),
+                  child: Text(subtitle!, style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.45), textAlign: TextAlign.center),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
+  }
+
+  static Widget _circle(double size, Color color) {
+    return Container(width: size, height: size, decoration: BoxDecoration(color: color, shape: BoxShape.circle));
   }
 }
 
@@ -424,7 +711,7 @@ Future<bool> showConfirmDialog(
         actions: [
           TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(cancelLabel)),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.black, foregroundColor: Colors.white, elevation: 0),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white, elevation: 0),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(confirmLabel),
           ),

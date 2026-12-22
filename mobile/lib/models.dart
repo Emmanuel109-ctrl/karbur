@@ -126,8 +126,15 @@ class Station {
   bool get hasAvailableProduct => products.any((p) => p.canReserve);
 
   String get fullAddress {
-    final String zone = (district != null && district!.isNotEmpty) ? '$district, ' : '';
-    return '$zone$address, $city';
+    final List<String> parts = <String>[];
+    final String d = (district ?? '').trim();
+    final String a = address.trim();
+    final String c = city.trim();
+    final String aLower = a.toLowerCase();
+    if (d.isNotEmpty && !aLower.contains(d.toLowerCase())) parts.add(d);
+    if (a.isNotEmpty) parts.add(a);
+    if (c.isNotEmpty && !aLower.contains(c.toLowerCase()) && c.toLowerCase() != d.toLowerCase()) parts.add(c);
+    return parts.join(', ');
   }
 
   factory Station.fromJson(Map<String, dynamic> json) {
@@ -225,7 +232,7 @@ class Reservation {
       quantityLiters: parseDouble(json['quantityLiters']),
       unitPrice: parseInt(json['unitPrice']),
       totalAmount: parseInt(json['totalAmount']),
-      currency: json['currency']?.toString() ?? 'XAF',
+      currency: json['currency']?.toString() ?? 'XOF',
       status: json['status']?.toString() ?? '',
       pickupAt: parseDate(json['pickupAt']),
       expiresAt: parseDate(json['expiresAt']),
@@ -260,7 +267,7 @@ class WalletInfo {
   final String currency;
 
   factory WalletInfo.fromJson(Map<String, dynamic> json) {
-    return WalletInfo(balance: parseInt(json['balance']), currency: json['currency']?.toString() ?? 'XAF');
+    return WalletInfo(balance: parseInt(json['balance']), currency: json['currency']?.toString() ?? 'XOF');
   }
 }
 
