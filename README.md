@@ -49,9 +49,9 @@ pas le modifier.
 - **Remboursements par station** : chaque administrateur de station voit et traite
 les demandes des clients ayant réservé dans sa station ; le super administrateur
 conserve la vue et le traitement sur tout le réseau.
-- **Rapport et diagrammes** : rapport avec page de garde, noms des membres,
-diagrammes monochromes fournis au format diagrams.net (`.drawio`) et exports
-SVG/PNG, captures des fonctionnalités essentielles.
+- **Rapport et diagrammes** : rapport PDF avec page de garde, noms des membres,
+diagrammes monochromes fournis au format diagrams.net (`.drawio`) et captures
+essentielles intégrées au rapport.
 
 ## Structure du dépôt
 
@@ -60,10 +60,10 @@ TP_Stations_Carburant/
 ├── api/        API REST NestJS + Prisma, contrat OpenAPI, Swagger, Postman, tests
 ├── mobile/     Application Flutter : accueil public, client, agent de station, engins
 ├── admin/      Tableau de bord web React (Vite) : landing publique et administration
-├── docs/       Fiche, spécification API, guide, diagrammes, captures, générateurs
-├── Livraison/  Rapport final PDF/DOCX, lettre d'envoi et archive propre
+├── docs/       Diagrammes éditables diagrams.net (.drawio)
 ├── README.md   Ce fichier
-└── RAPPORT.md  Rapport de projet (décliné en .docx et .pdf)
+├── MEMBRES.md  Liste des membres du groupe
+└── RAPPORT.pdf Rapport de projet
 ```
 
 | Composant | Technologie | Emplacement |
@@ -200,20 +200,13 @@ Contrat OpenAPI : 38 chemins, 45 opérations, 46 schémas. Collection Postman :
 
 ## Documentation
 
-| Document | Contenu |
+| Fichier | Contenu |
 |---|---|
-| `RAPPORT.md` (`.docx`, `.pdf`) | Rapport de projet : page de garde, contexte, membres du groupe 7, architecture, diagrammes, fonctionnalités, captures essentielles, vérifications, livrables |
-| `docs/Fiche_Fonctionnalites.md` (`.docx`, `.pdf`) | Fiche fonctionnelle de Karbur |
-| `docs/Specification_API.md` (`.docx`, `.pdf`) | Spécification de l'API REST (rôles, engins, endpoints, règles) |
-| `docs/Guide_Utilisation.md` (`.docx`, `.pdf`) | Prise en main des trois interfaces |
-| `docs/diagrammes/` | Diagrammes monochromes : fichiers `.drawio` (diagrams.net) et exports SVG/PNG — cas d'utilisation, architecture, modèle de données, séquence de réservation, parcours de réservation |
-| `docs/captures/` | Captures des fonctionnalités essentielles : accueil public, carte client, réservation, QR code, espace agent, tableaux de bord, enregistrement d'une station, remboursements |
-| `docs/logo-karbur.png` | Logo Karbur |
-| `docs/md2docx.py` | Générateur Markdown vers DOCX (utilisé pour le rapport et les documents) |
-| `docs/tools/` | Générateur de l'identité visuelle (icônes, logo, écran de démarrage) |
+| `RAPPORT.pdf` | Rapport de projet : page de garde, contexte, membres du groupe 7, architecture, diagrammes, fonctionnalités, captures essentielles, vérifications |
+| `MEMBRES.md` | Liste des membres du groupe (noms uniquement) |
+| `docs/diagrammes/*.drawio` | Sources éditables et monochromes des diagrammes (diagrams.net) : cas d'utilisation, architecture, modèle de données, séquence de réservation, parcours de réservation |
 | `api/openapi.yaml` | Contrat OpenAPI 3.0.3, servi sur `/docs` |
 | `api/postman_collection.json` | Collection Postman générée depuis le contrat |
 | `api/README.md` | Installation, scripts et règles appliquées par l'API |
 | `admin/README.md` | Installation et configuration du tableau de bord |
 | `mobile/README.md` | Installation et organisation de l'application mobile |
-| `Livraison/` | Rapport final PDF et DOCX, lettre d'envoi pré-remplie, archive propre du dépôt |
