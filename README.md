@@ -3,7 +3,8 @@
 **Le plein, sans attente.**
 
 Karbur est une plateforme mobile de gestion des disponibilités et des
-réservations de produits pétroliers. Un client trouve une station-service proche,
+réservations de produits pétroliers : elle permet de **vérifier la disponibilité
+des produits pétroliers (essence, gasoil, gaz)** avant de partir. Un client trouve une station-service proche,
 consulte la disponibilité réelle des produits, réserve une quantité à un prix
 bloqué, paie par Mobile Money (simulé) et retire sa commande sur
 place avec un QR code. L'agent de station tient à jour la disponibilité, le prix

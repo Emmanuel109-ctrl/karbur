@@ -151,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Trouvez le carburant disponible autour de vous, réservez-le au prix affiché et retirez-le sans attente.',
+                    'Vérifiez la disponibilité des produits pétroliers autour de vous, réservez le carburant au prix affiché et retirez-le sans attente.',
                     style: text.bodyMedium?.copyWith(color: AppColors.grey, height: 1.45),
                   ),
                   const SizedBox(height: 18),

@@ -22,7 +22,7 @@ class _WelcomeSlide {
 const List<_WelcomeSlide> _slides = <_WelcomeSlide>[
   _WelcomeSlide(
     asset: 'assets/welcome/accueil-station-agent.jpg',
-    caption: 'Une station-service proche de vous',
+    caption: 'Disponibilité des produits vérifiée avant le départ',
     alignment: Alignment(0.0, -0.15),
   ),
   _WelcomeSlide(
@@ -245,8 +245,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                                   border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
                                 ),
                                 child: const Text(
-                                  'RÉSERVATION DE CARBURANT',
-                                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.1, color: Colors.white),
+                                  'DISPONIBILITÉ & RÉSERVATION DE CARBURANT',
+                                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.9, color: Colors.white),
                                 ),
                               ),
                               const SizedBox(height: 14),
@@ -262,7 +262,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
                               ),
                               const SizedBox(height: 10),
                               Text(
-                                'Trouvez une station près de vous, réservez votre carburant au prix affiché et retirez-le avec votre QR code.',
+                                'Vérifiez la disponibilité des produits pétroliers (essence, gasoil, gaz), trouvez une station près de vous, réservez au prix affiché et retirez avec votre QR code.',
                                 style: TextStyle(
                                   fontSize: 14.5,
                                   height: 1.45,

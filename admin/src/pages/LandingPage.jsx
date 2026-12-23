@@ -170,12 +170,12 @@ export default function LandingPage({ onLoginClick }) {
 
         <div className="lp-hero-inner">
           <div className="lp-hero-copy">
-            <span className="lp-eyebrow">Réservation de carburant en station-service · Bénin</span>
+            <span className="lp-eyebrow">Disponibilité des produits pétroliers et réservation · Bénin</span>
             <h1>Le plein, sans attente.</h1>
             <p className="lp-hero-text">
-              Karbur réunit les stations-service, les automobilistes et les agents autour d’une même promesse : connaître la
-              disponibilité réelle, réserver son carburant au prix affiché, payer par Mobile Money et le retirer en quelques
-              minutes avec un QR code.
+              Karbur réunit les stations-service, les automobilistes et les agents autour d’une même promesse :
+              <strong> vérifier la disponibilité des produits pétroliers</strong> (essence, gasoil, gaz) avant de partir,
+              réserver son carburant au prix affiché, payer par Mobile Money et le retirer en quelques minutes avec un QR code.
             </p>
             <div className="lp-hero-actions">
               <button type="button" className="lp-btn lp-btn--light" onClick={onLoginClick}>
@@ -200,8 +200,8 @@ export default function LandingPage({ onLoginClick }) {
               <li>
                 <span className="lp-mini-index">1</span>
                 <div>
-                  <strong>Station trouvée</strong>
-                  <span>Disponibilité du produit vérifiée avant le départ</span>
+                  <strong>Disponibilité vérifiée</strong>
+                  <span>Essence, gasoil ou gaz : le produit est disponible avant le départ</span>
                 </div>
               </li>
               <li>
@@ -339,7 +339,7 @@ export default function LandingPage({ onLoginClick }) {
           <KarburLogo size={30} />
           <div>
             <strong>Karbur</strong>
-            <span>Réservation de carburant en station-service · Bénin</span>
+            <span>Disponibilité des produits pétroliers et réservation · Bénin</span>
           </div>
         </div>
         <p>Karbur — Paiement Mobile Money · Retrait par QR code</p>
